@@ -1,0 +1,47 @@
+diff --git a/fetch.sh b/fetch.sh
+index fae9813..fbfd127 100755
+--- a/fetch.sh
++++ b/fetch.sh
+@@ -25,13 +25,13 @@ do_git_clone () {
+ 	(cd "$name" && git pull --ff-only)
+ 	return 0
+     fi
+-    do_banner "Trying to download $name Git repository using SSH"
++#    do_banner "Trying to download $name Git repository using SSH"
+     echo URL: git@"$server":"$path"
+-    if git clone --recurse-submodules -v $opts git@"$server":"$path" "$name"
+-    then
+-	do_banner "Successfully downloaded $name"
+-	return 0
+-    fi
++#    if git clone --recurse-submodules -v $opts git@"$server":"$path" "$name"
++#    then
++#	do_banner "Successfully downloaded $name"
++#	return 0
++#    fi
+     do_banner "SSH failed; falling back on using HTTPS to download $name"
+     echo URL: https://"$server"/"$path"
+     if git clone --recurse-submodules -v $opts https://"$server"/"$path" "$name"
+@@ -74,6 +74,22 @@ then
+     wget https://gcc.gnu.org/pub/gcc/infrastructure/isl-0.16.1.tar.bz2
+     tar -xjf isl-0.16.1.tar.bz2
+ fi
++if ! tar -tzf libiconv-1.18.tar.gz >/dev/null 2>&1
++then
++    rm -f libiconv-1.18.tar.gz
++    wget https://ftp.gnu.org/gnu/libiconv/libiconv-1.18.tar.gz
++    tar -xzf libiconv-1.18.tar.gz
++fi
++if ! tar -tzf libiconv-1.13.tar.gz >/dev/null 2>&1
++then
++    rm -f libiconv-1.13.tar.gz libiconv-1.13-ja-1.patch.gz
++    wget https://www2d.biglobe.ne.jp/~msyk/software/libiconv/libiconv-1.13-ja-1.patch.gz
++    wget https://ftp.gnu.org/gnu/libiconv/libiconv-1.13.tar.gz
++    tar -xzf libiconv-1.13.tar.gz
++    pushd libiconv-1.13
++    gzip -dc ../libiconv-1.13-ja-1.patch.gz | patch -p1
++    popd
++fi
+ do_git_clone elks "${1-gitlab.com}" tkchia/elks.git "$2"
+ do_git_clone causeway "${1-gitlab.com}" tkchia/causeway.git "$2"
+ do_git_clone libi86 "${1-gitlab.com}" tkchia/libi86.git "$2"

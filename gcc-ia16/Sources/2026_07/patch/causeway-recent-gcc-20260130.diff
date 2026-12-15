@@ -1,0 +1,66 @@
+Submodule JWasm.src contains modified content
+diff --git a/JWasm.src/GccUnix.mak b/JWasm.src/GccUnix.mak
+index 8ddd545..8f8fa28 100644
+--- a/JWasm.src/GccUnix.mak
++++ b/JWasm.src/GccUnix.mak
+@@ -19,7 +19,7 @@ extra_c_flags = -DDEBUG_OUT -g
+ OUTD=build/GccUnixD
+ endif
+ 
+-c_flags =-D__UNIX__ $(extra_c_flags)
++c_flags =-D__UNIX__ $(extra_c_flags) -std=gnu11
+ 
+ CC = gcc
+ 
+Submodule JWlink.src contains modified content
+diff --git a/JWlink.src/c/objomf.c b/JWlink.src/c/objomf.c
+index 3fb3e3c..d60b1cc 100644
+--- a/JWlink.src/c/objomf.c
++++ b/JWlink.src/c/objomf.c
+@@ -40,7 +40,6 @@
+ #include "objcalc.h"
+ #include "objio.h"
+ #include "objcache.h"
+-#include "wcomdef.h"
+ #include "cmdline.h"
+ #include "loadfile.h"
+ #include "dbgall.h"
+@@ -53,6 +52,7 @@
+ #include "virtmem.h"
+ #include "impexp.h"
+ #include "objomf.h"
++#include "wcomdef.h"
+ #include "specials.h"
+ 
+ /* forward declarations */
+Submodule xlib.src contains modified content
+diff --git a/xlib.src/xlib/ERRORS.H b/xlib.src/xlib/ERRORS.H
+index 99a9ffb..35c573c 100644
+--- a/xlib.src/xlib/ERRORS.H
++++ b/xlib.src/xlib/ERRORS.H
+@@ -20,3 +20,5 @@ You may contact the author at:
+ 	mailto::camille@bluegrass.net
+  */
+ #include "error.p"
++
++char *unmangle(char *name); /* unmangle.c */
+diff --git a/xlib.src/xlib/LIB.H b/xlib.src/xlib/LIB.H
+index c750af1..f54b043 100644
+--- a/xlib.src/xlib/LIB.H
++++ b/xlib.src/xlib/LIB.H
+@@ -20,3 +20,5 @@ You may contact the author at:
+ 	mailto::camille@bluegrass.net
+  */
+ #include "lib.p"
++
++uint CreateImports(FILE *infile, char *name); /* import.c */
+diff --git a/xlib.src/xlib/MODULE.H b/xlib.src/xlib/MODULE.H
+index 802d20a..43237f3 100644
+--- a/xlib.src/xlib/MODULE.H
++++ b/xlib.src/xlib/MODULE.H
+@@ -48,3 +48,5 @@ typedef struct _public_
+     char *name;
+     MODULE *mod;
+ } PUBLIC;
++
++uint ReadModule(FILE *infile, char *name);

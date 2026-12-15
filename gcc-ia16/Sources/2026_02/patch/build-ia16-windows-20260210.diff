@@ -1,0 +1,59 @@
+diff --git a/fetch.sh b/fetch.sh
+index fae9813..0809cc8 100755
+--- a/fetch.sh
++++ b/fetch.sh
+@@ -25,13 +25,13 @@ do_git_clone () {
+ 	(cd "$name" && git pull --ff-only)
+ 	return 0
+     fi
+-    do_banner "Trying to download $name Git repository using SSH"
++#    do_banner "Trying to download $name Git repository using SSH"
+     echo URL: git@"$server":"$path"
+-    if git clone --recurse-submodules -v $opts git@"$server":"$path" "$name"
+-    then
+-	do_banner "Successfully downloaded $name"
+-	return 0
+-    fi
++#    if git clone --recurse-submodules -v $opts git@"$server":"$path" "$name"
++#    then
++#	do_banner "Successfully downloaded $name"
++#	return 0
++#    fi
+     do_banner "SSH failed; falling back on using HTTPS to download $name"
+     echo URL: https://"$server"/"$path"
+     if git clone --recurse-submodules -v $opts https://"$server"/"$path" "$name"
+@@ -74,6 +74,12 @@ then
+     wget https://gcc.gnu.org/pub/gcc/infrastructure/isl-0.16.1.tar.bz2
+     tar -xjf isl-0.16.1.tar.bz2
+ fi
++if ! tar -tzf libiconv-1.18.tar.gz >/dev/null 2>&1
++then
++    rm -f libiconv-1.18.tar.gz
++    wget https://ftp.gnu.org/gnu/libiconv/libiconv-1.18.tar.gz
++    tar -xzf libiconv-1.18.tar.gz
++fi
+ do_git_clone elks "${1-gitlab.com}" tkchia/elks.git "$2"
+ do_git_clone causeway "${1-gitlab.com}" tkchia/causeway.git "$2"
+ do_git_clone libi86 "${1-gitlab.com}" tkchia/libi86.git "$2"
+diff --git a/redist-djgpp.sh b/redist-djgpp.sh
+index 3159e7c..70fdc16 100755
+--- a/redist-djgpp.sh
++++ b/redist-djgpp.sh
+@@ -17,11 +17,16 @@ repack () {
+   # Repack an archive using 7-Zip's LZMA compression, if 7-Zip is installed. 
+   # This potentially saves a bit of space (a few hundred KiB) for each
+   # archive.  Retain the old deflate-compressed archive if no space is saved.
++  #
++  # (20260130 lpproj)
++  #   limit lzma dictonary size to 2M for extracting on pure DOS environment
++  #    so the size of an archive will increase about +10%...
++  #   (guess recent 7z may use 256M with -mx9 for lzma dictionary)
+   if 7za &>/dev/null; then
+     rm -rf redist-djgpp/repack
+     mkdir redist-djgpp/repack
+     unzip -dredist-djgpp/repack redist-djgpp/"$1".zip
+-    (cd redist-djgpp/repack && 7za a -mm=lzma -mx=9 -tzip tmp.zip *)
++    (cd redist-djgpp/repack && 7za a -mm=lzma -mx=9 -md=2m -tzip tmp.zip *)
+     (
+       echo ">> Packed by `basename "$0"` on $date."
+       echo ">> This package uses LZMA compression, which some unzip-programs"
