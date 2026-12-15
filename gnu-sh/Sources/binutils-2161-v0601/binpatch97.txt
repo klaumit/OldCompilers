@@ -1,0 +1,52 @@
+--- binutils-2.16.1/bfd/archive.c	2005/05/04 15:53:00	1.39
++++ binutils-2.16.1/bfd/archive.c	2005/06/14 11:04:22	1.40
+@@ -821,9 +821,15 @@
+   /* The coff armap must be read sequentially.  So we construct a
+      bsd-style one in core all at once, for simplicity.  */
+ 
++  if (nsymz > ~ (bfd_size_type) 0 / sizeof (carsym))
++    return FALSE;
++
+   carsym_size = (nsymz * sizeof (carsym));
+   ptrsize = (4 * nsymz);
+ 
++  if (carsym_size + stringsize + 1 <= carsym_size)
++    return FALSE;
++
+   ardata->symdefs = bfd_zalloc (abfd, carsym_size + stringsize + 1);
+   if (ardata->symdefs == NULL)
+     return FALSE;
+
+
+--- binutils-2.16.1/bfd/elf.c	2005/06/06 14:28:30	1.300
++++ binutils-2.16.1/bfd/elf.c	2005/06/14 11:04:22	1.301
+@@ -1752,6 +1752,8 @@
+   name = bfd_elf_string_from_elf_section (abfd,
+ 					  elf_elfheader (abfd)->e_shstrndx,
+ 					  hdr->sh_name);
++  if (name == NULL)
++    return FALSE;
+ 
+   switch (hdr->sh_type)
+     {
+@@ -1922,6 +1924,9 @@
+ 	      Elf_Internal_Shdr *hdr2 = elf_elfsections (abfd)[i];
+ 	      if (hdr2->sh_link == shindex)
+ 		{
++		  /* Prevent endless recursion on broken objects.  */
++		  if (i == shindex)
++		    return FALSE;
+ 		  if (! bfd_section_from_shdr (abfd, i))
+ 		    return FALSE;
+ 		  if (elf_onesymtab (abfd) == i)
+@@ -1999,6 +2004,10 @@
+ 	  return _bfd_elf_make_section_from_shdr (abfd, hdr, name,
+ 						  shindex);
+ 
++        /* Prevent endless recursion on broken objects.  */
++        if (elf_elfsections (abfd)[hdr->sh_info]->sh_type == SHT_REL
++            || elf_elfsections (abfd)[hdr->sh_info]->sh_type == SHT_RELA)
++          return FALSE;
+ 	if (! bfd_section_from_shdr (abfd, hdr->sh_info))
+ 	  return FALSE;
+ 	target_sect = bfd_section_from_elf_index (abfd, hdr->sh_info);

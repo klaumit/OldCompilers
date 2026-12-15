@@ -1,0 +1,32 @@
+***************
+*** 60,73 ****
+  
+  SRCONV_PROG=srconv$(EXEEXT) sysdump$(EXEEXT) coffdump$(EXEEXT)
+  
+- bin_PROGRAMS = $(SIZE_PROG) $(OBJDUMP_PROG) $(AR_PROG) $(STRINGS_PROG) $(RANLIB_PROG) $(OBJCOPY_PROG) @BUILD_NLMCONV@ @BUILD_SRCONV@ @BUILD_DLLTOOL@ @BUILD_WINDRES@ @BUILD_WINDMC@ $(ADDR2LINE_PROG) $(READELF_PROG) $(ELFEDIT_PROG) @BUILD_DLLWRAP@ @BUILD_INSTALL_MISC@
+  
+  ## We need a special rule to install the programs which are built with
+  ## -new, and to rename cxxfilt to c++filt.
+  RENAMED_PROGS = $(NM_PROG) $(STRIP_PROG) $(DEMANGLER_PROG)
+  noinst_PROGRAMS = $(RENAMED_PROGS) @BUILD_MISC@
+  
+- EXTRA_PROGRAMS = $(NLMCONV_PROG) srconv sysdump coffdump $(DLLTOOL_PROG) $(WINDRES_PROG) $(WINDMC_PROG) $(DLLWRAP_PROG)
+  
+  # Stuff that goes in tooldir/ if appropriate.
+  TOOL_PROGS = nm-new strip-new ar ranlib dlltool objdump objcopy
+--- 60,74 ----
+  
+  SRCONV_PROG=srconv$(EXEEXT) sysdump$(EXEEXT) coffdump$(EXEEXT)
+  
++ CONVRENESASLIB_PROG=convrenesaslib$(EXEEXT)
++ bin_PROGRAMS = $(SIZE_PROG) $(OBJDUMP_PROG) $(AR_PROG) $(STRINGS_PROG) $(RANLIB_PROG) $(OBJCOPY_PROG) @BUILD_NLMCONV@ @BUILD_SRCONV@ @BUILD_CONVRENESASLIB@ @BUILD_DLLTOOL@ @BUILD_WINDRES@ @BUILD_WINDMC@ $(ADDR2LINE_PROG) $(READELF_PROG) $(ELFEDIT_PROG) @BUILD_DLLWRAP@ @BUILD_INSTALL_MISC@
+  
+  ## We need a special rule to install the programs which are built with
+  ## -new, and to rename cxxfilt to c++filt.
+  RENAMED_PROGS = $(NM_PROG) $(STRIP_PROG) $(DEMANGLER_PROG)
+  noinst_PROGRAMS = $(RENAMED_PROGS) @BUILD_MISC@
+  
++ EXTRA_PROGRAMS = $(NLMCONV_PROG) srconv sysdump coffdump convrenesaslib $(DLLTOOL_PROG) $(WINDRES_PROG) $(WINDMC_PROG) $(DLLWRAP_PROG)
+  
+  # Stuff that goes in tooldir/ if appropriate.
+  TOOL_PROGS = nm-new strip-new ar ranlib dlltool objdump objcopy

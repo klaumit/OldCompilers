@@ -1,0 +1,11 @@
+--- binutils-2.16.1/bfd/elf32-sh.c	2005/08/25 02:32:10	1.128
++++ binutils-2.16.1/bfd/elf32-sh.c	2005/08/25 05:10:22	1.129
+@@ -6655,7 +6655,7 @@
+ int
+ sh_elf_get_flags_from_mach (unsigned long mach)
+ {
+-  int i = ARRAY_SIZE (sh_ef_bfd_table);
++  int i = ARRAY_SIZE (sh_ef_bfd_table) - 1;
+   
+   for (; i>0; i--)
+     if (sh_ef_bfd_table[i] == mach)

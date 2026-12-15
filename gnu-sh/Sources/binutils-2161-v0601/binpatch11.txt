@@ -1,0 +1,11 @@
+--- binutils-2.16.1/gas/listing.c	Wed Jun 26 06:48:42 2002
++++ binutils-2.16.1/gas/listing.c	Wed Mar 19 10:52:17 2003
+@@ -935,6 +935,8 @@ debugging_pseudo (list, line)
+ 
+   line++;
+ 
++  if (strncmp (line, "loc", 3) == 0)
++    return 1;
+   if (strncmp (line, "def", 3) == 0)
+     return 1;
+   if (strncmp (line, "val", 3) == 0)

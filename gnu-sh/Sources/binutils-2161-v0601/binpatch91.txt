@@ -1,0 +1,13 @@
+*** binutils-2.16.1/binutils/objcopy.c	15 Mar 2005 17:45:18 -0000	1.77
+--- binutils-2.16.1/binutils/objcopy.c	13 Apr 2005 16:06:23 -0000
+*************** copy_file (const char *input_filename, c
+*** 1701,1706 ****
+--- 1701,1707 ----
+
+
+    if (get_file_size (input_filename) < 1)
+      {
++       non_fatal (_("%s: empty input file"), input_filename);
+        status = 1;
+        return;
+      }

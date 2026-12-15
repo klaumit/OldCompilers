@@ -1,0 +1,170 @@
+--- binutils-2.16.1/include/opcode/h8300.h	2005-03-03 17:28:09.000000000 +0530
++++ binutils-2.16.1/include/opcode/h8300.h.changed	2005-12-23 12:40:56.000000000 +0530
+@@ -553,7 +553,7 @@ struct h8_opcode 
+   {CODE, AV_H8,   6, NAME, {{SRC, RDPREDEC,  E}}, {{                              6, OP3, B31 | RDPREDEC,   SRC,                E}}}, \
+   {CODE, AV_H8SX, 0, NAME, {{SRC, DISP2DST,  E}}, {{PREFIX, B30 | B20 | DISP2DST, 6, OP1, B31 | DSTDISPREG, SRC,                E}}}, \
+   {CODE, AV_H8,   6, NAME, {{SRC, DISP16DST, E}}, {{                              6, OP4, B31 | DSTDISPREG, SRC, DSTDISP16LIST, E}}}, \
+-  {CODE, AV_H8,   6, NAME, {{SRC, DISP32DST, E}}, {{7, 8, B30 | DSTDISPREG, 0,    6, OP2, 10,               SRC, DSTDISP32LIST, E}}}, \
++  {CODE, AV_H8,   6, NAME, {{SRC, DISP32DST, E}}, {{7, 8, B30 | DSTDISPREG, 0,    6, OP2, 10,               SRC, MEMRELAX | DSTDISP32LIST, E}}}, \
+   {CODE, AV_H8SX, 0, NAME, {{SRC, INDEXB16D, E}}, {{PREFIX, 1,                    6, OP4, B31 | DSTDISPREG, SRC, DSTDISP16LIST, E}}}, \
+   {CODE, AV_H8SX, 0, NAME, {{SRC, INDEXW16D, E}}, {{PREFIX, 2,                    6, OP4, B31 | DSTDISPREG, SRC, DSTDISP16LIST, E}}}, \
+   {CODE, AV_H8SX, 0, NAME, {{SRC, INDEXL16D, E}}, {{PREFIX, 3,                    6, OP4, B31 | DSTDISPREG, SRC, DSTDISP16LIST, E}}}, \
+@@ -571,7 +571,7 @@ struct h8_opcode 
+   {CODE, AV_H8SX, 0, NAME, {{RSPREDEC,  DST, E}}, {{PREFIX, 3,                    6, OP3, B30 | RSPREDEC,  DST,             E}}}, \
+   {CODE, AV_H8SX, 0, NAME, {{DISP2SRC,  DST, E}}, {{PREFIX, B30 | B20 | DISP2SRC, 6, OP1, B30 | DISPREG,   DST,             E}}}, \
+   {CODE, AV_H8,   6, NAME, {{DISP16SRC, DST, E}}, {{                              6, OP4, B30 | DISPREG,   DST, DISP16LIST, E}}}, \
+-  {CODE, AV_H8,   6, NAME, {{DISP32SRC, DST, E}}, {{7, 8, B30 | DISPREG, 0,       6, OP2, 2,               DST, DISP32LIST, E}}}, \
++  {CODE, AV_H8,   6, NAME, {{DISP32SRC, DST, E}}, {{7, 8, B30 | DISPREG, 0,       6, OP2, 2,               DST, MEMRELAX | DISP32LIST, E}}}, \
+   {CODE, AV_H8SX, 0, NAME, {{INDEXB16,  DST, E}}, {{PREFIX, 1,                    6, OP4, B30 | DISPREG,   DST, DISP16LIST, E}}}, \
+   {CODE, AV_H8SX, 0, NAME, {{INDEXW16,  DST, E}}, {{PREFIX, 2,                    6, OP4, B30 | DISPREG,   DST, DISP16LIST, E}}}, \
+   {CODE, AV_H8SX, 0, NAME, {{INDEXL16,  DST, E}}, {{PREFIX, 3,                    6, OP4, B30 | DISPREG,   DST, DISP16LIST, E}}}, \
+@@ -1431,8 +1431,8 @@ struct h8_opcode h8_opcodes[] = 
+   {O (O_LDC, SW), AV_H8S,  2, "ldc", {{RSPOSTINC,  EXR     | DST, E}}, {{PREFIXLDC, 0x6, 0xD, B30 | RSPOSTINC, IGNORE, E}}},
+   {O (O_LDC, SW), AV_H8H,  2, "ldc", {{DISP16SRC,  CCR     | DST, E}}, {{PREFIXLDC, 0x6, 0xF, B30 | DISPREG,                     IGNORE, SRC | DISP16LIST, E}}},
+   {O (O_LDC, SW), AV_H8S,  2, "ldc", {{DISP16SRC,  EXR     | DST, E}}, {{PREFIXLDC, 0x6, 0xF, B30 | DISPREG,                     IGNORE, SRC | DISP16LIST, E}}},
+-  {O (O_LDC, SW), AV_H8H,  2, "ldc", {{DISP32SRC,  CCR     | DST, E}}, {{PREFIXLDC, 0x7, 0x8, B30 | DISPREG, 0x0, 0x6, 0xB, 0x2, IGNORE, SRC | DISP32LIST, E}}},
+-  {O (O_LDC, SW), AV_H8S,  2, "ldc", {{DISP32SRC,  EXR     | DST, E}}, {{PREFIXLDC, 0x7, 0x8, B30 | DISPREG, 0x0, 0x6, 0xB, 0x2, IGNORE, SRC | DISP32LIST, E}}},
++  {O (O_LDC, SW), AV_H8H,  2, "ldc", {{DISP32SRC,  CCR     | DST, E}}, {{PREFIXLDC, 0x7, 0x8, B30 | DISPREG, 0x0, 0x6, 0xB, 0x2, IGNORE, SRC | MEMRELAX | DISP32LIST, E}}},
++  {O (O_LDC, SW), AV_H8S,  2, "ldc", {{DISP32SRC,  EXR     | DST, E}}, {{PREFIXLDC, 0x7, 0x8, B30 | DISPREG, 0x0, 0x6, 0xB, 0x2, IGNORE, SRC | MEMRELAX | DISP32LIST, E}}},
+   {O (O_LDC, SW), AV_H8H,  2, "ldc", {{ABS16SRC,   CCR     | DST, E}}, {{PREFIXLDC, 0x6, 0xB, 0x0, IGNORE, SRC | ABS16LIST, E}}},
+   {O (O_LDC, SW), AV_H8S,  2, "ldc", {{ABS16SRC,   EXR     | DST, E}}, {{PREFIXLDC, 0x6, 0xB, 0x0, IGNORE, SRC | ABS16LIST, E}}},
+   {O (O_LDC, SW), AV_H8H,  2, "ldc", {{ABS32SRC,   CCR     | DST, E}}, {{PREFIXLDC, 0x6, 0xB, 0x2, IGNORE, SRC | MEMRELAX | ABS32LIST, E}}},
+@@ -1518,7 +1518,7 @@ struct h8_opcode h8_opcodes[] = 
+   {O (O_MOV, SL), AV_H8SX, 0, "mov.l", {{RS32, DISP2DST,  E}}, {{PREFIX_010,  B30 | B20 | DISP2DST, 0x6, 0x9, B31 | DSTDISPREG,  RS32, E}}}, 
+   {O (O_MOV, SL), AV_H8H,  6, "mov.l", {{RS32, DISP16DST, E}}, {{PREFIX_0100,                       0x6, 0xf, B31 | DSTDISPREG,  RS32, DSTDISP16LIST, E}}}, 
+   {O (O_MOV, SL), AV_H8SX, 6, "mov.l", {{RS32, DISP32DST, E}}, {{0x7, 0x8, B31 | DSTDISPREG, 0x0,   0x6, 0xb, 0xa,               RS32, DSTDISP32LIST, E}}},
+-  {O (O_MOV, SL), AV_H8H,  6, "mov.l", {{RS32, DISP32DST, E}}, {{PREFIX_0100,                       0x7, 0x8, B31 | DSTDISPREG, 0x0,   0x6, 0xb, 0xa,               RS32, DSTDISP32LIST, E}}},
++  {O (O_MOV, SL), AV_H8H,  6, "mov.l", {{RS32, DISP32DST, E}}, {{PREFIX_0100,                       0x7, 0x8, B31 | DSTDISPREG, 0x0,   0x6, 0xb, 0xa,               RS32, MEMRELAX | DSTDISP32LIST, E}}},
+   {O (O_MOV, SL), AV_H8SX, 0, "mov.l", {{RS32, INDEXB16D, E}}, {{PREFIX_0101,                       0x6, 0xf, B31 | DSTDISPREG,  RS32, DSTDISP16LIST, E}}}, 
+   {O (O_MOV, SL), AV_H8SX, 0, "mov.l", {{RS32, INDEXW16D, E}}, {{PREFIX_0102,                       0x6, 0xf, B31 | DSTDISPREG,  RS32, DSTDISP16LIST, E}}}, 
+   {O (O_MOV, SL), AV_H8SX, 0, "mov.l", {{RS32, INDEXL16D, E}}, {{PREFIX_0103,                       0x6, 0xf, B31 | DSTDISPREG,  RS32, DSTDISP16LIST, E}}}, 
+@@ -1536,7 +1536,7 @@ struct h8_opcode h8_opcodes[] = 
+   {O (O_MOV, SL), AV_H8SX, 0, "mov.l", {{DISP2SRC,  RD32, E}}, {{PREFIX_010,  B30 | B20 | DISP2SRC, 0x6, 0x9, B30 | DISPREG,   RD32, E}}}, 
+   {O (O_MOV, SL), AV_H8H,  6, "mov.l", {{DISP16SRC, RD32, E}}, {{PREFIX_0100,                       0x6, 0xf, B30 | DISPREG,   RD32, SRC | DISP16LIST, E}}}, 
+   {O (O_MOV, SL), AV_H8SX, 6, "mov.l", {{DISP32SRC, RD32, E}}, {{0x7, 0x8, B31 | DISPREG, 0x0,      0x6, 0xb, 0x2,             RD32, SRC | DISP32LIST, E}}},
+-  {O (O_MOV, SL), AV_H8H,  6, "mov.l", {{DISP32SRC, RD32, E}}, {{PREFIX_0100,                       0x7, 0x8, B30 | DISPREG, 0x0, 0x6, 0xb, 0x2,             RD32, SRC | DISP32LIST, E}}},
++  {O (O_MOV, SL), AV_H8H,  6, "mov.l", {{DISP32SRC, RD32, E}}, {{PREFIX_0100,                       0x7, 0x8, B30 | DISPREG, 0x0, 0x6, 0xb, 0x2,             RD32, SRC | MEMRELAX | DISP32LIST, E}}},
+   {O (O_MOV, SL), AV_H8SX, 0, "mov.l", {{INDEXB16,  RD32, E}}, {{PREFIX_0101,                       0x6, 0xf, B30 | DISPREG,   RD32, SRC | DISP16LIST, E}}}, 
+   {O (O_MOV, SL), AV_H8SX, 0, "mov.l", {{INDEXW16,  RD32, E}}, {{PREFIX_0102,                       0x6, 0xf, B30 | DISPREG,   RD32, SRC | DISP16LIST, E}}}, 
+   {O (O_MOV, SL), AV_H8SX, 0, "mov.l", {{INDEXL16,  RD32, E}}, {{PREFIX_0103,                       0x6, 0xf, B30 | DISPREG,   RD32, SRC | DISP16LIST, E}}}, 
+@@ -1807,8 +1807,8 @@ struct h8_opcode h8_opcodes[] = 
+   {O (O_STC, SW), AV_H8S,  2, "stc", {{EXR | SRC, RDPREDEC,       E}}, {{PREFIXSTC, 0x6, 0xD, B31 | RDPREDEC, IGNORE, E}}},
+   {O (O_STC, SW), AV_H8H,  2, "stc", {{CCR | SRC, DISP16DST,      E}}, {{PREFIXSTC, 0x6, 0xF, B31 | DSTDISPREG,                   IGNORE, DSTDISP16LIST, E}}},
+   {O (O_STC, SW), AV_H8S,  2, "stc", {{EXR | SRC, DISP16DST,      E}}, {{PREFIXSTC, 0x6, 0xF, B31 | DSTDISPREG,                   IGNORE, DSTDISP16LIST, E}}},
+-  {O (O_STC, SW), AV_H8H,  2, "stc", {{CCR | SRC, DISP32DST,      E}}, {{PREFIXSTC, 0x7, 0x8, B30 | DSTDISPREG, 0, 0x6, 0xB, 0xA, IGNORE, DSTDISP32LIST, E}}},
+-  {O (O_STC, SW), AV_H8S,  2, "stc", {{EXR | SRC, DISP32DST,      E}}, {{PREFIXSTC, 0x7, 0x8, B30 | DSTDISPREG, 0, 0x6, 0xB, 0xA, IGNORE, DSTDISP32LIST, E}}},
++  {O (O_STC, SW), AV_H8H,  2, "stc", {{CCR | SRC, DISP32DST,      E}}, {{PREFIXSTC, 0x7, 0x8, B30 | DSTDISPREG, 0, 0x6, 0xB, 0xA, IGNORE, MEMRELAX | DSTDISP32LIST, E}}},
++  {O (O_STC, SW), AV_H8S,  2, "stc", {{EXR | SRC, DISP32DST,      E}}, {{PREFIXSTC, 0x7, 0x8, B30 | DSTDISPREG, 0, 0x6, 0xB, 0xA, IGNORE, MEMRELAX | DSTDISP32LIST, E}}},
+   {O (O_STC, SW), AV_H8H,  2, "stc", {{CCR | SRC, ABS16DST,       E}}, {{PREFIXSTC, 0x6, 0xB, 0x8, IGNORE, DST | ABS16LIST, E}}},
+   {O (O_STC, SW), AV_H8S,  2, "stc", {{EXR | SRC, ABS16DST,       E}}, {{PREFIXSTC, 0x6, 0xB, 0x8, IGNORE, DST | ABS16LIST, E}}},
+   {O (O_STC, SW), AV_H8H,  2, "stc", {{CCR | SRC, ABS32DST,       E}}, {{PREFIXSTC, 0x6, 0xB, 0xA, IGNORE, DST | MEMRELAX | ABS32LIST, E}}},
+--- binutils-2.16.1/bfd/elf32-h8300.c.original	2005-12-23 12:29:07.000000000 +0530
++++ binutils-2.16.1/bfd/elf32-h8300.c	2005-12-23 12:56:05.000000000 +0530
+@@ -1176,7 +1176,8 @@ elf32_h8_relax_section (bfd *abfd, asect
+ 	       "bxor", "ldc.w", "stc.w" and "mov.[bwl]"
+ 
+ 	     We may relax this into an 16-bit absolute address if it's
+-	     in the right range.  */
++	     in the right range.  We also may relax register indirect with 32 bit
++	     displacement insns into 16 bit displacement.*/
+ 	case R_H8_DIR32A16:
+ 	  {
+ 	    bfd_vma value;
+@@ -1185,6 +1186,8 @@ elf32_h8_relax_section (bfd *abfd, asect
+ 	    if (value <= 0x7fff || value >= 0xffff8000u)
+ 	      {
+ 		unsigned char code;
++		unsigned char code_temp;
++		unsigned char code_nib1,code_nib3;
+ 
+ 		/* Note that we've changed the relocs, section contents,
+ 		   etc.  */
+@@ -1193,14 +1196,39 @@ elf32_h8_relax_section (bfd *abfd, asect
+ 		symtab_hdr->contents = (unsigned char *) isymbuf;
+ 
+ 		/* Get the opcode.  */
+-		code = bfd_get_8 (abfd, contents + irel->r_offset - 1);
++		code_temp = bfd_get_8 (abfd, contents + irel->r_offset - 4);
++		if(code_temp != 0x78)
++		{
++		  /* 24/32 bit absolute address insns  */	
++     		  code = bfd_get_8 (abfd, contents + irel->r_offset - 1);
++		  /* Fix the opcode.  For all the instructions that
++		     belong to this relaxation, we simply need to turn
++		     off bit 0x20 in the previous byte.  */
++		  code &= ~0x20;
++		  bfd_put_8 (abfd, code, contents + irel->r_offset - 1);
++		}
++		else
++		{
++			 /* register indirect with 24/32 bit displacement mov.b/w/l */
++			 /* register indirect with 24/32 bit displacement ldc.w and stc.w  */
++			 code_temp = bfd_get_8 (abfd, contents + irel->r_offset - 2);
++			 code_nib1 = bfd_get_8 (abfd, contents + irel->r_offset - 1);
++			 code_nib3 = bfd_get_8 (abfd, contents + irel->r_offset - 3);
++			 code_nib3 = code_nib3 | (code_nib1 & 0x0f);
++			 code_nib1 = code_nib1 & 0xf0;
++
++			 if(code_temp != 0x6b)
++			    bfd_put_8 (abfd, 0x6e, contents + irel->r_offset - 4);
++			 else
++			    bfd_put_8 (abfd, 0x6f, contents + irel->r_offset - 4);
++
++			 if(code_nib1 == 0xa0)
++			   bfd_put_8 (abfd, code_nib3 | 0x80, contents + irel->r_offset - 3);
++			  else
++			   bfd_put_8 (abfd, code_nib3, contents + irel->r_offset - 3);
+ 
+-		/* Fix the opcode.  For all the instructions that
+-		   belong to this relaxation, we simply need to turn
+-		   off bit 0x20 in the previous byte.  */
+-		code &= ~0x20;
+-
+-		bfd_put_8 (abfd, code, contents + irel->r_offset - 1);
++			 elf32_h8_relax_delete_bytes (abfd, sec, irel->r_offset - 1, 2);
++		}
+ 
+ 		/* Fix the relocation's type.  */
+ 		irel->r_info = ELF32_R_INFO (ELF32_R_SYM (irel->r_info),
+--- binutils-2.16.1/ld/testsuite/ld-h8300/h8300.exp	2004-07-27 22:17:02.000000000 +0530
++++ binutils-2.16.1/ld/testsuite/ld-h8300/h8300.exp.changed	2005-12-23 12:41:34.000000000 +0530
+@@ -32,6 +32,8 @@ if {[istarget *-elf]} {
+     run_dump_test relax-4
+     run_dump_test relax-5
+     run_dump_test relax-6
++    run_dump_test relax-7
++    run_dump_test relax-8
+     run_dump_test gcsection	
+ } else {
+     run_dump_test relax-3-coff
+--- binutils-2.16.1/ld/ld.texinfo	2005-06-13 00:05:45.000000000 +0530
++++ binutils-2.16.1/ld/ld.texinfo.chabged	2005-12-23 12:42:06.000000000 +0530
+@@ -5046,6 +5046,14 @@ page of memory, and changes them to use 
+ (That is: the linker turns @samp{mov.b @code{@@}@var{aa}:16} into
+ @samp{mov.b @code{@@}@var{aa}:8} whenever the address @var{aa} is in the
+ top page of memory).
++@command{ld} also finds all @code{mov.b/w/l} instructions which use the
++register indirect with 32 bit displacement address form, but refer to the
++top page of memory, and changes them to use register indirect with 16 bit
++displacement address form.
++(Example: The linker turns @samp{mov.w @(@var{d}:32,ERs),Rd} into
++@samp{mov.w @(@var{d}:16,ERs),Rd} and @samp{mov.w Rs,@(@var{d}:32,ERd)} into
++@samp{mov.w Rs,@(@var{d}:16,ERd)} whenever the address @var{d} is in
++the top page of memory).
+ 
+ @item bit manipulation instructions
+ @command{ld} finds all bit manipulation instructions like @code{band, bclr, 
+@@ -5063,6 +5071,13 @@ changes them to use 16 bit address form.
+ (That is: the linker turns @samp{ldc.w @code{@@}@var{aa}:32,ccr} into
+ @samp{ldc.w @code{@@}@var{aa}:16,ccr} whenever the address @var{aa} is in 
+ the top page of memory).
++@command{ld} also finds all @code{ldc.w, stc.w} instructions which use the
++register indirect with 32 bit displacement address form, but refer to the
++top page of memory, and changes them to use register indirect with 16 bit
++displacement address form.
++(That is: the linker turns @samp{ldc.w @(@var{d}:32,ERn),ccr} into
++@samp{ldc.w @(@var{d}:16,ERn),ccr} whenever the address @var{d} is in
++the top page of memory).
+ @end table
+ 
+ @ifclear GENERIC

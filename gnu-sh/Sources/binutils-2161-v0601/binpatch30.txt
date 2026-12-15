@@ -1,0 +1,15 @@
+================================================================================
+--- binutils-2.16.1/gas/config/tc-h8300.c.old	Mon Jul 14 15:20:10 2003
++++ binutils-2.16.1/gas/config/tc-h8300.c	Mon Jul 14 16:01:13 2003
+@@ -1374,6 +1374,11 @@ do_a_fix_imm (offset, nibble, operand, r
+ 	  check_operand (operand, 0xffff, t);
+ 	  bytes[0] |= operand->exp.X_add_number >> 8;
+ 	  bytes[1] |= operand->exp.X_add_number >> 0;
++	  if (relaxmode != 0)
++	    {
++	      idx = (relaxmode == 2) ? R_MOV16B1 : R_RELWORD;
++	      fix_new_exp (frag_now, offset, 4, &operand->exp, 0, idx);
++	    }
+ 	  break;
+ 	case L_24:
+ 	  check_operand (operand, 0xffffff, t);

@@ -1,0 +1,10 @@
+--- binutils-2.16.1/binutils/configure.orig	Wed Mar 24 11:10:21 2004
++++ binutils-2.16.1/binutils/configure	Fri Apr 30 20:45:53 2004
+@@ -5525,6 +5525,7 @@ do
+ 	esac
+ 	case $targ in
+ 	*-*-hms*) BUILD_SRCONV='$(SRCONV_PROG)' ;;
++	*-*-coff*) BUILD_SRCONV='$(SRCONV_PROG)' ;;
+ 	esac
+ 	case $targ in
+ 	arm-epoc-pe*)

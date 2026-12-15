@@ -1,0 +1,17 @@
+***************
+*** 3242,3247 ****
+          [@option{-h}|@option{--file-header}]
+          [@option{-l}|@option{--program-headers}|@option{--segments}]
+          [@option{-S}|@option{--section-headers}|@option{--sections}]
+          [@option{-e}|@option{--headers}]
+          [@option{-s}|@option{--syms}|@option{--symbols}]
+          [@option{-n}|@option{--notes}]
+--- 3242,3249 ----
+          [@option{-h}|@option{--file-header}]
+          [@option{-l}|@option{--program-headers}|@option{--segments}]
+          [@option{-S}|@option{--section-headers}|@option{--sections}]
++         [@option{-g}|@option{--section-groups}]
++         [@option{-N}|@option{--full-section-name}]
+          [@option{-e}|@option{--headers}]
+          [@option{-s}|@option{--syms}|@option{--symbols}]
+          [@option{-n}|@option{--notes}]

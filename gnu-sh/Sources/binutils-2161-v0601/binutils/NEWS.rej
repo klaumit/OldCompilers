@@ -1,0 +1,15 @@
+***************
+*** 1,5 ****
+  -*- text -*-
+  
+  * Add "-M entry:<addr>" switch to objdump to specify a function entry address
+    when disassembling VAX binaries.
+  
+--- 1,7 ----
+  -*- text -*-
+  
++ * Add "-N/--full-section-name" to readelf to display full section name.
++ 
+  * Add "-M entry:<addr>" switch to objdump to specify a function entry address
+    when disassembling VAX binaries.
+  

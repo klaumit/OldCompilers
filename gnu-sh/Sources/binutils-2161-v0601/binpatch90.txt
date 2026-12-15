@@ -1,0 +1,50 @@
+--- binutils-2.16.1/binutils/NEWS.nn	2005-03-30 19:49:08.000000000 -0800
++++ binutils-2.16.1/binutils/NEWS	2005-04-01 06:35:19.744280021 -0800
+@@ -1,5 +1,7 @@
+ -*- text -*-
+ 
++* Add "-N/--full-section-name" to readelf to display full section name.
++
+ * Add "-M entry:<addr>" switch to objdump to specify a function entry address
+   when disassembling VAX binaries.
+ 
+@@ -8,6 +10,8 @@
+ 
+ Changes in 2.16:
+ 
++* Add "-g/--section-groups" to readelf to display section group.
++
+ * objcopy recognizes two new options --strip-unneeded-symbol and
+   --strip-unneeded-symbols, namely for use together with the wildcard
+   matching the original --strip-symbol/--strip-symbols provided, but
+--- binutils-2.16.1/binutils/doc/binutils.texi.nn	2005-03-30 19:49:09.000000000 -0800
++++ binutils-2.16.1/binutils/doc/binutils.texi	2005-04-01 06:41:00.358170821 -0800
+@@ -3242,6 +3242,8 @@ readelf [@option{-a}|@option{--all}] 
+         [@option{-h}|@option{--file-header}]
+         [@option{-l}|@option{--program-headers}|@option{--segments}]
+         [@option{-S}|@option{--section-headers}|@option{--sections}]
++        [@option{-g}|@option{--section-groups}]
++        [@option{-N}|@option{--full-section-name}]
+         [@option{-e}|@option{--headers}]
+         [@option{-s}|@option{--syms}|@option{--symbols}]
+         [@option{-n}|@option{--notes}]
+@@ -3312,6 +3314,17 @@ has any.
+ Displays the information contained in the file's section headers, if it
+ has any.
+ 
++@item -g
++@itemx --section-groups
++@cindex ELF section group information
++Displays the information contained in the file's section groups, if it
++has any.
++
++@item -N
++@itemx --full-section-name
++@cindex ELF section name information
++Displays the full section name for @option{-S}.
++
+ @item -s
+ @itemx --symbols
+ @itemx --syms
+
+

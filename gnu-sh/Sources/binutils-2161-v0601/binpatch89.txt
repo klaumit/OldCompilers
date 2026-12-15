@@ -1,0 +1,10 @@
+--- binutils-2.16.1/binutils/MAINTAINERS	2005/03/25 16:20:01	1.88
++++ binutils-2.16.1/binutils/MAINTAINERS	2005/03/29 06:23:59	1.89
+@@ -70,6 +70,7 @@
+   FR30		   Dave Brolley <brolley@redhat.com>
+   FRV		   Dave Brolley <brolley@redhat.com>
+   FRV		   Alexandre Oliva <aoliva@redhat.com>
++  H8300		   Anil Paranjpe <anilp1@kpitcummins.com> 
+   HPPA		   Dave Anglin <dave.anglin@nrc.ca>
+   HPPA elf32	   Alan Modra <amodra@bigpond.net.au>
+   HPPA elf64	   Jeff Law <law@redhat.com> [Basic maintainance only]

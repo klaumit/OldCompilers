@@ -1,0 +1,110 @@
+***************
+*** 3228,3234 ****
+    unsigned int i;
+  
+    phdrs = get_data (NULL, file, elf_header.e_phoff,
+- 		    elf_header.e_phentsize, elf_header.e_phnum,
+  		    _("program headers"));
+    if (!phdrs)
+      return 0;
+--- 3188,3194 ----
+    unsigned int i;
+  
+    phdrs = get_data (NULL, file, elf_header.e_phoff,
++ 		    elf_header.e_phentsize * elf_header.e_phnum,
+  		    _("program headers"));
+    if (!phdrs)
+      return 0;
+***************
+*** 3574,3584 ****
+    unsigned int i;
+  
+    shdrs = get_data (NULL, file, elf_header.e_shoff,
+- 		    elf_header.e_shentsize, num, _("section headers"));
+    if (!shdrs)
+      return 0;
+  
+-   section_headers = cmalloc (num, sizeof (Elf_Internal_Shdr));
+  
+    if (section_headers == NULL)
+      {
+--- 3536,3546 ----
+    unsigned int i;
+  
+    shdrs = get_data (NULL, file, elf_header.e_shoff,
++ 		    elf_header.e_shentsize * num, _("section headers"));
+    if (!shdrs)
+      return 0;
+  
++   section_headers = malloc (num * sizeof (Elf_Internal_Shdr));
+  
+    if (section_headers == NULL)
+      {
+***************
+*** 3727,3733 ****
+    Elf_Internal_Sym *psym;
+    unsigned int j;
+  
+-   esyms = get_data (NULL, file, section->sh_offset, 1, section->sh_size,
+  		    _("symbols"));
+    if (!esyms)
+      return NULL;
+--- 3689,3695 ----
+    Elf_Internal_Sym *psym;
+    unsigned int j;
+  
++   esyms = get_data (NULL, file, section->sh_offset, section->sh_size,
+  		    _("symbols"));
+    if (!esyms)
+      return NULL;
+***************
+*** 3738,3744 ****
+  	  == (unsigned long) SECTION_HEADER_NUM (section - section_headers)))
+      {
+        shndx = get_data (NULL, file, symtab_shndx_hdr->sh_offset,
+- 			1, symtab_shndx_hdr->sh_size, _("symtab shndx"));
+        if (!shndx)
+  	{
+  	  free (esyms);
+--- 3700,3706 ----
+  	  == (unsigned long) SECTION_HEADER_NUM (section - section_headers)))
+      {
+        shndx = get_data (NULL, file, symtab_shndx_hdr->sh_offset,
++ 			symtab_shndx_hdr->sh_size, _("symtab shndx"));
+        if (!shndx)
+  	{
+  	  free (esyms);
+***************
+*** 3747,3753 ****
+      }
+  
+    number = section->sh_size / section->sh_entsize;
+-   isyms = cmalloc (number, sizeof (Elf_Internal_Sym));
+  
+    if (isyms == NULL)
+      {
+--- 3709,3715 ----
+      }
+  
+    number = section->sh_size / section->sh_entsize;
++   isyms = malloc (number * sizeof (Elf_Internal_Sym));
+  
+    if (isyms == NULL)
+      {
+***************
+*** 4328,4334 ****
+  	      entry = byte_get (indices, 4);
+  	      indices += 4;
+  
+- 	      if (SECTION_HEADER_INDEX (entry) >= elf_header.e_shnum)
+  		{
+  		  error (_("section [%5u] in group section [%5u] > maximum section [%5u]\n"),
+  			 entry, i, elf_header.e_shnum - 1);
+--- 4272,4278 ----
+  	      entry = byte_get (indices, 4);
+  	      indices += 4;
+  
++ 	      if (entry >= elf_header.e_shnum)
+  		{
+  		  error (_("section [%5u] in group section [%5u] > maximum section [%5u]\n"),
+  			 entry, i, elf_header.e_shnum - 1);

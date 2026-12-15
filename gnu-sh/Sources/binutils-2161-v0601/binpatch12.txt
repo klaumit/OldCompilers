@@ -1,0 +1,39 @@
+================================================================================
+--- binutils-2.16.1/bfd/coff-sh.c	Sun Jul 14 06:43:51 2002
++++ binutils-2.16.1/bfd/coff-sh.c	Fri May 30 12:19:10 2003
+@@ -2883,7 +2883,9 @@ sh_relocate_section (output_bfd, info, i
+ 	  && rel->r_type != R_SH_IMM32CE
+ 	  && rel->r_type != R_SH_IMAGEBASE
+ #endif
+-	  && rel->r_type != R_SH_PCDISP)
++	  && rel->r_type != R_SH_PCDISP
++	  && rel->r_type != R_SH_PCRELIMM8BY2
++	  && rel->r_type != R_SH_PCRELIMM8BY4)
+ 	continue;
+ 
+       symndx = rel->r_symndx;
+@@ -2913,7 +2915,9 @@ sh_relocate_section (output_bfd, info, i
+       else
+ 	addend = 0;
+ 
+-      if (rel->r_type == R_SH_PCDISP)
++      if (rel->r_type == R_SH_PCDISP
++	|| rel->r_type == R_SH_PCRELIMM8BY2
++	|| rel->r_type == R_SH_PCRELIMM8BY4)
+ 	addend -= 4;
+ 
+       if (rel->r_type >= SH_COFF_HOWTO_COUNT)
+================================================================================
+--- binutils-2.16.1/gas/config/obj-coff.c	Sun Jul 14 06:44:22 2002
++++ binutils-2.16.1/gas/config/obj-coff.c	Fri May 30 14:34:21 2003
+@@ -4439,7 +4439,7 @@ fixup_segment (segP, this_segment_type)
+ 
+       if (pcrel)
+ 	{
+-#if !defined(TC_M88K) && !(defined(TE_PE) && defined(TC_I386)) && !defined(TC_A29K) && !defined(TC_OR32)
++#if !defined(TC_M88K) && !(defined(TE_PE) && defined(TC_I386)) && !defined(TC_A29K) && !defined(TC_OR32) && !defined(TC_SH)
+ 	  /* This adjustment is not correct on the m88k, for which the
+ 	     linker does all the computation.  */
+ 	  add_number -= md_pcrel_from (fixP);
+
+================================================================================

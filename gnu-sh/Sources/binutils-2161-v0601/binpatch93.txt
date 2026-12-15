@@ -1,0 +1,36 @@
+--- binutils-2.16.1/bfd/coff-h8300.c.orig	2005-04-20 11:36:58.000000000 +0530
++++ binutils-2.16.1/bfd/coff-h8300.c	2005-06-28 15:30:41.000000000 +0530
+@@ -1120,20 +1120,23 @@ h8300_reloc16_extra_cases (bfd *abfd, st
+ 	struct h8300_coff_link_hash_table *htab;
+ 	asection *vectors_sec;
+ 
+-	if (link_info->hash->creator != abfd->xvec)
++	if (strcmp (link_info->hash->creator->name, "srec") != 0)
+ 	  {
+-	    (*_bfd_error_handler)
+-	      (_("cannot handle R_MEM_INDIRECT reloc when using %s output"),
+-	       link_info->hash->creator->name);
+-
+-	    /* What else can we do?  This function doesn't allow return
+-	       of an error, and we don't want to call abort as that
+-	       indicates an internal error.  */
++	    if (link_info->hash->creator != abfd->xvec)
++	     {
++	       (*_bfd_error_handler)
++	         (_("cannot handle R_MEM_INDIRECT reloc when using %s output"),
++	          link_info->hash->creator->name);
++
++	          /* What else can we do?  This function doesn't allow return
++	             of an error, and we don't want to call abort as that
++	             indicates an internal error.  */
+ #ifndef EXIT_FAILURE
+ #define EXIT_FAILURE 1
+ #endif
+-	    xexit (EXIT_FAILURE);
+-	  }
++	         xexit (EXIT_FAILURE);
++	     }
++      }
+ 	htab = h8300_coff_hash_table (link_info);
+ 	vectors_sec = htab->vectors_sec;
+ 

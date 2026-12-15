@@ -1,0 +1,50 @@
+--- binutils-2.16.1/bfd/elf32-h8300.c.orig 2005-12-20 15:11:42.000000000 +0530
++++ binutils-2.16.1/bfd/elf32-h8300.c	2005-12-21 13:31:28.000000000 +0530
+@@ -1299,36 +1299,8 @@ elf32_h8_relax_section (bfd *abfd, asect
+ 		}
+ 		else
+ 		{
+-  		  /* register indirect with 24/32 bit displacement mov.b */
+-		  code_temp = bfd_get_8 (abfd, contents + irel->r_offset - 2);
+-		  if(code_temp != 0x6a)
+-				  code_temp = bfd_get_8 (abfd, contents + irel->r_offset - 5);
+-		  else 
+-				  code_temp = 0;
+-		  /* register indirect with 24/32 bit displacement */	
+-		  if(code_temp & 0x40)
+-		  {
+-	            /* register indirect with 24/32 bit displacement ldc.w and stc.w  */
+-		    code = bfd_get_8 (abfd, contents + irel->r_offset - 1);
+-		    switch(code)
+-  		    {
+-	              case 0x20:
+-			bfd_put_8 (abfd, 0x6f, contents + irel->r_offset - 4);
+-			elf32_h8_relax_delete_bytes (abfd, sec, irel->r_offset - 1, 2);
+-			break;
+-		      case 0xa0:
+-			bfd_put_8 (abfd, 0x6f, contents + irel->r_offset - 4);
+-			code_temp = bfd_get_8 (abfd, contents + irel->r_offset - 3);
+-			bfd_put_8 (abfd, code_temp|0x80, contents + irel->r_offset - 3);
+-			elf32_h8_relax_delete_bytes (abfd, sec, irel->r_offset - 1, 2);
+-			break;
+-		      default:
+-			break;
+-		    }
+-		  }
+-		  else
+-		  {
+ 			 /* register indirect with 24/32 bit displacement mov.b/w/l */
++			 /* register indirect with 24/32 bit displacement ldc.w and stc.w  */
+ 			 code_temp = bfd_get_8 (abfd, contents + irel->r_offset - 2);
+ 			 code_nib1 = bfd_get_8 (abfd, contents + irel->r_offset - 1);
+ 			 code_nib3 = bfd_get_8 (abfd, contents + irel->r_offset - 3);
+@@ -1344,8 +1316,8 @@ elf32_h8_relax_section (bfd *abfd, asect
+ 			   bfd_put_8 (abfd, code_nib3 | 0x80, contents + irel->r_offset - 3);
+ 			  else
+ 			   bfd_put_8 (abfd, code_nib3, contents + irel->r_offset - 3);
++
+ 			 elf32_h8_relax_delete_bytes (abfd, sec, irel->r_offset - 1, 2);
+-		  }
+ 		}
+ 
+ 		/* Fix the relocation's type.  */

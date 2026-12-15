@@ -1,0 +1,97 @@
+This is /home/kpit/fsfsrc/binutils-2.16.1/bfd/doc/bfd.info, produced by
+makeinfo version 4.2 from
+/home/kpit/fsfsrc/binutils-2.16.1/bfd/doc/bfd.texinfo.
+
+START-INFO-DIR-ENTRY
+* Bfd: (bfd).                   The Binary File Descriptor library.
+END-INFO-DIR-ENTRY
+
+   This file documents the BFD library.
+
+   Copyright (C) 1991, 2000, 2001, 2003 Free Software Foundation, Inc.
+
+   Permission is granted to copy, distribute and/or modify this document
+     under the terms of the GNU Free Documentation License, Version 1.1
+     or any later version published by the Free Software Foundation;
+   with no Invariant Sections, with no Front-Cover Texts, and with no
+    Back-Cover Texts.  A copy of the license is included in the
+section entitled "GNU Free Documentation License".
+
+
+Indirect:
+bfd.info-1: 776
+bfd.info-2: 43795
+bfd.info-3: 93300
+bfd.info-4: 109044
+bfd.info-5: 164105
+bfd.info-6: 206604
+bfd.info-7: 254004
+bfd.info-8: 299898
+bfd.info-9: 319603
+
+Tag Table:
+(Indirect)
+Node: Top776
+Node: Overview1108
+Node: History2158
+Node: How It Works3099
+Node: What BFD Version 2 Can Do4639
+Node: BFD information loss5949
+Node: Canonical format8472
+Node: BFD front end12833
+Node: Memory Usage37892
+Node: Initialization39115
+Node: Sections39493
+Node: Section Input39971
+Node: Section Output41327
+Node: typedef asection43795
+Node: section prototypes61815
+Node: Symbols70537
+Node: Reading Symbols72127
+Node: Writing Symbols73255
+Node: Mini Symbols74975
+Node: typedef asymbol75940
+Node: symbol handling functions80984
+Node: Archives86113
+Node: Formats89746
+Node: Relocations92580
+Node: typedef arelent93300
+Node: howto manager109044
+Node: Core Files164105
+Node: Targets165132
+Node: bfd_target167095
+Node: Architectures186599
+Node: Opening and Closing206604
+Node: Internal216002
+Node: File Caching222249
+Node: Linker Functions225429
+Node: Creating a Linker Hash Table227095
+Node: Adding Symbols to the Hash Table228822
+Node: Differing file formats229712
+Node: Adding symbols from an object file231445
+Node: Adding symbols from an archive233581
+Node: Performing the Final Link235980
+Node: Information provided by the linker237211
+Node: Relocating the section contents238346
+Node: Writing the symbol table240082
+Node: Hash Tables243030
+Node: Creating and Freeing a Hash Table244221
+Node: Looking Up or Entering a String245460
+Node: Traversing a Hash Table246702
+Node: Deriving a New Hash Table Type247480
+Node: Define the Derived Structures248535
+Node: Write the Derived Creation Routine249601
+Node: Write Other Derived Routines252300
+Node: BFD back ends253600
+Node: What to Put Where253866
+Node: aout254004
+Node: coff260141
+Node: elf285062
+Node: mmo285899
+Node: File layout286822
+Node: Symbol-table292460
+Node: mmo section mapping296255
+Node: GNU Free Documentation License299898
+Node: Index319603
+
+End Tag Table
