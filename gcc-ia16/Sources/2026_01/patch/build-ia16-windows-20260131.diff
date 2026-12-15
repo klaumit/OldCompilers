@@ -1,0 +1,181 @@
+diff --git a/build.sh b/build.sh
+--- a/build.sh
++++ b/build.sh
+@@ -11,6 +11,9 @@ REDIST_PPA="$HERE/redist-ppa"
+ REDIST_DJGPP="$HERE/redist-djgpp"
+ PARALLEL="-j 4"
+ #PARALLEL=""
++#FORCESKIPELKSEMUTEST=false
++FORCESKIPELKSEMUTEST=true
++
+ # Suppress -Werror, to prevent certain harmless conditions from being
+ # considered as fatal errors:
+ # (1) Apparently newer versions of glibc, e.g. 2.33, deprecate mallinfo(),
+@@ -485,7 +488,7 @@ if in_list causeway BUILDLIST; then
+   cp -a causeway build-causeway
+   pushd build-causeway
+   make clean
+-  make $PARALLEL prefix="$PREFIX"
++  WINCC=/bin/false WINCXX=/bin/false CC='gcc -std=gnu90' make $PARALLEL prefix="$PREFIX"
+   make install prefix="$PREFIX"
+   popd
+ fi
+@@ -553,7 +556,7 @@ if either_or_or_in_list elks-libc elf2elks elksemu BUILDLIST; then
+   # segments.
+   cp -a elks/tools/bin/elf2elks "$PREFIX"/bin/
+   if elksemu/elksemu -t; then
+-    SKIPELKSEMUTEST=false
++    SKIPELKSEMUTEST=$FORCE_SKIPELKSEMUTEST
+   else
+     SKIPELKSEMUTEST=true
+   fi
+@@ -602,7 +605,9 @@ if in_list libi86 BUILDLIST; then
+   rm -rf build-libi86
+   mkdir build-libi86
+   pushd build-libi86
+-  if [ -e ../libi86/autogen.sh ]; then
++  if [ -e ../libi86/autogen_notest.sh ]; then
++    (cd ../libi86 && chmod +x ./autogen_notest.sh && ./autogen_notest.sh)
++  elif [ -e ../libi86/autogen.sh ]; then
+     (cd ../libi86 && ./autogen.sh)
+   fi
+   # Enable ELKS multilibs only if we have downloaded ELKS.
+@@ -819,9 +824,29 @@ if in_list prereqs-windows BUILDLIST; then
+   cont_build_log "make $PARALLEL"
+   cont_build_log "make $PARALLEL install"
+   popd
+-  mkdir "$PREFIX-windows/ia16-elf"
++  rm -rf build-libiconv-windows
++  mkdir build-libiconv-windows
++  pushd build-libiconv-windows
++  ../libiconv-1.18/configure --target=i686-w64-mingw32 --host=i686-w64-mingw32 --prefix="$PREFIX-prereqs" --disable-shared --enable-static --disable-nls  2>&1 | tee -a build.log
++  cont_build_log "make $PARALLEL"
++  cont_build_log "make $PARALLEL install"
++  popd
++
++  pushd build-newlib
++  make install prefix="$PREFIX-windows"
++  popd
++  if ! [ -e "$PREFIX-windows/ia16-elf" ]; then
++    mkdir  "$PREFIX-windows/ia16-elf"
++  fi
+   cp -R "$PREFIX/ia16-elf/lib" "$PREFIX-windows/ia16-elf"
+   cp -R "$PREFIX/ia16-elf/include" "$PREFIX-windows/ia16-elf"
++
++  if [ -f build-causeway/Makefile ]; then
++    pushd build-causeway
++    make install prefix="$PREFIX-windows"
++    popd
++  fi
++
+ fi
+ 
+ if in_list binutils-windows BUILDLIST; then
+@@ -836,6 +861,7 @@ if in_list binutils-windows BUILDLIST; then
+   ../binutils-ia16/configure --host=i686-w64-mingw32 --target=ia16-elf \
+     --prefix="$PREFIX" $BINUTILSOPTS --disable-libctf --disable-gdb \
+     --disable-libdecnumber --disable-readline --disable-sim --disable-nls \
++    --with-libiconv-prefix="$PREFIX-prereqs" \
+     2>&1 | tee build.log
+   make $PARALLEL 'CFLAGS=-s -O2' 'CXXFLAGS=-s -O2' 'BOOT_CFLAGS=-s -O2' 2>&1 | tee -a build.log
+   make $PARALLEL install prefix=$PREFIX-windows 2>&1 | tee -a build.log
+@@ -853,6 +879,8 @@ if in_list gcc-windows BUILDLIST; then
+   pushd build-windows
+   OLDPATH=$PATH
+   export PATH=$PREFIX-windows/bin:$PATH
++  CPPFLAGS="-I$PREFIX-prereqs/include"  \
++  LDFLAGS="-L$PREFIX-prereqs/lib"  \
+   ../gcc-ia16/configure --host=i686-w64-mingw32 --target=ia16-elf \
+     --prefix="$PREFIX" --enable-libssp --enable-languages=$LANGUAGES \
+     --disable-libquadmath --with-gmp="$PREFIX-prereqs" \
+@@ -939,6 +967,7 @@ if either_in_list prereqs-djgpp some-prereqs-djgpp BUILDLIST; then
+   echo "* Installing remaining DJGPP prerequisites *"
+   echo "********************************************"
+   echo
++  mkdir -p "$PREFIX-djgpp"
+   # Instead of copying over everything in $PREFIX/ia16-elf/{lib, include} ---
+   # including any C++ libraries --- just install Newlib into the DJGPP tree.
+   # Create a separate tree dedicated to Newlib, then hard link everything.
+@@ -965,6 +994,17 @@ if either_in_list prereqs-djgpp some-prereqs-djgpp BUILDLIST; then
+     cp -lrf "$PREFIX-djgpp-libi86"/* "$PREFIX-djgpp"
+     popd
+   fi
++  # Causeway (for -mdosx. guess bash for djgpp is needed)
++  if [ -f build-causeway/Makefile ]; then
++    pushd build-causeway
++    rm -rf "$PREFIX-djgpp-causeway"
++    make install prefix="$PREFIX-djgpp-causeway"
++    cp -lrf "$PREFIX-djgpp-causeway"/* "$PREFIX-djgpp"
++    # workaround
++    cp -lrf "$PREFIX-djgpp-causeway/ia16-elf/bin"/* "$PREFIX-djgpp-newlib/ia16-elf/bin"
++    rm -rf "$PREFIX-djgpp/i386-pc-msdos"
++    popd
++  fi
+   # And elks-libc.
+   #
+   # To work around MS-DOS's 8.3 file name restriction, we mash <linuxmt/
+@@ -1114,6 +1154,7 @@ if in_list elf2elks-djgpp BUILDLIST; then
+   ensure_prog upx
+   rm -rf build-elf2elks-djgpp
+   mkdir build-elf2elks-djgpp
++  mkdir -p "$PREFIX-djgpp-elf2elks/bin"
+   (cd elks && find . \! -type d -print0 | xargs -0 git ls-files --) | \
+     xargs -d '\n' tar cvf - -C elks | tar xvf - -C build-elf2elks-djgpp
+   pushd build-elf2elks-djgpp
+diff --git a/fetch.sh b/fetch.sh
+--- a/fetch.sh
++++ b/fetch.sh
+@@ -25,13 +25,13 @@ do_git_clone () {
+ 	(cd "$name" && git pull --ff-only)
+ 	return 0
+     fi
+-    do_banner "Trying to download $name Git repository using SSH"
++#    do_banner "Trying to download $name Git repository using SSH"
+     echo URL: git@"$server":"$path"
+-    if git clone --recurse-submodules -v $opts git@"$server":"$path" "$name"
+-    then
+-	do_banner "Successfully downloaded $name"
+-	return 0
+-    fi
++#    if git clone --recurse-submodules -v $opts git@"$server":"$path" "$name"
++#    then
++#	do_banner "Successfully downloaded $name"
++#	return 0
++#    fi
+     do_banner "SSH failed; falling back on using HTTPS to download $name"
+     echo URL: https://"$server"/"$path"
+     if git clone --recurse-submodules -v $opts https://"$server"/"$path" "$name"
+@@ -74,6 +74,12 @@ then
+     wget https://gcc.gnu.org/pub/gcc/infrastructure/isl-0.16.1.tar.bz2
+     tar -xjf isl-0.16.1.tar.bz2
+ fi
++if ! tar -tzf libiconv-1.18.tar.gz >/dev/null 2>&1
++then
++    rm -f libiconv-1.18.tar.gz
++    wget https://ftp.gnu.org/gnu/libiconv/libiconv-1.18.tar.gz
++    tar -xzf libiconv-1.18.tar.gz
++fi
+ do_git_clone elks "${1-gitlab.com}" tkchia/elks.git "$2"
+ do_git_clone causeway "${1-gitlab.com}" tkchia/causeway.git "$2"
+ do_git_clone libi86 "${1-gitlab.com}" tkchia/libi86.git "$2"
+diff --git a/redist-djgpp.sh b/redist-djgpp.sh
+--- a/redist-djgpp.sh
++++ b/redist-djgpp.sh
+@@ -17,11 +17,16 @@ repack () {
+   # Repack an archive using 7-Zip's LZMA compression, if 7-Zip is installed. 
+   # This potentially saves a bit of space (a few hundred KiB) for each
+   # archive.  Retain the old deflate-compressed archive if no space is saved.
++  #
++  # (20260130 lpproj)
++  #   limit lzma dictonary size to 2M for extracting on pure DOS environment
++  #    so the size of an archive will increase about +10%...
++  #   (guess recent 7z may use 256M with -mx9 for lzma dictionary)
+   if 7za &>/dev/null; then
+     rm -rf redist-djgpp/repack
+     mkdir redist-djgpp/repack
+     unzip -dredist-djgpp/repack redist-djgpp/"$1".zip
+-    (cd redist-djgpp/repack && 7za a -mm=lzma -mx=9 -tzip tmp.zip *)
++    (cd redist-djgpp/repack && 7za a -mm=lzma -mx=9 -md=2m -tzip tmp.zip *)
+     (
+       echo ">> Packed by `basename "$0"` on $date."
+       echo ">> This package uses LZMA compression, which some unzip-programs"

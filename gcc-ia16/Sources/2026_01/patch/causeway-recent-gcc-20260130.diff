@@ -1,0 +1,73 @@
+patch to build causeway (https://gitlab.com/tkchia/causeway) with recent gcc on debian 13 (trixie) amd64
+
+make sure of the "build-causeway" section in build.sh:
+(note: "-std=gnu90" is very important)
+
+     pushd build-causeway
+     make clean
+  -  make $PARALLEL prefix="$PREFIX"
+  +  WINCC=/bin/false WINCXX=/bin/false CC='gcc -std=gnu90' make $PARALLEL prefix="$PREFIX"
+     make install prefix="$PREFIX"
+     popd
+
+Submodule JWasm.src contains modified content
+diff --git a/JWasm.src/GccUnix.mak b/JWasm.src/GccUnix.mak
+--- a/JWasm.src/GccUnix.mak
++++ b/JWasm.src/GccUnix.mak
+@@ -19,7 +19,7 @@ extra_c_flags = -DDEBUG_OUT -g
+ OUTD=build/GccUnixD
+ endif
+ 
+-c_flags =-D__UNIX__ $(extra_c_flags)
++c_flags =-D__UNIX__ $(extra_c_flags) -std=gnu11
+ 
+ CC = gcc
+ 
+Submodule JWlink.src contains modified content
+diff --git a/JWlink.src/c/objomf.c b/JWlink.src/c/objomf.c
+--- a/JWlink.src/c/objomf.c
++++ b/JWlink.src/c/objomf.c
+@@ -40,7 +40,6 @@
+ #include "objcalc.h"
+ #include "objio.h"
+ #include "objcache.h"
+-#include "wcomdef.h"
+ #include "cmdline.h"
+ #include "loadfile.h"
+ #include "dbgall.h"
+@@ -53,6 +52,7 @@
+ #include "virtmem.h"
+ #include "impexp.h"
+ #include "objomf.h"
++#include "wcomdef.h"
+ #include "specials.h"
+ 
+ /* forward declarations */
+Submodule xlib.src contains modified content
+diff --git a/xlib.src/xlib/ERRORS.H b/xlib.src/xlib/ERRORS.H
+--- a/xlib.src/xlib/ERRORS.H
++++ b/xlib.src/xlib/ERRORS.H
+@@ -20,3 +20,5 @@ You may contact the author at:
+ 	mailto::camille@bluegrass.net
+  */
+ #include "error.p"
++
++char *unmangle(char *name); /* unmangle.c */
+diff --git a/xlib.src/xlib/LIB.H b/xlib.src/xlib/LIB.H
+--- a/xlib.src/xlib/LIB.H
++++ b/xlib.src/xlib/LIB.H
+@@ -20,3 +20,5 @@ You may contact the author at:
+ 	mailto::camille@bluegrass.net
+  */
+ #include "lib.p"
++
++uint CreateImports(FILE *infile, char *name); /* import.c */
+diff --git a/xlib.src/xlib/MODULE.H b/xlib.src/xlib/MODULE.H
+--- a/xlib.src/xlib/MODULE.H
++++ b/xlib.src/xlib/MODULE.H
+@@ -48,3 +48,5 @@ typedef struct _public_
+     char *name;
+     MODULE *mod;
+ } PUBLIC;
++
++uint ReadModule(FILE *infile, char *name);

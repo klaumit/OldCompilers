@@ -1,0 +1,21 @@
+fix for MinGW, backported from later gcc
+
+ref: waitpid.c (wait): Define as a macro that calls _cwait, so that this function works on MinGW.
+https://gcc.gnu.org/git/?p=gcc.git;a=commit;h=1ab4db9379e5096a04c4c68b9edfef9c938cf3b5
+
+diff --git a/libiberty/waitpid.c b/libiberty/waitpid.c
+--- a/libiberty/waitpid.c
++++ b/libiberty/waitpid.c
+@@ -23,6 +23,12 @@ does the return value.  The third argument is unused in @libib{}.
+ #include <sys/wait.h>
+ #endif
+ 
++/* backport from 1ab4db9 */
++#ifdef __MINGW32__
++#include <process.h>
++#define wait(s)	_cwait(s,pid,_WAIT_CHILD)
++#endif
++
+ pid_t
+ waitpid (pid_t pid, int *stat_loc, int options ATTRIBUTE_UNUSED)
+ {

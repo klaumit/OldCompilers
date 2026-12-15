@@ -1,0 +1,54 @@
+#
+# Character device driver configuration
+#
+
+mainmenu_option next_comment
+    comment 'Character device drivers'
+
+    if [ "$CONFIG_ARCH_SIBO" != "y" ]; then
+	choice 'Select console driver'			\
+		"Direct         CONFIG_CONSOLE_DIRECT	\
+		 BIOS           CONFIG_CONSOLE_BIOS	\
+		 Serial         CONFIG_CONSOLE_SERIAL"		Direct
+	if [[ "$CONFIG_CONSOLE_DIRECT" = "y" || "$CONFIG_CONSOLE_BIOS" = "y" ]]; then
+	    choice 'Console terminal emulation'			\
+		    "ANSI           CONFIG_EMUL_ANSI	\
+		     VT52           CONFIG_EMUL_VT52	\
+		     None           CONFIG_EMUL_NONE"		ANSI
+	    if [ "$CONFIG_EMUL_ANSI" = "y" ]; then
+		bool 'ANSI Colourized printk'	CONFIG_EMUL_ANSI_PRINTK n
+	    fi
+	fi
+	if [ "$CONFIG_CONSOLE_DIRECT" = "y" ]; then
+	    source elks/arch/i86/drivers/char/KeyMaps/config.in
+	fi
+    else
+	choice 'Select console driver'			\
+		"Direct     CONFIG_SIBO_CONSOLE_DIRECT	\
+		 Serial     CONFIG_CONSOLE_SERIAL"	Direct
+	if [ "$CONFIG_SIBO_CONSOLE_DIRECT" = "y" ]; then
+	    bool '  Support virtual consoles'	CONFIG_SIBO_VIRTUAL_CONSOLE  n
+	    bool '  Direct console serial echo'	CONFIG_SIBO_CONSOLE_ECHO     n
+	    define_bool CONFIG_SIBO_DEFAULT_KEYMAP y
+	fi
+    fi
+
+    comment 'Other character devices'
+    if [ "$CONFIG_ARCH_SIBO" != "y" ]; then
+	if [ "$CONFIG_CONSOLE_SERIAL" = "n" ]; then
+	    bool 'Serial device driver'		CONFIG_CHAR_DEV_RS	  y
+	else
+	    define_bool CONFIG_CHAR_DEV_RS y
+	fi
+	bool 'Parallel device driver'		CONFIG_CHAR_DEV_LP	  y
+    fi
+    bool 'Memory character devices'		CONFIG_CHAR_DEV_MEM	  y
+    bool 'Pseudo tty device driver'		CONFIG_PSEUDO_TTY	  y
+
+    if [ "$CONFIG_EXPERIMENTAL" = "y" ]; then
+		bool 'Meta device driver'		CONFIG_DEV_META		  n
+	else
+		comment '(meta device is experimental)'
+	fi
+
+endmenu

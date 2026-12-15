@@ -1,0 +1,313 @@
+/*
+ *  Code extracted from
+ *  linux/kernel/hd.c
+ *
+ *  Copyright (C) 1991, 1992  Linus Torvalds
+ *
+ *
+ *  Thanks to Branko Lankester, lankeste@fwi.uva.nl, who found a bug
+ *  in the early extended-partition checks and added DM partitions
+ *
+ *  Support for DiskManager v6.0x added by Mark Lord (mlord@bnr.ca)
+ *  with information provided by OnTrack.  This now works for linux fdisk
+ *  and LILO, as well as loadlin and bootln.  Note that disks other than
+ *  /dev/hda *must* have a "DOS" type 0x51 partition in the first slot (hda1).
+ *
+ *  More flexible handling of extended partitions - aeb, 950831
+ */
+
+#include <linuxmt/config.h>
+#include <linuxmt/fs.h>
+#include <linuxmt/genhd.h>
+#include <linuxmt/kernel.h>
+#include <linuxmt/major.h>
+#include <linuxmt/string.h>
+
+#include <arch/system.h>
+
+#define NR_SECTS(p)	p->nr_sects
+#define START_SECT(p)	p->start_sect
+
+extern int blk_dev_init();
+
+struct gendisk *gendisk_head = NULL;
+
+#ifdef BDEV_SIZE_CHK
+extern int blk_size[];
+#endif
+
+extern void rd_load();
+
+#ifdef CONFIG_BLK_DEV_BHD
+
+static unsigned short current_minor;
+
+static void print_minor_name(register struct gendisk *hd,
+			     unsigned short int minor)
+{
+    unsigned int part;
+
+    printk(" %s%c", hd->major_name, 'a' + (unsigned char)(minor >> hd->minor_shift));
+    if ((part = (unsigned) (minor & ((1 << hd->minor_shift) - 1))))
+	printk("%d", part);
+    printk(":");
+}
+
+static void add_partition(register struct gendisk *hd,
+			  unsigned short int minor, sector_t start,
+			  sector_t size)
+{
+    register struct hd_struct *hdp = &hd->part[minor];
+
+    hdp->start_sect = start;
+    hdp->nr_sects = size;
+    print_minor_name(hd, minor);
+}
+
+static int is_extended_partition(register struct partition *p)
+{
+    return (p->sys_ind == DOS_EXTENDED_PARTITION ||
+	    p->sys_ind == LINUX_EXTENDED_PARTITION);
+}
+
+/*
+ * Create devices for each logical partition in an extended partition.
+ * The logical partitions form a linked list, with each entry being
+ * a partition table with two entries.  The first entry
+ * is the real data partition (with a start relative to the partition
+ * table start).  The second is a pointer to the next logical partition
+ * (with a start relative to the entire extended partition).
+ * We do not create a Linux partition for the partition tables, but
+ * only for the actual data partitions.
+ */
+
+static void extended_partition(register struct gendisk *hd, kdev_t dev)
+{
+    struct buffer_head *bh;
+    register struct partition *p;
+    struct hd_struct *hdp = &hd->part[MINOR(dev)];
+    sector_t first_sector, first_size, this_sector, this_size;
+    int i, mask = (1 << hd->minor_shift) - 1;
+
+    first_sector = hdp->start_sect;
+    first_size = hdp->nr_sects;
+    this_sector = first_sector;
+
+    while (1) {
+	if (((current_minor & mask) == 0) || !(bh = bread(dev, (block_t) 0)))
+	    return;
+	/*
+	 * This block is from a device that we're about to stomp on.
+	 * So make sure nobody thinks this block is usable.
+	 */
+
+	map_buffer(bh);
+	if (*(unsigned short *) (bh->b_data + 510) != 0xAA55)
+	    goto done;
+
+	p = (struct partition *) (0x1BE + bh->b_data);
+
+	this_size = hdp->nr_sects;
+
+	/*
+	 * Usually, the first entry is the real data partition,
+	 * the 2nd entry is the next extended partition, or empty,
+	 * and the 3rd and 4th entries are unused.
+	 * However, DRDOS sometimes has the extended partition as
+	 * the first entry (when the data partition is empty),
+	 * and OS/2 seems to use all four entries.
+	 */
+
+	/* 
+	 * First process the data partition(s)
+	 */
+	for (i = 0; i < 4; i++, p++) {
+	    if (!NR_SECTS(p) || is_extended_partition(p))
+		continue;
+
+	    /* Check the 3rd and 4th entries -
+	     * these sometimes contain random garbage */
+	    if (i >= 2
+		&& START_SECT(p) + NR_SECTS(p) > this_size
+		&& (this_sector + START_SECT(p) < first_sector ||
+		    this_sector + START_SECT(p) + NR_SECTS(p) >
+		    first_sector + first_size)) continue;
+
+	    add_partition(hd, current_minor,
+			  (sector_t) this_sector + START_SECT(p),
+			  (sector_t) NR_SECTS(p));
+	    current_minor++;
+	    if ((current_minor & mask) == 0)
+		goto done;
+	}
+	/*
+	 * Next, process the (first) extended partition, if present.
+	 * (So far, there seems to be no reason to make
+	 *  extended_partition()  recursive and allow a tree
+	 *  of extended partitions.)
+	 * It should be a link to the next logical partition.
+	 * Create a minor for this just enough to get the next
+	 * partition table.  The minor will be reused for the next
+	 * data partition.
+	 */
+	p -= 4;
+	for (i = 0; i < 4; i++, p++)
+	    if (NR_SECTS(p) && is_extended_partition(p))
+		break;
+	if (i == 4)
+	    goto done;		/* nothing left to do */
+
+	hd->part[current_minor].nr_sects = NR_SECTS(p);
+	hd->part[current_minor].start_sect = first_sector + START_SECT(p);
+	this_sector = first_sector + START_SECT(p);
+	dev = MKDEV(hd->major, current_minor);
+	unmap_brelse(bh);
+    }
+    return;
+
+  done:
+    unmap_brelse(bh);
+
+#if 0
+    unmap_buffer(bh);
+    brelse(bh);
+#endif
+
+}
+
+static int msdos_partition(struct gendisk *hd,
+			   kdev_t dev, sector_t first_sector)
+{
+    struct buffer_head *bh;
+    register struct partition *p;
+    register struct hd_struct *hdp;
+    unsigned short int i, minor = current_minor;
+
+#if 0
+    int mask = (1 << hd->minor_shift) - 1;
+#endif
+
+    if (!(bh = bread(dev, (block_t) 0))) {
+	printk(" unable to read partition table\n");
+	return -1;
+    }
+    map_buffer(bh);
+
+    /* In some cases we modify the geometry of the drive (below), so ensure
+     * that nobody else tries to re-use this data.
+     */
+    if (*(unsigned short *) (bh->b_data + 0x1fe) != 0xAA55) {
+	printk(" bad magic number\n");
+	unmap_brelse(bh);
+	return 0;
+    }
+    p = (struct partition *) (bh->b_data + 0x1be);
+
+    /* first "extra" minor (for extended partitions) */
+    current_minor += 4;
+    for (i = 1; i <= 4; minor++, i++, p++) {
+	hdp = &hd->part[minor];
+	if (!NR_SECTS(p))
+	    continue;
+	add_partition(hd, minor, first_sector + START_SECT(p), NR_SECTS(p));
+	if (is_extended_partition(p)) {
+	    printk(" <");
+	    /*
+	     * If we are rereading the partition table, we need
+	     * to set the size of the partition so that we will
+	     * be able to bread the block containing the extended
+	     * partition info.
+	     */
+	    hd->sizes[minor] = (int) (hdp->nr_sects >> (BLOCK_SIZE_BITS - 9));
+	    extended_partition(hd, MKDEV(hd->major, minor));
+	    printk(" >");
+	    /* prevent someone doing mkfs on an
+	     * extended partition, but leave room for LILO */
+	    if (hdp->nr_sects > 2)
+		hdp->nr_sects = 2;
+	}
+    }
+    printk("\n");
+    unmap_brelse(bh);
+
+#if 0
+    unmap_buffer(bh);
+    brelse(bh);
+#endif
+
+    return 1;
+}
+
+void check_partition(register struct gendisk *hd, kdev_t dev)
+{
+    static int first_time = 1;
+    sector_t first_sector;
+
+    if (first_time)
+	printk("Partition check:\n");
+    first_time = 0;
+    first_sector = hd->part[MINOR(dev)].start_sect;
+
+#if 0
+    /*
+     * This is a kludge to allow the partition check to be
+     * skipped for specific drives (e.g. IDE cd-rom drives)
+     */
+    if ((sector_t) first_sector == (sector_t) -1) {
+	hd->part[MINOR(dev)].start_sect = (sector_t) 0;
+	return;
+    }
+#endif
+
+    printk(" ");
+    print_minor_name(hd, MINOR(dev));
+
+#ifdef CONFIG_MSDOS_PARTITION
+    if (msdos_partition(hd, dev, first_sector))
+	return;
+#endif
+
+    printk(" unknown partition table\n");
+}
+#endif
+
+/* This function is used to re-read partition tables for removable disks.
+   Much of the cleanup from the old partition tables should have already been
+   done */
+
+#if 0				/* Currently unused */
+/* This function will re-read the partition tables for a given device, and set
+ * things back up again. There are some important caveats, however. You must
+ * ensure that no one is using the device, and no one can start using the
+ * device while this function is being executed.
+ */
+void resetup_one_dev(struct gendisk *dev, int drive)
+{
+    int i;
+    int first_minor = drive << dev->minor_shift;
+    int end_minor = first_minor + dev->max_p;
+
+    blk_size[dev->major] = NULL;
+    current_minor = 1 + first_minor;
+    check_partition(dev, MKDEV(dev->major, first_minor));
+}
+#endif
+
+void setup_dev(register struct gendisk *dev)
+{
+#ifdef BDEV_SIZE_CHK
+	blk_size[dev->major] = NULL;
+#endif
+
+	memset((void *)dev->part, 0, sizeof(struct hd_struct)*dev->max_nr*dev->max_p);
+	dev->init(dev);
+
+#ifdef CONFIG_BLK_DEV_BHD
+	for (int i = 0; i < dev->nr_real; i++) {
+		int first_minor = i << dev->minor_shift;
+		current_minor = (unsigned short) (first_minor + 1);
+		check_partition(dev, MKDEV(dev->major, first_minor));
+	}
+#endif
+
+}
