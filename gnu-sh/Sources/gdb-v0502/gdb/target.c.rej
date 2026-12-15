@@ -1,0 +1,45 @@
+***************
+*** 1230,1249 ****
+  }
+  
+  int
+  target_read_memory_partial (CORE_ADDR memaddr, char *buf, int len, int *err)
+  {
+    if (target_xfer_partial_p ())
+      return target_xfer_partial (target_stack, TARGET_OBJECT_MEMORY, NULL,
+  				buf, NULL, memaddr, len);
+    else
+      return target_xfer_memory_partial (memaddr, buf, len, 0, err);
+  }
+  
+  int
+  target_write_memory_partial (CORE_ADDR memaddr, char *buf, int len, int *err)
+  {
+    if (target_xfer_partial_p ())
+      return target_xfer_partial (target_stack, TARGET_OBJECT_MEMORY, NULL,
+  				NULL, buf, memaddr, len);
+    else
+      return target_xfer_memory_partial (memaddr, buf, len, 1, err);
+--- 1230,1251 ----
+  }
+  
+  int
+  target_read_memory_partial (CORE_ADDR memaddr, char *buf, int len, int *err)
+  {
++   *err=0;
+    if (target_xfer_partial_p ())
+      return target_xfer_partial (target_stack, TARGET_OBJECT_MEMORY, NULL,
+  				buf, NULL, memaddr, len);
+    else
+      return target_xfer_memory_partial (memaddr, buf, len, 0, err);
+  }
+  
+  int
+  target_write_memory_partial (CORE_ADDR memaddr, char *buf, int len, int *err)
+  {
++   *err=0;
+    if (target_xfer_partial_p ())
+      return target_xfer_partial (target_stack, TARGET_OBJECT_MEMORY, NULL,
+  				NULL, buf, memaddr, len);
+    else
+      return target_xfer_memory_partial (memaddr, buf, len, 1, err);

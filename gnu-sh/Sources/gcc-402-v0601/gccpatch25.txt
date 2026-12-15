@@ -1,0 +1,34 @@
+*** gcc/gcc/sdbout.c.orig	Tue Sep 17 11:35:53 2002
+--- gcc/gcc/sdbout.c	Wed Sep 10 14:54:19 2003
+***************
+*** 530,536 ****
+--- 530,558 ----
+  	      return T_CHAR;
+  	    if (!strcmp (name, "int"))
++ 
++ #ifdef COFFPATCH
++ 	    {
++ 			if (size == SHORT_TYPE_SIZE)
++ 				return T_SHORT;
++ 			else
++ 				return T_INT;
++ 		}
++ #else
+  	      return T_INT;
++ #endif /* COFFPATCH */
++ 
+  	    if (!strcmp (name, "unsigned int"))
++ 
++ #ifdef COFFPATCH
++ 		{
++ 			if (size == SHORT_TYPE_SIZE)
++ 				return T_USHORT;
++ 			else
++ 				return T_UINT;
++ 		}
++ #else
+  	      return T_UINT;
++ #endif /* COFFPATCH */
++ 
+  	    if (!strcmp (name, "short int"))
+  	      return T_SHORT;

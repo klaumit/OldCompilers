@@ -1,0 +1,11 @@
+--- gcc/gcc/config/sh/sh.c.old	2004-04-15 17:25:30.000000000 +0530
++++ gcc/gcc/config/sh/sh.c	2004-04-15 17:36:08.000000000 +0530
+@@ -6688,7 +6688,7 @@ sh_insert_attributes (tree node, tree *a
+   if (! pragma_interrupt
+       || TREE_CODE (node) != FUNCTION_DECL)
+     return;
+-
++    pragma_interrupt = 0;
+   /* We are only interested in fields.  */
+   if (TREE_CODE_CLASS (TREE_CODE (node)) != 'd')
+     return;

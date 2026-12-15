@@ -1,0 +1,299 @@
+--- gcc-4.0.2/gcc/config/h8300/h8300.h.ssr	2005-12-20 15:48:44.000000000 +0530
++++ gcc-4.0.2/gcc/config/h8300/h8300.h	2005-12-20 16:08:56.000000000 +0530
+@@ -112,6 +112,7 @@ extern int target_flags;
+ #define MASK_H8300H		0x00001000
+ #define MASK_ALIGN_300		0x00002000
+ #define MASK_H8300SX		0x00004000
++#define MASK_TINYDATA        	0x00040000
+ 
+ /* Macros used in the machine description to test the flags.  */
+ 
+@@ -149,6 +150,9 @@ extern int target_flags;
+    alignment.  */
+ #define TARGET_ALIGN_300 (target_flags & MASK_ALIGN_300)
+ 
++/* Command line option for enabling tiny_data mode */
++#define TARGET_TINYDATA (target_flags & MASK_TINYDATA)
++
+ /* Macro to define tables used to set the flags.
+    This is a list in braces of pairs in braces,
+    each pair being { "NAME", VALUE }
+@@ -175,6 +179,7 @@ extern int target_flags;
+   {"n",			 MASK_NORMAL_MODE, N_("Enable the normal mode")},   \
+   {"no-h",		-MASK_H8300H, N_("Do not generate H8/300H code")},  \
+   {"align-300",		 MASK_ALIGN_300, N_("Use H8/300 alignment rules")}, \
++  {"tinydata",  MASK_TINYDATA,N_("Creat a Tiny Data Section for global varibales")},\
+   { "",			 TARGET_DEFAULT, NULL}}
+ 
+ #ifdef IN_LIBGCC2
+ 
+ --- gcc-4.0.2/gcc/config/h8300/h8300.c.ssr	2005-12-20 15:49:04.000000000 +0530
+ +++ gcc-4.0.2/gcc/config/h8300/h8300.c	2005-12-20 17:21:40.000000000 +0530
+ @@ -134,6 +134,12 @@ static unsigned int  h8300_binary_length
+  static bool          h8300_short_move_mem_p       (rtx, enum rtx_code);
+  static unsigned int  h8300_move_length            (rtx *, const h8300_length_table *);
+  enum h8sx_shift_type h8sx_classify_shift          (enum machine_mode, enum rtx_code, rtx);
+ +static void h8300_select_section (tree, int, unsigned HOST_WIDE_INT)
+ +       ATTRIBUTE_UNUSED;
+ +
+ +void tiny_rodata_section(void);
+ +void tiny_data_section(void);
+ +void tiny_bss_section(void);
+  
+  /* CPU_TYPE, says what cpu we're compiling for.  */
+  int cpu_type;
+ @@ -365,6 +371,16 @@ h8300_init_once (void)
+        target_flags ^= MASK_NORMAL_MODE;
+      }
+  
+ +  if (TARGET_TINYDATA)
+ +    {
+ +      if (TARGET_NORMAL_MODE || TARGET_H8300)
+ +    	   {
+ +      	      warning (" Normal mode does not support Tiny Data - Option ignored! ");
+ +	    	  target_flags ^= MASK_TINYDATA ;
+ +	       }
+ +	}
+ +
+ +
+ +
+ +
+ +  
+ + if ((flag_sort_data || flag_data_sections) && TARGET_TINYDATA)
+ +         {
+ +               warning (" Option Tiny Data ignored since fsort-data/fdata-sections is passed");
+ + 
+ +               target_flags ^= MASK_TINYDATA ;
+ +          }
+
+    /* Some of the shifts are optimized for speed by default.
+       See http://gcc.gnu.org/ml/gcc-patches/2002-07/msg01858.html
+       If optimizing for size, change shift_alg for those shift to
+ @@ -5825,6 +5841,9 @@ h8300_encode_section_info (tree decl, rt
+  	extra_flags = SYMBOL_FLAG_EIGHTBIT_DATA;
+        else if (first && h8300_tiny_data_p (decl))
+  	extra_flags = SYMBOL_FLAG_TINY_DATA;
+ +	  else if (TARGET_TINYDATA && TREE_CODE (decl) == VAR_DECL
+ +	           && (TREE_STATIC (decl) || DECL_EXTERNAL (decl)))
+ +    extra_flags = SYMBOL_FLAG_TINY_DATA;
+      }
+  
+    if (extra_flags)
+ @@ -6207,6 +6226,45 @@ h8300_return_in_memory (tree type, tree 
+    return (TYPE_MODE (type) == BLKmode
+  	  || GET_MODE_SIZE (TYPE_MODE (type)) > (TARGET_H8300 ? 4 : 8));
+  }
+ +
+ +/*
+ +  This function creates seperate sections tiny sections for global variables on passing "-mtinydata" command line option.
+ +*/
+ +static void
+ +h8300_select_section (tree decl, int reloc,
+ +	 unsigned HOST_WIDE_INT align ATTRIBUTE_UNUSED)
+ +{
+ +
+ +if ( TARGET_TINYDATA )   /* Check for Tiny_Data Command line option*/
+ +   {
+ +
+ +      if (TREE_STATIC (decl) || DECL_EXTERNAL (decl))
+ +         {
+ +
+ +            if (TREE_READONLY (decl))
+ +                tiny_rodata_section();  /* Creates tinyrodata section.*/
+ +
+ +            else if (DECL_INITIAL (decl))
+ +
+ +                tiny_data_section();  /* Creates tinydata section. */
+ +
+ +            else if (decl && TREE_CODE (decl) == VAR_DECL
+ +                      && DECL_INITIAL (decl) == NULL_TREE)
+ +                tiny_bss_section();  /* Creates tinybss section.*/
+ +          }
+ +   }
+ +else
+ +     {
+ +
+ +		#ifdef OBJECT_FORMAT_ELF
+ +	        default_elf_select_section (decl, reloc, align);
+ +		#else
+ +	        default_select_section (decl, reloc, align);
+ +		#endif
+ +     }
+ +}
+ +
+ +
+  
+  /* Initialize the GCC target structure.  */
+  #undef TARGET_ATTRIBUTE_TABLE
+
+
+--- gcc-4.0.2/gcc/config/h8300/elf.h.ssr	2005-12-20 15:49:40.000000000 +0530
++++ gcc-4.0.2/gcc/config/h8300/elf.h	2005-12-21 12:01:28.000000000 +0530
+@@ -42,4 +42,54 @@ Boston, MA 02111-1307, USA.  */
+ #undef LINK_SPEC
+ #define LINK_SPEC "%{mh:%{mn:-m h8300hnelf}} %{mh:%{!mn:-m h8300helf}} %{ms:%{mn:-m h8300snelf}} %{ms:%{!mn:-m h8300self}} %{msx:%{mn:-m h8300sxnelf;:-m h8300sxelf}}"
+ 
++#undef  TARGET_ASM_SELECT_SECTION
++#define TARGET_ASM_SELECT_SECTION  h8300_select_section
++#define TINY_DATA_SECTION_ASM_OP	"\t.section\t.tinydata,\"aw\""
++#define TINY_BSS_SECTION_ASM_OP		"\t.section\t.tinybss,\"aw\""
++#define TINY_RODATA_SECTION_ASM_OP	"\t.section\t.tinyrodata,\"a\""
++
++#define EXTRA_SECTIONS in_tinydata, in_tinyrodata,in_tinybss
++
++extern void tiny_rodata_section(void);
++extern void tiny_data_section(void);
++extern void tiny_bss_section(void);
++
++#define EXTRA_SECTION_FUNCTIONS		            \
++        TINY_RODATA_SECTION_FUNCTION            \
++        TINY_DATA_SECTION_FUNCTION              \
++        TINY_BSS_SECTION_FUNCTION
++
++#define TINY_RODATA_SECTION_FUNCTION            \
++	    void                                    \
++		tiny_rodata_section()                  \
++		{                                      \
++		  if (in_section != in_tinyrodata)     \
++		    {                                  \
++		      fprintf (asm_out_file, "%s\n", TINY_RODATA_SECTION_ASM_OP); 	\
++		      in_section=in_tinyrodata;        \
++		    }                                  \
++		}
++
++#define TINY_DATA_SECTION_FUNCTION             \
++		void                                   \
++		tiny_data_section()                    \
++		{                                      \
++		  if (in_section != in_tinydata)       \
++		    {                                  \
++		      fprintf (asm_out_file, "%s\n", TINY_DATA_SECTION_ASM_OP); 	\
++		      in_section = in_tinydata;        \
++		    }                                  \
++		}
++
++#define TINY_BSS_SECTION_FUNCTION              \
++		void                                   \
++		tiny_bss_section()                     \
++		{                                      \
++		  if (in_section != in_tinybss)        \
++		    {                                  \
++		      fprintf (asm_out_file, "%s\n", TINY_BSS_SECTION_ASM_OP); 		\
++		      in_section = in_tinybss;         \
++		    }                                  \
++		}
++
+ #endif /* h8300/elf.h */
+
+--- gcc-4.0.2/gcc/varasm.c.ssr	2005-12-20 15:50:44.000000000 +0530
++++ gcc-4.0.2/gcc/varasm.c	2005-12-20 17:08:37.000000000 +0530
+@@ -1677,8 +1677,11 @@ assemble_variable (tree decl, int top_le
+ 
+       /* If the target cannot output uninitialized but not common global data
+ 	 in .bss, then we have to use .data, so fall through.  */
+-      if (asm_emit_uninitialised (decl, name, size, rounded))
+-	return;
++      if (decl && TREE_CODE (decl) == VAR_DECL
++	       && DECL_INITIAL (decl) == NULL_TREE)
++	       targetm.asm_out.select_section (decl, reloc, DECL_ALIGN (decl));
++      else if (asm_emit_uninitialised (decl, name, size, rounded))
++      return;
+     }
+ 
+   /* Handle initialized definitions.
+
+--- gcc-4.0.2/gcc/config/h8300/coff.h.ssr	2005-12-20 15:51:40.000000000 +0530
++++ gcc-4.0.2/gcc/config/h8300/coff.h	2005-12-21 12:02:08.000000000 +0530
+@@ -42,6 +42,9 @@ Boston, MA 02111-1307, USA.  */
+ #define IDENT_ASM_OP "\t.ident\t"
+ #define INIT_SECTION_ASM_OP "\t.section .init"
+ #define READONLY_DATA_SECTION_ASM_OP "\t.section .rodata"
++#define TINY_DATA_SECTION_ASM_OP	"\t.section\t.tinydata"
++#define TINY_BSS_SECTION_ASM_OP		"\t.section\t.tinybss"
++#define TINY_RODATA_SECTION_ASM_OP	"\t.section\t.tinyrodata"
+ 
+ /* Switch into a generic section.  */
+ #define TARGET_ASM_NAMED_SECTION h8300_asm_named_section
+@@ -49,4 +52,52 @@ Boston, MA 02111-1307, USA.  */
+ /* A bit-field declared as `int' forces `int' alignment for the struct.  */
+ #define PCC_BITFIELD_TYPE_MATTERS  0
+ 
++#undef  TARGET_ASM_SELECT_SECTION
++#define TARGET_ASM_SELECT_SECTION  h8300_select_section
++
++#define EXTRA_SECTIONS in_tinydata, in_tinyrodata,in_tinybss
++
++extern void tiny_rodata_section(void);
++extern void tiny_data_section(void);
++extern void tiny_bss_section(void);
++
++#define EXTRA_SECTION_FUNCTIONS		    \
++	   	TINY_RODATA_SECTION_FUNCTION    \
++        TINY_DATA_SECTION_FUNCTION	    \
++        TINY_BSS_SECTION_FUNCTION
++
++#define TINY_RODATA_SECTION_FUNCTION   \
++void                                   \
++tiny_rodata_section()                  \
++{                                      \
++  if (in_section != in_tinyrodata)     \
++    {                                  \
++      fprintf (asm_out_file, "%s\n", TINY_RODATA_SECTION_ASM_OP); 	\
++      in_section=in_tinyrodata;        \
++    }                                  \
++}
++
++#define TINY_DATA_SECTION_FUNCTION     \
++void                                   \
++tiny_data_section()                    \
++{                                      \
++  if (in_section != in_tinydata)       \
++    {                                  \
++      fprintf (asm_out_file, "%s\n", TINY_DATA_SECTION_ASM_OP); 	\
++      in_section = in_tinydata;        \
++    }                                  \
++}
++
++#define TINY_BSS_SECTION_FUNCTION      \
++void                                   \
++tiny_bss_section()                     \
++{                                      \
++  if (in_section != in_tinybss)        \
++    {                                  \
++      fprintf (asm_out_file, "%s\n", TINY_BSS_SECTION_ASM_OP); 		\
++      in_section = in_tinybss;         \
++    }                                  \
++}
++
++
+ #endif /* h8300/coff.h */
+
+--- gcc-4.0.2/gcc/doc/invoke.texi.ssr	2005-12-21 16:17:59.000000000 +0530
++++ gcc-4.0.2/gcc/doc/invoke.texi	2005-12-21 16:31:18.000000000 +0530
+@@ -474,7 +474,7 @@ Objective-C and Objective-C++ Dialects}.
+ -mcpu=@var{cpu}}
+ 
+ @emph{H8/300 Options}
+-@gccoptlist{-mrelax  -mh  -ms  -mn  -mint32  -malign-300}
++@gccoptlist{-mrelax  -mh  -ms  -mn  -mint32  -malign-300  -mtinydata}
+ 
+ @emph{HPPA Options}
+ @gccoptlist{-march=@var{architecture-type} @gol
+@@ -8283,6 +8283,17 @@ The default for the H8/300H and H8S is t
+ byte boundaries.
+ @option{-malign-300} causes them to be aligned on 2 byte boundaries.
+ This option has no effect on the H8/300.
++
++@item -mtinydata
++@opindex mtinydata
++By passing this option, compiler generates .tinyrodata, .tinydata and
++.tinybss sections. While using default linker script, .tinyrodata will
++be placed in lower 32KB of memory and .tinydata, .tinybss will be placed
++in upper 32KB of memory. The variables stored in these sections are 
++16 bit addressable. While using custom linker script, user has to allocate
++these sections in lower or upper 32 KB of memory to get 16 bit addressability.
++The h8300 target and normal mode does not support this option. Compiler 
++generates the warning in that case.
+ @end table
+ 
+ @node HPPA Options

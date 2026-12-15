@@ -1,0 +1,90 @@
+--- gcc-3.4-20040730/gcc/config/sh/sh.c.orig	2004-06-11 20:31:49.000000000 +0530
++++ gcc-3.4-20040730/gcc/config/sh/sh.c	2004-08-30 11:30:10.000000000 +0530
+@@ -71,11 +71,6 @@ int current_function_interrupt;
+    output code for the next function appropriate for an interrupt handler.  */
+ int pragma_interrupt;
+ 
+-/* This is set by the trap_exit attribute for functions.   It specifies
+-   a trap number to be used in a trapa instruction at function exit
+-   (instead of an rte instruction).  */
+-int trap_exit;
+-
+ /* This is used by the sp_switch attribute for functions.  It specifies
+    a variable holding the address of the stack the interrupt function
+    should switch to/from at entry/exit.  */
+@@ -205,6 +200,7 @@ const struct attribute_spec sh_attribute
+ static tree sh_handle_interrupt_handler_attribute (tree *, tree, tree, int, bool *);
+ static tree sh_handle_sp_switch_attribute (tree *, tree, tree, int, bool *);
+ static tree sh_handle_trap_exit_attribute (tree *, tree, tree, int, bool *);
++static int sh_cfun_trap_exit_p (void);
+ static tree sh_handle_renesas_attribute (tree *, tree, tree, int, bool *);
+ static void sh_output_function_epilogue (FILE *, HOST_WIDE_INT);
+ static void sh_insert_attributes (tree, tree *);
+@@ -445,8 +441,13 @@ print_operand (FILE *stream, rtx x, int 
+       fprintf (stream, "%s", LOCAL_LABEL_PREFIX);
+       break;
+     case '@':
+-      if (trap_exit)
+-	fprintf (stream, "trapa #%d", trap_exit);
++      if (sh_cfun_trap_exit_p ())
++        {
++          int trap_exit = TREE_INT_CST_LOW (TREE_VALUE (TREE_VALUE (
++                                            lookup_attribute ("trap_exit",
++                                                              DECL_ATTRIBUTES (current_function_decl)))));
++          fprintf (stream, "trapa #%d", trap_exit);
++        }
+       else if (sh_cfun_interrupt_handler_p ())
+ 	fprintf (stream, "rte");
+       else
+@@ -5920,7 +5921,7 @@ static void
+ sh_output_function_epilogue (FILE *file ATTRIBUTE_UNUSED,
+ 			     HOST_WIDE_INT size ATTRIBUTE_UNUSED)
+ {
+-  trap_exit = pragma_interrupt = pragma_trapa = pragma_nosave_low_regs = 0;
++  pragma_interrupt = pragma_trapa = pragma_nosave_low_regs = 0;
+   sh_need_epilogue_known = 0;
+   sp_switch = NULL_RTX;
+ }
+@@ -6824,6 +6825,8 @@ sh_insert_attributes (tree node, tree *a
+   if (! pragma_interrupt
+       || TREE_CODE (node) != FUNCTION_DECL)
+     return;
++  
++  pragma_interrupt = 0;
+ 
+   /* We are only interested in fields.  */
+   if (TREE_CODE_CLASS (TREE_CODE (node)) != 'd')
+@@ -6930,7 +6933,8 @@ sh_handle_trap_exit_attribute (tree *nod
+ 	       IDENTIFIER_POINTER (name));
+       *no_add_attrs = true;
+     }
+-  else if (!pragma_interrupt)
++  else if (lookup_attribute ("interrupt_handler",
++                             DECL_ATTRIBUTES (*node)) == NULL)	
+     {
+       /* The trap_exit attribute only has meaning for interrupt functions.  */
+       warning ("`%s' attribute only applies to interrupt functions",
+@@ -6944,13 +6948,18 @@ sh_handle_trap_exit_attribute (tree *nod
+ 	       IDENTIFIER_POINTER (name));
+       *no_add_attrs = true;
+     }
+-  else
+-    {
+-      trap_exit = TREE_INT_CST_LOW (TREE_VALUE (args));
+-    }
+ 
+   return NULL_TREE;
+ }
++/* True if __attribute__((trap_exit)), for the current function.*/
++static int
++sh_cfun_trap_exit_p (void)
++{
++  return (lookup_attribute ("trap_exit",
++                            DECL_ATTRIBUTES (current_function_decl))
++          != NULL_TREE);
++}
++
+ 
+ static tree
+ sh_handle_renesas_attribute (tree *node ATTRIBUTE_UNUSED,
+

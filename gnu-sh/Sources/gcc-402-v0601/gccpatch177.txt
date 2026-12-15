@@ -1,0 +1,11 @@
+--- gcc-4.0.2/gcc/config/h8300/h8300.md.orig	2005-01-23 20:35:39.000000000 +0530
++++ gcc-4.0.2/gcc/config/h8300/h8300.md	2005-12-29 12:17:38.000000000 +0530
+@@ -4593,7 +4593,7 @@
+                    (plus:HI (reg:HI SP_REG) (const_int -4)))
+               (set (mem:HI (plus:HI (reg:HI SP_REG) (const_int -2)))
+                    (match_operand:HI 0 "register_operand" ""))])]
+-  "TARGET_H8300S && TARGET_NORMAL_MODE && REGNO (operands[0]) != SP_REG"
++  "(TARGET_H8300S || TARGET_H8300H)&& TARGET_NORMAL_MODE && REGNO (operands[0]) != SP_REG"
+   [(set (mem:SI (pre_dec:HI (reg:HI SP_REG)))
+ 	(match_dup 0))]
+   "operands[0] = gen_rtx_REG (SImode, REGNO (operands[0]));")

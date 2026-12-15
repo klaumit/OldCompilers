@@ -1,0 +1,29 @@
+--- gcc-3.4-20040813.old/gcc/config/h8300/h8300.md	2004-09-22 17:37:46.000000000 +0530
++++ gcc-3.4-20040813/gcc/config/h8300/h8300.md	2004-10-07 15:30:52.000000000 +0530
+@@ -2273,11 +2273,24 @@
+ {
+   if (TARGET_H8300)
+     return \"subs\\t#2,r7\;mov.w\\tr0,@-r7\;stc\\tccr,r0l\;mov.b\tr0l,@(2,r7)\;mov.w\\t@r7+,r0\;orc\t#128,ccr\";
++  
++  else if (TARGET_H8300H && TARGET_NORMAL_MODE)
++  return \"subs\\t#2,er7\;mov.l\\ter0,@-er7\;stc\\tccr,r0l\;mov.b\\tr0l,@(4,er7)\;mov.l\\t@er7+,er0\;orc\\t#128,ccr\";
++  
++  
+   else if (TARGET_H8300H)
+     return \"mov.l\\ter0,@-er7\;stc\\tccr,r0l\;mov.b\\tr0l,@(4,er7)\;mov.l\\t@er7+,er0\;orc\\t#128,ccr\";
+-  else if (TARGET_H8300S && TARGET_NEXR)
++  
++  else if (TARGET_H8300S && TARGET_NEXR && TARGET_NORMAL_MODE)
++     return \"subs\\t#2,er7\;mov.l\\ter0,@-er7\;stc\tccr,r0l\;mov.b\tr0l,@(4,er7)\;mov.l\\t@er7+,er0\;orc\t#128,ccr\";
++  
++  else if (TARGET_H8300S && TARGET_NEXR )
+      return \"mov.l\\ter0,@-er7\;stc\tccr,r0l\;mov.b\tr0l,@(4,er7)\;mov.l\\t@er7+,er0\;orc\t#128,ccr\";
+-  else if (TARGET_H8300S)
++  
++  else if (TARGET_H8300S && TARGET_NORMAL_MODE)
++    return \"subs\\t#2,er7\;stc\texr,@-er7\;mov.l\\ter0,@-er7\;stc\tccr,r0l\;mov.b\tr0l,@(6,er7)\;mov.l\\t@er7+,er0\;orc\t#128,ccr\";
++  
++  else if (TARGET_H8300S )
+     return \"stc\texr,@-er7\;mov.l\\ter0,@-er7\;stc\tccr,r0l\;mov.b\tr0l,@(6,er7)\;mov.l\\t@er7+,er0\;orc\t#128,ccr\";
+     abort ();
+ }"

@@ -1,0 +1,54 @@
+--- src/sim/h8300/compile.c.orig	Fri Oct 17 18:15:56 2003
++++ src/sim/h8300/compile.c	Wed Dec  3 22:04:22 2003
+@@ -1265,20 +1265,19 @@
+ 
+ #define GET_MEMORY_L(X) \
+   ((X) < memory_size \
+-   ? ((h8_get_memory (sd, (X)+0) << 24) | (h8_get_memory (sd, (X)+1) << 16)  \
+-    | (h8_get_memory (sd, (X)+2) <<  8) | (h8_get_memory (sd, (X)+3) <<  0)) \
+-   : ((h8_get_eightbit (sd, ((X)+0) & 0xff) << 24) \
+-    | (h8_get_eightbit (sd, ((X)+1) & 0xff) << 16) \
+-    | (h8_get_eightbit (sd, ((X)+2) & 0xff) <<  8) \
+-    | (h8_get_eightbit (sd, ((X)+3) & 0xff) <<  0)))
++   ? ((h8_get_memory (sd, ((X) & 0xfffffffe)+0) << 24) | (h8_get_memory (sd, ((X) & 0xfffffffe)+1) << 16)  \
++    | (h8_get_memory (sd, ((X) & 0xfffffffe)+2) <<  8) | (h8_get_memory (sd, ((X) & 0xfffffffe)+3) <<  0)) \
++   : ((h8_get_eightbit (sd, (((X) & 0xfffffffe)+0) & 0xff) << 24) \
++    | (h8_get_eightbit (sd, (((X) & 0xfffffffe)+1) & 0xff) << 16) \
++    | (h8_get_eightbit (sd, (((X) & 0xfffffffe)+2) & 0xff) <<  8) \
++    | (h8_get_eightbit (sd, (((X) & 0xfffffffe)+3) & 0xff) <<  0)))
+ 
+ #define GET_MEMORY_W(X) \
+   ((X) < memory_size \
+-   ? ((h8_get_memory   (sd, (X)+0) << 8) \
+-    | (h8_get_memory   (sd, (X)+1) << 0)) \
+-   : ((h8_get_eightbit (sd, ((X)+0) & 0xff) << 8) \
+-    | (h8_get_eightbit (sd, ((X)+1) & 0xff) << 0)))
+-
++   ? ((h8_get_memory   (sd, ((X) & 0xfffffffe)+0) << 8) \
++    | (h8_get_memory   (sd, ((X) & 0xfffffffe)+1) << 0)) \
++   : ((h8_get_eightbit (sd, (((X) & 0xfffffffe)+0) & 0xff) << 8) \
++    | (h8_get_eightbit (sd, (((X) & 0xfffffffe)+1) & 0xff) << 0)))
+ 
+ #define GET_MEMORY_B(X) \
+   ((X) < memory_size ? (h8_get_memory   (sd, (X))) \
+@@ -1286,16 +1285,16 @@
+ 
+ #define SET_MEMORY_L(X, Y)  \
+ {  register unsigned char *_p; register int __y = (Y); \
+-   _p = ((X) < memory_size ? h8_get_memory_buf   (sd) +  (X) : \
+-                             h8_get_eightbit_buf (sd) + ((X) & 0xff)); \
++    _p = ((X) < memory_size ? h8_get_memory_buf   (sd) +  ((X) & 0xfffffffe) : \
++                             h8_get_eightbit_buf (sd) + (((X) & 0xfffffffe) & 0xff)); \
+    _p[0] = __y >> 24; _p[1] = __y >> 16; \
+    _p[2] = __y >>  8; _p[3] = __y >>  0; \
+ }
+ 
+ #define SET_MEMORY_W(X, Y) \
+ {  register unsigned char *_p; register int __y = (Y); \
+-   _p = ((X) < memory_size ? h8_get_memory_buf   (sd) +  (X) : \
+-                             h8_get_eightbit_buf (sd) + ((X) & 0xff)); \
++   _p = ((X) < memory_size ? h8_get_memory_buf   (sd) +  ((X) & 0xfffffffe) : \
++                             h8_get_eightbit_buf (sd) + (((X) & 0xfffffffe) & 0xff)); \
+    _p[0] = __y >> 8; _p[1] = __y; \
+ }
+ 

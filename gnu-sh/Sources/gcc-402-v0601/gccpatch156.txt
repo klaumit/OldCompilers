@@ -1,0 +1,11 @@
+--- gcc-3.4-20040813/gcc/config/sh/sh.orig.c	2004-12-08 10:55:41.000000000 +0530
++++ gcc-3.4-20040813/gcc/config/sh/sh.c	2004-12-08 10:54:06.000000000 +0530
+@@ -5565,7 +5565,7 @@ sh_expand_prologue (void)
+   target_flags = save_flags;
+ 
+   output_stack_adjust (-rounded_frame_size (d) + d_rounding,
+-		       stack_pointer_rtx, 0, NULL);
++		       stack_pointer_rtx, 0, &live_regs_mask);
+ 
+   if (frame_pointer_needed)
+     frame_insn (GEN_MOV (frame_pointer_rtx, stack_pointer_rtx));

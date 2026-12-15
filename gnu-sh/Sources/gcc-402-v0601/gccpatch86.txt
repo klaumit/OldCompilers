@@ -1,0 +1,12 @@
+--- gcc/gcc/config/h8300/elf.h.old	Mon Jan 27 17:33:22 2003
++++ gcc/gcc/config/h8300/elf.h	Wed Mar 19 10:58:20 2003
+@@ -25,6 +25,9 @@
+ 
+ #define PREFERRED_DEBUGGING_TYPE DWARF2_DEBUG
+ 
++/* use a more compact format for line information */
++#define DWARF2_ASM_LINE_DEBUG_INFO 1
++
+ #include "dbxelf.h"
+ #include "elfos.h"
+ 

@@ -1,0 +1,2021 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="">
+    <meta name="author" content="">
+
+    <title>GNUSH Migration Guide</title>
+
+    <!-- Bootstrap Core CSS -->
+    <link href="css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Custom CSS -->
+    <link href="css/scrolling-nav.css" rel="stylesheet">
+
+    <!-- HTML5 Shim and Respond.js IE8 support of HTML5 elements and media queries -->
+    <!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
+    <!--[if lt IE 9]>
+        <script src="https://oss.maxcdn.com/libs/html5shiv/3.7.0/html5shiv.js"></script>
+        <script src="https://oss.maxcdn.com/libs/respond.js/1.4.2/respond.min.js"></script>
+    <![endif]-->
+
+</head>
+
+<!-- The #page-top ID is part of the scrolling feature - the data-spy and data-target are part of the built-in Bootstrap scrollspy function -->
+
+<body id="page-top" data-spy="scroll" data-target=".navbar-fixed-top">
+
+    <!-- Navigation -->
+    <nav class="navbar navbar-default navbar-fixed-top" role="navigation">
+        <div class="container">
+            <div class="navbar-header page-scroll">
+                <button type="button" class="navbar-toggle" data-toggle="collapse" data-target=".navbar-ex1-collapse">
+                    <span class="sr-only">Toggle navigation</span>
+                    <span class="icon-bar"></span>
+                    <span class="icon-bar"></span>
+                    <span class="icon-bar"></span>
+                </button>
+                <a class="navbar-brand page-scroll" href="https://gcc-renesas.com">Go back to site</a>
+            </div>
+
+            <!-- Collect the nav links, forms, and other content for toggling -->
+            <div class="collapse navbar-collapse navbar-ex1-collapse">
+                <ul class="nav navbar-nav">
+                    <!-- Hidden li included to remove active class from about link when scrolled up past about section -->
+                    <li class="hidden">
+                        <a class="page-scroll" href="#page-top"></a>
+                    </li>
+                    <li>
+                        <a class="page-scroll" href="#Preface">Preface</a>
+                    </li>
+                    <li>
+                        <a class="page-scroll" href="#Compiler_opt">Compiler Options</a>
+                    </li>
+                    <li>
+                        <a class="page-scroll" href="#Compiler_directives">Compiler Directives</a>
+                    </li>
+                    <li>
+                        <a class="page-scroll" href="#Assembly_programming">Assembler Directives</a>
+                    </li>
+                    <li>
+                        <a class="page-scroll" href="#Intrinsic_Functions">Intrinsic Functions</a>
+                    </li>
+                    <li>
+                        <a class="page-scroll" href="#Library">C/Math Library Functions</a>
+                    </li>
+                    <li>
+                        <a class="page-scroll" href="#Inline_Assembly">Inline Assembly</a>
+                    </li>
+                </ul>
+            </div>
+            <!-- /.navbar-collapse -->
+        </div>
+        <!-- /.container -->
+    </nav>
+
+   <!-- Intro Section 
+    <section id="intro" class="intro-section">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-12">
+                    <h1>Scrolling Nav</h1>
+                    <p><strong>Usage Instructions:</strong> Make sure to include the <code>scrolling-nav.js</code>, <code>jquery.easing.min.js</code>, and <code>scrolling-nav.css</code> files. To make a link smooth scroll to another section on the page, give the link the <code>.page-scroll</code> class and set the link target to a corresponding ID on the page.</p>
+                    <a class="btn btn-default page-scroll" href="#about">Click Me to Scroll Down!</a>
+                </div>
+            </div>
+        </div>
+    </section>-->
+
+    <!-- Preface Section -->
+    <section id="Preface" class="Preface-section">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-12">
+                    <h1>Preface</h1>
+                    
+                    <!-- Preface -->
+                    <br>
+                    <p align="justify">This document contains useful information for embedded software 
+developers who wish to migrate their code from Renesas tools to CyberTHOR Studios GNU 
+tools (and vice versa) for SH targets. At present, this guide contains the 
+following:</p>
+                    <p style="MARGIN-LEFT: 25pt"><br><b></b> &nbsp;&nbsp; <a class="page-scroll" href="#Compiler_opt">Compiler Options</a><br><b></b> &nbsp;&nbsp;  <a class="page-scroll" href="#Compiler_directives">Compiler Directives</a><br><b></b> &nbsp;&nbsp; <a class="page-scroll" href="#Assembly_programming">Assembler Directives.</a><br><b></b> &nbsp;&nbsp; <a class="page-scroll" href="#Intrinsic_Functions">Intrinsic Functions.</a><br><b></b> &nbsp;&nbsp; <a class="page-scroll" href="#Library">C/Math Library Functions.</a><br><b></b> &nbsp;&nbsp; <a class="page-scroll" href="#Inline_Assembly">Inline Assembly</a>
+                    </p>
+                                         
+                        
+                     <!-- Revision History table -->
+                    <br>
+                    <br>
+                    <p class="head2" align="center"><b>Revision History:</b></p>
+                    <div style="overflow-x:auto;">
+                    <table border="1" width="auto" id="table1" bordercolorlight="#000000" bordercolordark="#000000" style="border-collapse: collapse" align="center">
+                        <tbody><tr>
+                            <td width="168">
+                            <p align="center"><b>Version Number</b></p></td>
+                            <td width="185">
+                            <p align="center"><b>Date</b></p></td>
+                            <td>
+                            <p align="center"><b>Overview of changes</b></p></td>
+                        </tr>
+                        <tr>
+                            <td width="168" align="center">1.0 </td>
+                            <td width="185" align="center">23-August-2004</td>
+                            <td align = "left">Created.</td>
+                        </tr>
+                        <tr>
+                            <td width="168" align="center">2.0 </td>
+                            <td width="185" align="center">31-August-2004</td>
+                            <td align = "left">GNU intrinsic functions set_imask(), get_imask() 
+                            modified.</td>
+                        </tr>
+                        <tr>
+                            <td width="168" align="center">3.0 </td>
+                            <td width="185" align="center">05-January-2005</td>
+                            <td align = "left">Assembler directives added.</td>
+                        </tr>
+                        <tr>
+                            <td width="168" align="center">4.0</td>
+                            <td width="185" align="center">07-March-2008</td>
+                            <td align = "left">'Using inline assembly in GNU' added.</td>
+                        </tr>
+                        <tr>
+                            <td width="168" align="center">5.0 </td>
+                            <td width="185" align="center">30-September-2008</td>
+                            <td align = "left">Modified 'Using inline assembly in GNU' section to add
+                            <span style="font-size: 10pt; font-family: Verdana">‘-h-tick-hex’ 
+                            option.</span></td>
+                        </tr>
+                        <tr>
+                            <td width="168" align="center">6.0 </td>
+                            <td width="185" align="center">29-January-2009</td>
+                            <td align = "left">Modified the following GNU intrinsic functions:<br>get_vbr(), get_gbr(), 
+                            gbr_read_byte(), dmuls_l(), dmuls_h(), macl(), macll(), swapw(), 
+                            end_cnvl(), get_fpscr().<br>Added following GNU intrinsic functions for 
+                            SH2A target: 
+                            <br>tas(), prefetch(), set_fpscr(), get_fpscr()<br>Added following GNU 
+                            intrinsic functions for SH3E, SH4_SINGLE and SH4_SINGLE_ONLY targets:<br>
+                            set_fpscr(), get_fpscr()<br>Added 'extern' keyword for GNU intrinsic 
+                            functions.</td>
+                        </tr>
+                        <tr>
+                            <td width="168" align="center">7.0 </td>
+                            <td width="185" align="center">20-October-2016</td>
+                            <td align = "left">Added new responsive template</td>
+                        </tr>
+                    </tbody></table>
+                    </div>
+                     <br>
+                   <p align="justify">Please note that this is an intermediate guide, which will be 
+improved and enhanced periodically.</p>
+<p align="justify">Please do not hesitate to send any of your suggestions or 
+ideas. You may log in your suggestions on our web site <a href="https://gcc-renesas.com/">https://gcc-renesas.com/</a>.
+<br>
+</p><p align="justify">You will need to <a href="https://gcc-renesas.com/wp-login.php?action=register">register</a> first, after which you can either add a new support query at the following link: <a href="https://gcc-renesas.com/my-support-requests/tickettrackingsystem/addticket">https://gcc-renesas.com/my-support-requests/tickettrackingsystem/addticket</a>, or ask a question here: <a href="https://gcc-renesas.com/forum/ask/">https://gcc-renesas.com/forum/ask/</a><a>.</a></p>
+<p align="justify">Please note that in order to be able to add a new support query or ask a question you must be logged in.
+
+</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Compiler Options Section -->
+    <section id="Compiler_opt" class="Compiler_opt-section">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-12">
+                    <h1>Compiler Options</h1>
+                    <br>
+                      <!-- Compiler Options table -->
+                    <div style="overflow-x:auto;">
+    <table align="center" cellspacing="0" cellpadding="5" width="647" border="0">
+  <tbody>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: windowtext 0.5pt solid; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="266">
+      <p><b>Renesas Compiler Options</b></p></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: windowtext 0.5pt solid; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="381">
+      <p><b>Equivalent GCC compiler options</b> <br>&nbsp;</p></td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="266">
+      <p><b>-include = &lt;path name&gt;[,…]</b><br>Include paths.</p></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="381">
+      <p><b>-I&lt;path&gt;</b> <br>&nbsp;</p></td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="266">
+      <p><b>-preinclude = &lt;file name&gt;[,...]</b><br>Includes the specified 
+      files at the head of compiled files.</p></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="381">
+      <p><b>-include &lt;file&gt;</b> <br>&nbsp;</p></td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="266">
+      <p><b>-define = &lt;sub&gt; [,…] <br>&lt;sub&gt;: &lt;macro name&gt; [ = 
+      &lt;string literal&gt;]</b> <br>Defines &lt;string literal&gt; as 
+      &lt;macro name&gt;</p></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="381">
+      <p><b>-D&lt;macro&gt;</b> <br>&nbsp;</p></td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="266">
+      <p><b>-nomessage [ = &lt;error code&gt; [- &lt;error code&gt;] [,…] ]</b> 
+      <br>Specifies whether to output information-level messages.</p></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="381">
+      <p><b>-w</b> <br>&nbsp;</p></td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="266">
+      <p><b>-preprocessor [= &lt;file name&gt;]</b><br>Preprocessor to named 
+      file.</p></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="381">
+      <p><b>-E -o filename</b> <br>&nbsp;</p></td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="266">
+      <p><b>-object [= &lt;object file name&gt;]</b><br>Set object 
+    filename.</p></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="381">
+      <p><b>-o filename</b> <br>&nbsp;</p></td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="266">
+      <p><b>-Code=Asmcode -object=&lt;file name&gt;]</b><br>Assembly output to 
+      named file.</p></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="381">
+      <p><b>-S filename </b><br>&nbsp;</p></td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="266">
+      <p><b>-debug</b><br>Generate debug information.</p></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="381">
+      <p><b>-g[level]</b> <br>&nbsp;</p></td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="266">
+      <p><b>-string = { Const | Data }</b><br>Outputs string literal to constant 
+      or data sections.</p></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="381">
+      <p><b>-fwritable-strings</b> <br>&nbsp;</p></td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="266">
+      <p><b>-template = { None | Static | Used | All | AUto }</b> <br>Specifies 
+      the condition to generate template instances.</p></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="381">
+      <p><b>-fno-implicit-templates</b> <br>&nbsp;</p></td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="266">
+      <p><b>-List [= &lt;file name&gt;]</b><br>Assembly output to prefixed List 
+      filename.</p></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="381">
+      <p><b>-Wa, -al=file </b><br>&nbsp;</p></td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="266">
+      <p align="center"><b>-show=&lt;sub&gt;[,...] <br>&lt;sub&gt;: {source | 
+      nosource | <br>object | noobject | <br>statistics | nostatistics | 
+      <br>allocation | noallocation | <br>expansion | noexpansion | <br>width = 
+      &lt;numeric value&gt; | <br>length = &lt;numeric value&gt; | <br>tab = { 4 
+      | 8 } }</b></p>
+      <p align="justify">Specifies the contents and format of the list output by 
+      the compiler, and the cancellation of list output.</p></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="381">
+      <p><b>-a[sub-option...] <br><br>Sub-options [default hls]: <br>c omit 
+      false conditionals <br>d omit debugging directives <br>h include 
+      high-level source <br>l include assembly <br>m include macro expansions 
+      <br>n omit forms processing <br>s include symbols <br>=FILE list to FILE 
+      (must be last sub-option)</b> <br>&nbsp;</p></td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="266">
+      <p align="center"><b>-speed = &lt;sub&gt; [,…] <br>&lt;sub&gt;:{register 
+      shiift | <br>loop [ = { 1 | 2 } ] | switch | <br>inline[=&lt;numeric 
+      value&gt;] | <br>struct | expression}</b></p>Speed optimization </td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="381">
+      <p><b>-O[1-3]</b> <br>&nbsp;</p></td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="266">
+      <p><b>-optimize = { 0 | 1 }</b><br>Optimize for size.</p></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="381">
+      <p><b>-Os</b> <br>&nbsp;</p></td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="266">
+      <p align="justify"><b>-comment</b><br>Enables nested comments to be 
+      written.</p></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="381">
+      <p align="justify">By default enabled. To generate warning for nested 
+      comments use option. <br><b>-Wcomment </b><br>&nbsp;</p></td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="266">
+      <p align="justify"><b>-macsave</b> <br>The contents of the <b>MAC</b> 
+      register always remain unchanged after an interrupt function is 
+    called.</p></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="381">
+      <p align="justify"><b>-mnomacsave</b> <br>&nbsp;</p></td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="266">
+      <p align="justify"><b>-pack</b><br>Specifies the boundary alignment of 
+      structures, unions, and class members.</p></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="381">
+      <p><b>-fpack-struct</b> <br>&nbsp;</p></td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="266">
+      <p align="justify"><b>-volatile</b><br><br>When <b>volatile</b> is 
+      specified, the compiler does not optimize external variables.</p></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="381">
+      <p><b>-fvolatile</b> <br>&nbsp;</p></td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="266">
+      <p><b>-cmncode</b><br>Common subexpression elimination</p></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="381">
+      <p><b>-fgcse</b> <br>&nbsp;</p></td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="266">
+      <p><b>-align16</b><br>Align labels after unconditional branches are 
+      aligned to a 16 byte boundary.</p></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="381">
+      <p><b>-falign</b> <br>&nbsp;</p></td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="266">
+      <p align="justify"><b>-loop</b><br>Performs loop unrolling.</p></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="381">
+      <p align="justify"><b>-funroll-all-loops</b> <br>&nbsp;</p></td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="266">
+      <p align="justify"><b>-cpu = {sh1|sh2|sh2e|sh3|sh4}</b></p></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="381">
+      <p align="justify"><b>-m1 –m2 –m2e –m3 –m4</b> <br>&nbsp;</p></td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="266">
+      <p align="justify"><b>-endian = { big | little }</b> <br>[SH-3 - SH-4] 
+      <br>specifies Endian type.</p></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="381">
+      <p align="justify"><b>-mb or –ml</b> <br>&nbsp;</p></td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="266">
+      <p align="justify"><b>-fpu= {single | double}</b> <br>[SH-4] <br>Processes 
+      floating-point operation in single or double precision.</p></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="381">
+      <p align="justify"><b>-fsingle-precision-constant</b> <br>&nbsp;</p></td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="266">
+      <p align="justify"><b>-pic= { 0 | 1 }</b> <br>Position independent 
+    code</p></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="381">
+      <p align="justify"><b>-fpic</b> <br>&nbsp;</p></td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="266">
+      <p><b>-double=float</b><br>Converting double-type values to Float-type 
+      values.</p></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="381">
+      <p><b>-fshort-double</b> <br>&nbsp;</p></td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="266">
+      <p><b>-rtti = { ON |OFf }</b><br>Controlling runtime type 
+    information.</p></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="381">
+      <p><b>-fno-rtti</b> <br>&nbsp;</p></td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="266">
+      <p><b>-exception</b><br>Enables the C++ exception processing (try, catch, 
+      throw).</p></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="381">
+      <p><b>-fexceptions</b> <br>&nbsp;</p></td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="266">
+      <p><b>-lang = { C | CPp }</b><br>Specifies the language of the source 
+      program.</p></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="381">
+      <p><b>-x &lt;language&gt;</b> <br>&nbsp;</p></td></tr></tbody></table>
+                    </div>
+<p>
+                  </p><p><b>Options only in GCC:</b>
+</p><p><!---------------------->
+                    <div style="overflow-x:auto;">
+<table align="center" cellspacing="0" cellpadding="5" width="647" border="0">
+  <tbody>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: windowtext 0.5pt solid; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="266">
+      <p><b>-fomit-frame-pointer</b></p></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: windowtext 0.5pt solid; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="381">
+      <p align="justify">Register r14 in case of GCC is used as frame pointer. To 
+      avoid it from being pushed and popped during a function call, 
+      -fomit-frame-pointer option is specified.</p></td></tr></tbody></table>
+                    </div>
+</p><p><!---------------------------->For more information on the above compiler 
+command line options, please refer to the
+<a href="https://gcc.gnu.org/onlinedocs/gcc/">gcc</a> manual.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Compiler Directives Section -->
+    <section id="Compiler_directives" class="Compiler_directives-section">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-12">
+                    <h1>Compiler Directives</h1>
+                    <br>
+                    <!--Compiler Directives table -->
+                    <div style="overflow-x:auto;">
+                    <table align="center" cellspacing="0" cellpadding="5" width="847" border="0">
+  <tbody>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: windowtext 0.5pt solid; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" width="366"><b>Renesas Directives</b></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: windowtext 0.5pt solid; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" width="481"><b>Equivalent GNU directive or method</b></td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="366"><pre class="case">#pragma interrupt (ext_0(vect=8)) 
+void ext_0(void) 
+{
+      p0=6;
+}
+</pre></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="481"><pre class="case">#define VECT_SECT __attribute__((section (".vects")))
+#define ISR __attribute__ ((interrupt_handler))
+typedef void (*function_ptr) (void);
+extern volatile int P0; 
+extern void start (void);
+void ext_0() ISR;
+function_ptr HardwareVectors[] VECT_SECT =
+{
+      start,0,0,0,0,0,0,0,ext_0,0,0,0,0,0,0,0
+};      
+
+void ext_0() 
+{
+      P0 = 6;
+}
+</pre>&nbsp;</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="366"><pre class="case">extern char STK[100];
+#pragma interrupt ( f(sp=STK+100) )
+	or
+_ _interrupt(sp=STK+100) void f(void);
+</pre></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="481"><pre class="case">extern char STK[100];
+void f () __attribute__ ((interrupt_handler,
+		sp_switch ("STK+100")));
+</pre>&nbsp;</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="366"><pre class="case">extern char STK[100];
+#pragma interrupt ( g(tn=2) )
+	or
+_ _interrupt(tn=2) void g(void);
+</pre></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="481"><pre class="case">trap_exit
+void g() __attribute__ ((interrupt_handler,
+		trap_exit(2)));
+</pre>&nbsp;</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="366"><pre class="case">#pragma abs8(c1)
+#pragma abs16(i1)
+char c1; /* c1 is assigned to $ABS8B */
+int i1; /* i1 is assigned to $ABS16B */
+</pre></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="481"><pre class="case">const int i1 __attribute__ ((section(“_cseg”)));
+const char c1[] __attribute__((section(“_cseg”)))={"Hello World"};
+</pre>
+      <p align="justify">Please note this requires an entry in the linker section 
+      for the memory location of “_cseg”.</p><pre class="case">For ex. in the linker script
+_cseg <addr> :{*(_cseg);} &gt; memory region [ram/rom]
+</addr></pre>&nbsp;</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="366"><pre class="case">#pragma entry &lt;function name&gt;
+[&lt;entry specification&gt;]
+e.g.
+#pragma entry INIT(sp=0x8000) void INIT(){:}
+</pre></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="481">
+      <p align="justify">Achieved through linker script.</p></td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="366"><pre class="case">#pragma inline (&lt;function name&gt;[,…])
+_ _inline &lt;type specifier&gt; &lt;function name&gt;
+</pre></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="481">
+      <p align="justify">inline void foo (const char) 
+      __attribute__((always_inline));</p> </td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="366"><pre class="case">#pragma global_register(x=R4)
+	or
+_ _ global_register(R4L) char x;
+/* External variable x is allocated to R4 */
+</pre></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="481"><pre class="case">You can define a global register variable in GNU C like this: 
+register int *x asm ("r4");
+</pre>&nbsp;</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="366"><pre class="case">#pragma stacksize &lt;constant&gt; 
+e.g. #pragma stacksize 100 
+&lt;Code expansion example&gt;
+.SECTION S, STACK
+.RES.W 50
+Creates a stack section
+</pre></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="481"><pre class="case">char stack[100] __attribute__ ((section ("STACK"))) = { 0 };
+ 
+main()
+{
+	/* Initialize stack pointer */
+      init_sp (stack + sizeof (stack));
+}
+</pre>&nbsp;</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="366"><pre class="case">#pragma section [{&lt;name&gt; | &lt;numeric value&gt;}]
+</pre></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="481">
+      <p align="justify">Pragma is not available but the functionality can be 
+      achieved using __attribute__ ((section(“&lt;section name&gt;”)))<br>For 
+      e.g: <br>extern void foobar (void) __attribute__ ((section ("bar"))); 
+      <br><br>Alternatively, this can be achieved using the 
+      linker script. In section definition, the contents of an output section 
+      can be specified by listing particular input files, listing particular 
+      input-file sections, or combination of the two. <br>Please refer Q2 in 
+      FAQ.html for more on linker scripts.</p></td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="366">
+      <p align="justify">#pragma inline_asm (&lt;function name&gt; 
+      <br>[(size=numeric value)][,...]) </p></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="481">
+      <p align="justify">Asm(&lt;assembly-language instruction string&gt;); 
+  </p></td></tr></tbody></table>
+<p>For more information on the above compiler directives, please refer to the
+<a href="https://gcc.gnu.org/onlinedocs/gcc/">gcc</a> manual.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Assembler Directives Section -->
+    <section id="Assembly_programming" class="Assembly_programming-section">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-12">
+                    <h1>Assembler Directives</h1>
+                    <br>
+                    <!--ASsembler Directives Table-->
+                    <div style="overflow-x:auto;">
+<table align="center" cellspacing="0" cellpadding="5" width="667" border="0">
+  <tbody>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: windowtext 0.5pt solid; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" width="266"><b>Renesas Assembler Directives</b></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: windowtext 0.5pt solid; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" width="401"><b>GNU Assembler Directives</b></td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="266">.AIF</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">#if or .if</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="266">.AELSE</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">#else or .else</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="266">.AENDI</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">#endif or .endif 
+      </td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="266">Sym_name: .ASSIGN value</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">set sym_name , value 
+      </td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="266">.ALIGN &lt;boundary alignment value&gt;</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">
+      <p align="jstify">.align &lt;boundary alignment value&gt; <br>(for details 
+      on more options of aligning like filling specific values,etc, please see 
+      link below)</p></td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="266">sym_name: .EQU value</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">.equ sym_name , value</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="266">.EXPORT</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">.global</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="266">.GLOBAL</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">.global</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="266">.IMPORT sym_name</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">.extern sym_name 
+      </td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="266">Sym_name .RES.B 1</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">.size sym_name , 1 <br>.sym_name: .byte initial_value 
+
+      </td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="266">Sym_name .RES.L 1</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">.size sym_name , 4 <br>.sym_name: .long initial_value 
+
+      </td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="266">Sym_name .RES.W 1</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">.size sym_name, 2 <br>.sym_name: .word initial_value 
+      </td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="266">sym_name: .EQU B’ value <br>(binary value) </td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">.equ sym_name , 0x value <br>(equivalent hex value) 
+    </td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="266">.SECTION name, attribute </td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">.section “ name” , “attributes” 
+      <p>(for details on the possible attributes, please refer the link given 
+      below)  
+      </p></td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="266">Sym_name: .SDATA “str”</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">Sym_name: .string “str” 
+      </td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="266">Sym_name: .DATA.W H’18D <br>Sym_name: .DATA.L H’18D 
+      <br>Sym_name: .DATA.B H’8D </td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">Sym_name: .word 0x18d <br>Sym_name: .long 0x18d 
+      <br>Sym_name: .byte 0x8d </td></tr></tbody></table>
+                    </div>
+                     <br>
+                    <p><!------------------------------------>For more information on the above 
+                    assembler directives, please refer to the
+                    <a href="https://gcc-renesas.com/gnu-tools-manuals/gnu-assembler/">as</a> manual.<br>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Contact Section -->
+    <section id="Intrinsic_Functions" class="Intrinsic_Functions-section">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-12">
+                    <h1>Intrinsic Functions</h1>
+                    <br>
+                    <!--Intrinsic Functions table-->
+                     <div style="overflow-x:auto;">
+                   <table align="center" cellspacing="0" cellpadding="5" width="897" border="0">
+  <tbody>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: windowtext 0.5pt solid; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" width="391"><b>Renesas Intrinsic functions</b></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: windowtext 0.5pt solid; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" width="506"><b>Equivalent GCC inline code</b></td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="391"><pre class="case">void set_cr(int cr)
+</pre></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="506"><pre class="case">extern __inline__ void set_cr(int cr)
+{
+      asm("mov %0, r0"::"r"(cr):"r0");
+      asm("ldc r0, sr");
+}</pre> </td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="391"><pre class="case">int get_cr(void)
+</pre></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="506"><pre class="case">extern __inline__ int get_cr(void)
+{
+      long val;
+      asm("stc sr, r0":::"r0");
+      asm("mov.l r0, %0":"=m"(val));
+      return val;
+}</pre> </td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="391"><pre class="case">void set_imask(int mask)
+</pre></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="506"><pre class="case">extern __inline__ void set_imask(int mask)
+{
+      asm ("mov.l r0,@-r15");
+      mask &lt;&lt;= 4;
+      mask &amp;= 0xf0;
+
+      asm("stc sr,r0");
+      asm("mov #0xff,r3");
+      asm("shll8 r3");
+      asm("add #0x0f,r3");
+      asm("and r3,r0");
+      asm("mov %0,r3"::"r"(mask));
+      asm("or r3,r0");
+      asm("ldc r0,sr");
+      asm("mov.l @r15+,r0");
+}</pre> </td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="391"><pre class="case">int get_imask(void)
+</pre></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="506"><pre class="case">extern __inline__ int get_imask()
+{
+      int val;
+      asm("mov.l r0,@-r15");
+      asm("stc sr,r0");
+      asm("shlr2 r0");
+      asm("shlr2 r0");
+      asm("and #15,r0");
+      asm("mov.l r0,%0":"=m"(val));
+      asm("mov.l @r15+,r0");
+      return val;
+}</pre> </td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="391"><pre class="case">void set_vbr(void *base)
+</pre></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="506"><pre class="case">extern __inline__ void set_vbr(void *vbr)
+{
+      asm("mov %0, r2"::"r"(vbr):"r2");
+      asm("ldc r2,vbr");
+}</pre> </td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="391"><pre class="case">void *get_vbr(void)
+</pre></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="506"><pre class="case">extern __inline__ void* get_vbr(void)
+{
+      void *ptr;
+      asm("stc vbr,r2":::"r2");
+      asm("mov.l r2, %0":"=m"(ptr));
+      return ptr;
+}</pre> </td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="391"><pre class="case">void set_gbr(void *base)
+</pre></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="506"><pre class="case">extern __inline__ void set_gbr(void *gbr)
+{
+      asm("mov %0, r2"::"r"(gbr):"r2");
+      asm("ldc r2, gbr");
+}</pre> </td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="391"><pre class="case">void *get_gbr(void)
+</pre></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="506"><pre class="case">extern __inline__ void* get_gbr(void)
+{
+      void *ptr;
+      asm("stc gbr,r2":::"r2");
+      asm("mov.l r2, %0":"=m"(ptr));
+      return ptr;
+}</pre> </td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="391"><pre class="case">unsigned char
+gbr_read_byte(int offset)
+unsigned short
+gbr_read_word(int offset)
+Unsigned long gbr_read_long(int offset)
+</pre></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="506"><pre class="case">extern __inline__ unsigned char gbr_read_byte(int offset)
+{
+      unsigned char val;
+      asm("mov %0, r1"::"r"(offset):"r1");
+      asm("stc gbr, r2":::"r2");
+      asm("add r1, r2");
+      asm("mov.b @r2, r0");
+      asm("extu.b r0, r2");
+      asm("mov.l r2, %0":"=m"(val));
+      return val;
+} 
+Similarly gbr_read_word(int offset) and gbr_read_long(int offset)</pre> </td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="391"><pre class="case">void gbr_write_byte(int offset, unsigned char data)
+void gbr_write_word(int offset, unsigned short data)
+void gbr_write_long(int offset, unsigned long data)
+</pre></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="506"><pre class="case">extern __inline__ void gbr_write_word(int offset, unsigned short data)
+{
+      asm("mov %0, r1"::"r"(offset):"r1");
+      asm("stc gbr, r2":::"r2");
+      asm("add r1, r2");
+      asm("mov %0,r1"::"r"(data));
+      asm("mov r1,r0");
+      asm("mov.w r0,@r2");
+}
+Similarly gbr_write_byte and gbr_write_long</pre> </td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="391"><pre class="case">void gbr_and_byte(int offset, unsigned char mask) 
+void gbr_or_byte(int offset, unsigned char mask)
+void gbr_xor_byte(int offset, unsigned char mask)
+void gbr_tst_byte(int offset, unsigned char mask)
+</pre></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="506"><pre class="case">extern __inline__ void gbr_and_byte(int offset, unsigned char mask)
+{
+      asm("mov %0, r0"::"r"(offset):"r0");
+      asm("and.b %0, @(r0,gbr)"::"g"(mask));
+} 
+Please replace occurrence of gbr_and_byte(offset,mask) with above.
+Similarly gbr_or_byte, gbr_xor_byte and gbr_tst_byte.</pre> </td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="391"><pre class="case">void sleep(void)
+</pre></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="506"><pre class="case">extern __inline__ void sleep(void)
+{
+      asm("sleep");
+}
+</pre></td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="391"><pre class="case">void tas(char *addr)
+</pre></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="506"><pre class="case">extern __inline__ void tas(char *addr)
+{
+      asm("mov %0, r1"::"r"(addr):"r1");
+      asm("tas.b @r1");
+}</pre> </td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="391"><pre class="case">void trapa(unsigned int trap_no)
+</pre></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="506"><pre class="case">asm ("trapa  %0"::"g"(trap_no))
+Please replace occurance of trapa(trap_no) with above.</pre> </td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="391"><pre class="case">int trapa_svc(int trap_no, type1 para1,
+	type2 para2, type3 para3,
+	type4 para4)
+</pre></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="506"><pre class="case">Under Process
+</pre></td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="391"><pre class="case">void prefetch (void *p)
+</pre></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="506"><pre class="case">extern __inline__ void prefetch (void *p)
+
+{
+      asm("mov %0, r2"::"r"(p):"r2");
+      asm("pref @r2");
+}
+Available only for <b>sh3</b> and <b>sh4</b></pre> </td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="391"><pre class="case">void trace(long v)
+</pre></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="506"><pre class="case">Under process.
+Available only for <b>sh3</b> and <b>sh4</b></pre> </td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="391"><pre class="case">void ldtlb(void)
+</pre></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="506"><pre class="case">extern __inline__ void ldtlb(void)
+{
+      asm("ldtlb");
+}
+Available only for <b>sh3</b> and <b>sh4</b></pre> </td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="391"><pre class="case">void nop(void)
+</pre></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="506"><pre class="case">extern __inline__ void nop(void)
+{
+      asm("nop");
+}</pre> </td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="391"><pre class="case">unsigned long dmuls_l(long data1, long data2)
+unsigned long dmulu_l(unsigned long data1,
+	 unsigned long data2)
+</pre></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="506"><pre class="case">extern __inline__ unsigned long dmuls_l(long data1, long data2)
+{
+      unsigned long val;
+      asm("mov %0, r4"::"r"(data1):"r4");
+      asm("mov %0, r5"::"r"(data2):"r5");
+      asm("dmuls.l r4,r5");
+      asm("sts macl,r6":::"r6");
+      asm("sts mach,r2":::"r2");
+      asm("lds r6,macl");
+      asm("sts macl,r2");
+      asm("mov.l r2, %0":"=m"(val));
+      return val;
+} 
+Similarly dmulu_l().
+dmuls _l() is not available for <b>sh1</b>.
+dmulu _l() available only for  <b>sh1</b>.</pre> </td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="391"><pre class="case">long dmuls_h(long data1, long data2)
+dmulu_h(unsigned long data1,
+	unsigned long data2)
+</pre></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="506"><pre class="case">extern __inline__ long dmuls_h(long data1,long data2)
+{
+      unsigned long val;
+      asm("mov %0, r4"::"r"(data1):"r4");
+      asm("mov %0, r5"::"r"(data2):"r5");
+      asm("dmuls.l r4,r5");
+      asm("sts macl,r6":::"r6");
+      asm("sts mach,r2":::"r2");
+      asm("lds r2,mach");
+      asm("sts mach,r6");
+      asm("mov.l r6, %0":"=m"(val));
+      return val;
+}
+Similarly dmulu_h().
+Not available for <b>sh1</b>.</pre> </td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="391"><pre class="case">unsigned short swapb(unsigned short data) 
+unsigned long swapw(unsigned long data) 
+</pre></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="506"><pre class="case">extern __inline__ unsigned long swapw(unsigned long data)
+{
+      unsigned long val;
+      asm("mov %0, r2"::"r"(data):"r2");
+      asm("swap.w r2,r6":::"r6");
+      asm("mov.l r6, %0":"=m"(val));
+      return val;
+}
+Similarly swapb()</pre> </td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="391"><pre class="case">unsigned long end_cnvl(unsigned long data)
+</pre></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="506"><pre class="case">extern __inline__ unsigned long end_cnvl(unsigned long data)
+{
+      unsigned long val;
+      asm("mov %0, r6"::"r"(data):"r6");
+      asm("mov r6,r2":::"r2");
+      asm("swap.b r2,r6");
+      asm("swap.w r6,r2");
+      asm("swap.b r2,r6");
+      asm("mov.l r6, %0":"=m"(val));
+      return val;
+}</pre> </td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="391"><pre class="case">int macw(short *ptr1, short *ptr2,
+	 unsigned int count)
+int macl(int *ptr1, int *ptr2,
+	 unsigned int count)
+</pre></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="506"><pre class="case">extern __inline__ int macl(int *ptr1,int*ptr2,unsigned int count)
+{
+      int val;
+      asm("mov %0,r4"::"r"(count):"r4");
+      asm("clrmac");
+      asm("sts macl,r2":::"r2");
+      asm("sts mach,r6":::"r6");
+      asm("tst r4,r4");
+      asm("bt l11");
+      asm("mov %0, r6"::"r"(ptr1):"r6");
+      asm("mov %0, r5"::"r"(ptr2):"r5");
+      asm("shll2 r4");
+      asm("add r6,r4");
+      asm("l13:");
+      asm("lds r2,macl");
+      asm("mac.l @r6+,@r5+");
+      asm("sts macl,r2");
+      asm("cmp/hi r6,r4");
+      asm("bt l13");
+      asm("l11:");
+      asm("lds r2,macl");
+      asm("sts macl,r6");
+      asm("mov.l r6, %0":"=m"(val));
+      return val;
+}
+Similarly int macw(short *ptr1, short *ptr2, unsigned int count)
+macl() is not available for <b>sh1</b>.</pre> </td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="391"><pre class="case">int macwl(short *ptr1, short *ptr2,
+	unsigned int count, unsigned int mask)
+
+int macll(int *ptr1, int*ptr2,
+	 unsigned int count, unsigned int mask)
+</pre></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="506"><pre class="case">extern __inline__ int macll(int *ptr1,int*ptr2,
+	unsigned int count,unsigned int mask)
+{
+      int val;
+      asm("mov %0,r4"::"r"(count):"r4");
+      asm("clrmac");
+      asm("sts macl,r2":::"r2");
+      asm("sts mach,r6":::"r6");
+      asm("tst r4,r4");
+      asm("bt l14");
+      asm("mov %0, r6"::"r"(ptr1):"r6");
+      asm("mov %0, r5"::"r"(ptr2):"r5");
+      asm("mov %0, r7"::"r"(mask):"r7");
+      asm("shll2 r4");
+      asm("add r6,r4");
+      asm("l16:");
+      asm("lds r2,macl");
+      asm("mac.l @r6+,@r5+");
+      asm("sts macl,r2");
+      asm("and r7,r5");
+      asm("cmp/hi r6,r4");
+      asm("bt l16");
+      asm("l14:");
+      asm("lds r2,macl");
+      asm("sts macl,r6");
+      asm("mov.l r6, %0":"=m"(val));
+      return val;
+}
+Similarly int macwl(short *ptr1, short *ptr2,
+	unsigned int count, unsigned int mask)
+macll() is not available for <b>sh1</b>.</pre> </td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="391"><pre class="case">void set_fpscr(int cr)
+</pre></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="506"><pre class="case">extern __inline__ void set_fpscr(int cr)
+{
+      asm("mov %0, r2"::"r"(cr):"r2");
+      asm("lds r2,fpscr");
+}
+Available only for <b>sh2e</b>, <b>sh3e</b> and <b>sh4</b>.</pre> </td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="391"><pre class="case">int get_fpscr()
+</pre></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="506"><pre class="case">extern __inline__ int get_fpscr()
+{
+      int val;
+      asm("sts fpscr, r2":::"r2");
+      asm("mov.l r2, %0":"=m"(val));
+      return val;
+}
+Available only for <b>sh2e</b>, <b>sh3e</b> and <b>sh4</b>. </pre> </td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="391"><pre class="case">float fipr(float vect1[4], float vect2[4])
+</pre></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="506"><pre class="case">extern __inline__ float fipr(float vect1[4], float vect2[4])
+{
+      float val;
+      asm("mov %0,r2"::"r"(vect1):"r2");
+      asm("fmov.s @r2+,fr0":::"fr0");
+      asm("fmov.s @r2+,fr1":::"fr1");
+      asm("fmov.s @r2+,fr2":::"fr2");
+      asm("fmov.s @r2+,fr3":::"fr3");
+      asm("add #-16,r2");
+      asm("fmov fr3,fr8":::"fr8");
+      asm("fmov fr2,fr9":::"fr9");
+      asm("mov %0, r2"::"r"(vect2):"r2");
+      asm("fmov.s @r2+,fr4":::"fr4");
+      asm("fmov.s @r2+,fr5":::"fr5");
+      asm("fmov.s @r2+,fr6":::"fr6");
+      asm("fmov.s @r2+,fr7":::"fr7");
+      asm("add #-16,r2");
+      asm("fmov fr9,fr2");
+      asm("fmov fr8,fr3");
+      asm("fipr fv4,fv0");
+      asm("fmov fr3,fr8");
+      // asm("fmov fr8, %0":"=f"(val));
+      // return val;
+}
+Available only for <b>sh4</b>.</pre> </td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="391"><pre class="case">void ftrv(float vec1[4],float vec2[4])
+</pre></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="506"><pre class="case">extern __inline__ void ftrv(float vec1[4],float vec2[4])
+{
+      asm("mov %0,r6"::"r"(vec1):"r6");
+      asm("fmov.s @r6+,fr0");
+      asm("fmov.s @r6+,fr1");
+      asm("fmov.s @r6+,fr2");
+      asm("fmov.s @r6+,fr3");
+      asm("add #-16,r6");
+      asm("fmov fr3,fr9");
+      asm("fmov fr2,fr8");
+      asm("fmov fr8,fr2");
+      asm("fmov fr9,fr3");
+      asm("ftrv xmtrx,fv0");
+      asm("fmov fr3,fr9");
+      asm("fmov fr2,fr8");
+      asm("mov %0,r6"::"r"(vec2));
+      asm("fmov fr8,fr2");
+      asm("fmov fr9,fr3");
+      asm("add #16,r6");
+      asm("fmov.s fr3,@-r6");
+      asm("fmov.s fr2,@-r6");
+      asm("fmov.s fr1,@-r6");
+      asm("fmov.s fr0,@-r6");
+}
+Available only for <b>sh4</b>.</pre> </td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="391"><pre class="case">void ftrvadd(float vec1[4],
+float vec2[4],float vec3[4])
+
+void ftrvsub(float vec1[4],
+float vec2[4],float vec3[4])
+</pre></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="506"><pre class="case">extern __inline__ void ftrvsub(float vec1[4],
+	float vec2[4],float vec3[4])
+{
+      asm("mov %0,r2"::"r"(vec1):"r2");
+      asm("fmov.s @r2+,fr0");
+      asm("fmov.s @r2+,fr1");
+      asm("fmov.s @r2+,fr2");
+      asm("fmov.s @r2+,fr3");
+      asm("add #-16,r2");
+      asm("fmov fr3,fr9");
+      asm("fmov fr2,fr8");
+      asm("fmov fr8,fr2");
+      asm("fmov fr9,fr3");
+      asm("ftrv xmtrx,fv0");
+      asm("fmov fr3,fr9");
+      asm("fmov fr2,fr8");
+      asm("mov %0,r2"::"r"(vec2));
+      asm("fmov.s @r2+,fr4");
+      asm("fmov.s @r2+,fr5");
+      asm("fmov.s @r2+,fr6");
+      asm("fmov.s @r2+,fr7");
+      asm("add #-16,r2");
+      asm("fsub fr4,fr0");
+      asm("fsub fr5,fr1");
+      asm("fmov fr8,fr2");
+      asm("fsub fr6,fr2");
+      asm("fmov fr2,fr8");
+      asm("fmov fr9,fr3");
+      asm("fsub fr7,fr3");
+      asm("fmov fr3,fr9");
+      asm("mov %0,r2"::"r"(vec3));
+      asm("fmov fr8,fr2");
+      asm("fmov fr9,fr3");
+      asm("add #16,r2");
+      asm("fmov.s fr3,@-r2");
+      asm("fmov.s fr2,@-r2");
+      asm("fmov.s fr1,@-r2");
+      asm("fmov.s fr0,@-r2");
+}
+Similarly ftrvadd().
+Available only for <b>sh4 </b>.</pre> </td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="391"><pre class="case">void add4(float vec1[4],
+float vec2[4],float vec3[4])
+
+void sub4(float vec1[4],
+float vec2[4],float vec3[4])
+</pre></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="506"><pre class="case">extern __inline__ void add4(float vec1[4],
+	float vec2[4],float vec3[4])
+{
+      asm("mov %0,r2"::"r"(vec1):"r2");
+      asm("fmov.s @r2+,fr0");
+      asm("fmov.s @r2+,fr1");
+      asm("fmov.s @r2+,fr2");
+      asm("fmov.s @r2+,fr3");
+      asm("add #-16,r2");
+      asm("fmov fr3,fr9");
+      asm("fmov fr2,fr8");
+      asm("mov %0,r2"::"r"(vec2));
+      asm("fmov.s @r2+,fr4");
+      asm("fmov.s @r2+,fr5");
+      asm("fmov.s @r2+,fr6");
+      asm("fmov.s @r2+,fr7");
+      asm("add #-16,r2");
+      asm("fadd fr4,fr0");
+      asm("fadd fr5,fr1");
+      asm("fmov fr8,fr2");
+      asm("fadd fr6,fr2");
+      asm("fmov fr2,fr8");
+      asm("fmov fr9,fr3");
+      asm("fadd fr7,fr3");
+      asm("fmov fr3,fr9");
+      asm("mov %0,r2"::"r"(vec3));
+      asm("fmov fr8,fr2");
+      asm("fmov fr9,fr3");
+      asm("add #16,r2");
+      asm("fmov.s fr3,@-r2");
+      asm("fmov.s fr2,@-r2");
+      asm("fmov.s fr1,@-r2");
+      asm("fmov.s fr0,@-r2");
+}
+Similarly sub4()
+Available only for <b>sh4</b>.</pre> </td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="391"><pre class="case">void mtrx4mul(float mat1[4][4],
+float mat2[4][4])
+</pre></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="506"><pre class="case">extern __inline__ void mtrx4mul(float mat1[4][4],
+	float mat2[4][4])
+{
+      asm("mov %0,r2"::"r"(mat1):"r2");
+      asm("mov %0,r6"::"r"(mat2):"r6");
+      asm("fmov.s @r2+,fr0");
+      asm("fmov.s @r2+,fr1");
+      asm("fmov.s @r2+,fr2");
+      asm("fmov.s @r2+,fr3");
+      asm("fmov fr3,fr8");
+      asm("fmov fr2,fr9");
+      asm("fmov fr9,fr2");
+      asm("fmov fr8,fr3");
+      asm("ftrv xmtrx,fv0");
+      asm("fmov fr3,fr8");
+      asm("fmov fr2,fr9");
+      asm("fmov fr9,fr2");
+      asm("fmov fr8,fr3");
+      asm("add #16,r6");
+      asm("fmov.s fr3,@-r6");
+      asm("fmov.s fr2,@-r6");
+      asm("fmov.s fr1,@-r6");
+      asm("fmov.s fr0,@-r6");
+      asm("fmov.s @r2+,fr0");
+      asm("fmov.s @r2+,fr1");
+      asm("fmov.s @r2+,fr2");
+      asm("fmov.s @r2+,fr3");
+      asm("fmov fr3,fr8");
+      asm("fmov fr2,fr9");
+      asm("fmov fr9,fr2");
+      asm("fmov fr8,fr3");
+      asm("ftrv xmtrx,fv0");
+      asm("fmov fr3,fr8");
+      asm("fmov fr2,fr9");
+      asm("add #32,r6");
+      asm("fmov fr9,fr2");
+      asm("fmov fr8,fr3");
+      asm("fmov.s fr3,@-r6");
+      asm("fmov.s fr2,@-r6");
+      asm("fmov.s fr1,@-r6");
+      asm("fmov.s fr0,@-r6");
+      asm("fmov.s @r2+,fr0");
+      asm("fmov.s @r2+,fr1");
+      asm("fmov.s @r2+,fr2");
+      asm("fmov.s @r2+,fr3");
+      asm("fmov fr3,fr8");
+      asm("fmov fr2,fr9");
+      asm("fmov fr9,fr2");
+      asm("fmov fr8,fr3");
+      asm("ftrv xmtrx,fv0");
+      asm("fmov fr3,fr8");
+      asm("fmov fr2,fr9");
+      asm("add #32,r6");
+      asm("fmov fr9,fr2");
+      asm("fmov fr8,fr3");
+      asm("fmov.s fr3,@-r6");
+      asm("fmov.s fr2,@-r6");
+      asm("fmov.s fr1,@-r6");
+      asm("fmov.s fr0,@-r6");
+      asm("fmov.s @r2+,fr0");
+      asm("fmov.s @r2+,fr1");
+      asm("fmov.s @r2+,fr2");
+      asm("fmov.s @r2+,fr3");
+      asm("fmov fr3,fr8");
+      asm("fmov fr2,fr9");
+      asm("fmov fr9,fr2");
+      asm("fmov fr8,fr3");
+      asm("ftrv xmtrx,fv0");
+      asm("fmov fr3,fr8");
+      asm("fmov fr2,fr9");
+      asm("add #32,r6");
+      asm("fmov fr9,fr2");
+      asm("fmov fr8,fr3");
+      asm("fmov.s fr3,@-r6");
+      asm("fmov.s fr2,@-r6");
+      asm("fmov.s fr1,@-r6");
+      asm("fmov.s fr0,@-r6");
+}
+Available only for <b>sh4</b>.</pre> </td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="391"><pre class="case">void mtrx4muladd( float mat1[4][4], float mat2[4][4],
+	float mat3[4][4])
+
+void mtrx4mulsub( float mat1[4][4], float mat2[4][4],
+	float mat3[4][4])
+</pre></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="506"><pre class="case">extern __inline__ void mtrx4mulsub(float mat1[4][4],
+	float mat2[4][4],float mat3[4][4])
+{
+      asm("mov %0,r6"::"r"(mat1):"r6");
+      asm("mov %0,r2"::"r"(mat2):"r2");
+      asm("mov %0,r5"::"r"(mat3):"r5");
+      asm("fmov.s      @r6+,fr0");
+      asm("fmov.s      @r6+,fr1");
+      asm("fmov.s      @r6+,fr2");
+      asm("fmov.s      @r6+,fr3");
+      asm("fmov      fr3,fr9");
+      asm("fmov      fr2,fr8");
+      asm("fmov      fr8,fr2");
+      asm("fmov      fr9,fr3");
+      asm("ftrv        xmtrx,fv0");
+      asm("fmov      fr3,fr9");
+      asm("fmov      fr2,fr8");
+      asm("fmov.s      @r2+,fr4");
+      asm("fmov.s      @r2+,fr5");
+      asm("fmov.s      @r2+,fr6");
+      asm("fmov.s      @r2+,fr7");
+      asm("fsub        fr4,fr0");
+      asm("fsub        fr5,fr1");
+      asm("fmov      fr8,fr2");
+      asm("fsub        fr6,fr2");
+      asm("fmov      fr2,fr8");
+      asm("fmov      fr9,fr3");
+      asm("fsub        fr7,fr3");
+      asm("fmov      fr3,fr9");
+      asm("fmov      fr8,fr2");
+      asm("fmov      fr9,fr3");
+      asm("add         #16,r5");
+      asm("fmov.s      fr3,@-r5");
+      asm("fmov.s      fr2,@-r5");
+      asm("fmov.s      fr1,@-r5");
+      asm("fmov.s      fr0,@-r5");
+      asm("fmov.s      @r6+,fr0");
+      asm("fmov.s      @r6+,fr1");
+      asm("fmov.s      @r6+,fr2");
+      asm("fmov.s      @r6+,fr3");
+      asm("fmov      fr3,fr9");
+      asm("fmov      fr2,fr8");
+      asm("fmov      fr8,fr2");
+      asm("fmov      fr9,fr3");
+      asm("ftrv        xmtrx,fv0");
+      asm("fmov      fr3,fr9");
+      asm("fmov      fr2,fr8");
+      asm("fmov.s      @r2+,fr4");
+      asm("fmov.s      @r2+,fr5");
+      asm("fmov.s      @r2+,fr6");
+      asm("fmov.s      @r2+,fr7");
+      asm("fsub        fr4,fr0");
+      asm("fsub        fr5,fr1");
+      asm("fmov      fr8,fr2");
+      asm("fsub        fr6,fr2");
+      asm("fmov      fr2,fr8");
+      asm("fmov      fr9,fr3");
+      asm("fsub        fr7,fr3");
+      asm("fmov      fr3,fr9");
+      asm("add         #32,r5");
+      asm("fmov      fr8,fr2");
+      asm("fmov      fr9,fr3");
+      asm("fmov.s      fr3,@-r5");
+      asm("fmov.s      fr2,@-r5");
+      asm("fmov.s      fr1,@-r5");
+      asm("fmov.s      fr0,@-r5");
+      asm("fmov.s      @r6+,fr0");
+      asm("fmov.s      @r6+,fr1");
+      asm("fmov.s      @r6+,fr2");
+      asm("fmov.s      @r6+,fr3");
+      asm("fmov      fr3,fr9");
+      asm("fmov      fr2,fr8");
+      asm("fmov      fr8,fr2");
+      asm("fmov      fr9,fr3");
+      asm("ftrv        xmtrx,fv0");
+      asm("fmov      fr3,fr9");
+      asm("fmov      fr2,fr8");
+      asm("fmov.s      @r2+,fr4");
+      asm("fmov.s      @r2+,fr5");
+      asm("fmov.s      @r2+,fr6");
+      asm("fmov.s      @r2+,fr7");
+      asm("fsub        fr4,fr0");
+      asm("fsub        fr5,fr1");
+      asm("fmov      fr8,fr2");
+      asm("fsub        fr6,fr2");
+      asm("fmov      fr2,fr8");
+      asm("fmov      fr9,fr3");
+      asm("fsub        fr7,fr3");
+      asm("fmov      fr3,fr9");
+      asm("add         #32,r5");
+      asm("fmov      fr8,fr2");
+      asm("fmov      fr9,fr3");
+      asm("fmov.s      fr3,@-r5");
+      asm("fmov.s      fr2,@-r5");
+      asm("fmov.s      fr1,@-r5");
+      asm("fmov.s      fr0,@-r5");
+      asm("fmov.s      @r6+,fr0");
+      asm("fmov.s      @r6+,fr1");
+      asm("fmov.s      @r6+,fr2");
+      asm("fmov.s      @r6+,fr3");
+      asm("fmov      fr3,fr9");
+      asm("fmov      fr2,fr8");
+      asm("fmov      fr8,fr2");
+      asm("fmov      fr9,fr3");
+      asm("ftrv        xmtrx,fv0");
+      asm("fmov      fr3,fr9");
+      asm("fmov      fr2,fr8");
+      asm("fmov.s      @r2+,fr4");
+      asm("fmov.s      @r2+,fr5");
+      asm("fmov.s      @r2+,fr6");
+      asm("fmov.s      @r2+,fr7");
+      asm("fsub        fr4,fr0");
+      asm("fsub        fr5,fr1");
+      asm("fmov      fr8,fr2");
+      asm("fsub        fr6,fr2");
+      asm("fmov      fr2,fr8");
+      asm("fmov      fr9,fr3");
+      asm("fsub        fr7,fr3");
+      asm("fmov      fr3,fr9");
+      asm("add         #32,r5");
+      asm("fmov      fr8,fr2");
+      asm("fmov      fr9,fr3");
+      asm("fmov.s      fr3,@-r5");
+      asm("fmov.s      fr2,@-r5");
+      asm("fmov.s      fr1,@-r5");
+      asm("fmov.s      fr0,@-r5");
+}
+Similarly mtrx4muladd().
+Available only for <b>sh4</b>.</pre> </td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="391"><pre class="case">void ld_ext( float mat[4][4] )
+</pre></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="506"><pre class="case">extern __inline__ void ld_ext( float mat[4][4])
+{
+      asm("mov %0, r2"::"r"(mat):"r2");
+      asm("frchg");
+      asm("fmov.s @r2+,fr0":::"fr0");
+      asm("fmov.s @r2+,fr1":::"fr1");
+      asm("fmov.s @r2+,fr2":::"fr2");
+      asm("fmov.s @r2+,fr3":::"fr3");
+      asm("fmov.s @r2+,fr4":::"fr4");
+      asm("fmov.s @r2+,fr5":::"fr5");
+      asm("fmov.s @r2+,fr6":::"fr6");
+      asm("fmov.s @r2+,fr7":::"fr7");
+      asm("fmov.s @r2+,fr8":::"fr8");
+      asm("fmov.s @r2+,fr9":::"fr9");
+      asm("fmov.s @r2+,fr10":::"fr10");
+      asm("fmov.s @r2+,fr11":::"fr11");
+      asm("fmov.s @r2+,fr12":::"fr12");
+      asm("fmov.s @r2+,fr13":::"fr13");
+      asm("fmov.s @r2+,fr14":::"fr14");
+      asm("fmov.s @r2+,fr15":::"fr15");
+      asm("frchg");
+      asm("add #-64,r2");
+}
+Available only for <b>sh4</b>.</pre> </td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="391"><pre class="case">void st_ext(float mat[4][4])
+</pre></td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="506"><pre class="case">extern __inline__ void st_ext(float mat[4][4])
+{
+      asm("mov %0,r2"::"r"(mat):"r2");
+      asm("add #64,r2");
+      asm("frchg");
+      asm("fmov.s fr15,@-r2");
+      asm("fmov.s fr14,@-r2");
+      asm("fmov.s fr13,@-r2");
+      asm("fmov.s fr12,@-r2");
+      asm("fmov.s fr11,@-r2");
+      asm("fmov.s fr10,@-r2");
+      asm("fmov.s fr9,@-r2");
+      asm("fmov.s fr8,@-r2");
+      asm("fmov.s fr7,@-r2");
+      asm("fmov.s fr6,@-r2");
+      asm("fmov.s fr5,@-r2");
+      asm("fmov.s fr4,@-r2");
+      asm("fmov.s fr3,@-r2");
+      asm("fmov.s fr2,@-r2");
+      asm("fmov.s fr1,@-r2");
+      asm("fmov.s fr0,@-r2");
+      asm("frchg");
+}
+Available only for <b>sh4</b>.</pre> </td></tr></tbody></table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- C/Math Library Functions Section -->
+    <section id="Library" class="Library-section">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-12">
+                    <h1>C/Math Library Functions</h1>
+                    <br>
+                    <p align="justify">GNU C library namely Newlib is under free software license. The Newlib 
+supports various processors and architectures.</p>
+<p align="justify">1. &nbsp;&nbsp; Complete set of 
+Standard input/output functions. <br>2. &nbsp;&nbsp; Float parameters support 
+for Math library. <br>3. &nbsp;&nbsp; The library can be built with integer only 
+support. This in turn reduces the load. <br>4. &nbsp;&nbsp; Option is available 
+to build the libraries with floating point support. <br>5. &nbsp;&nbsp; A 
+customizable math error handler matherr() is available. <br>6. &nbsp;&nbsp; All 
+    the functions are reentrant.</p><p align="justify"><b>Drawbacks Involved:</b></p>
+<p align="justify">1. &nbsp;&nbsp;malloc() is used in every stdio 
+routine. <br>2. &nbsp;&nbsp;There is no support for low-level routines to 
+connect to the target.</p><!------------------------------------><b>C library 
+Math Functions only in Renesas:</b>
+<p>
+    <div style="overflow-x:auto;">
+<table align="center" cellspacing="0" cellpadding="5" width="400" border="0">
+  <tbody>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: windowtext 0.5pt solid; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" width="48">No.</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: windowtext 0.5pt solid; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" width="352">Function</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" colspan="2">General Utilities (stddef.h)</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">1</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="352">offsetof</td></tr></tbody></table>
+                    </div>
+</p><p><!---------------------------><b>C library Math Functions only in 
+GNU:</b></p>
+                 <div style="overflow-x:auto;">
+<table align="center" cellspacing="0" cellpadding="5" width="550" border="0">
+  <tbody>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: windowtext 0.5pt solid; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" width="48">No.</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: windowtext 0.5pt solid; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" width="151">Function</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: windowtext 0.5pt solid; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" width="351">Description</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" colspan="3">
+      <p>Character type handling routines (ctype.h) <br><br>Please refer the <a href="http://sources.redhat.com/newlib/libc.html#SEC35">http://sources.redhat.com/newlib/libc.html#SEC35</a> 
+      for more information on these routines.</p></td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">1</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="151">Isascii</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="351">ASCII character predicate</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">2</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="151">Toascii</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="351">Control character predicate</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">3</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="151">Iswalnum</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="351">Alphanumeric wide character test</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">4</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="151">Iswalpha</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="351">Alphabetic wide character test</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">5</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="151">Iswcntrla</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="351">Wide character cntrl test</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">6</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="151">Iswdigit</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="351">Decimal digit wide character test</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">7</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="151">Iswgraph</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="351">Graphic wide character test</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">8</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="151">Iswlower</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="351">Lowercase wide character test</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">9</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="151">Iswprint</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="351">Printable wide character test</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">10</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="151">Iswpunct</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="351">Punctuation wide character test</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">11</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="151">Iswspace</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="351">Wide character space test</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">12</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="151">Iswupper</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="351">Uppercase wide character test</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">13</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="151">Iswxdigit</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="351">Hexadecimal digit wide character test</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">14</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="151">Iswctype</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="351">Extensible wide character test</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">15</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="151">Wctype</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="351">Get wide character classification type</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">16</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="151">*Towlower</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="351">Translate wide characters to lower case</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">17</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="151">*Towupper</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="351">Translate wide characters to upper case</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">18</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="151">Towctrans</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="351">Extensible wide character case mapping</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">19</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="151">Wctrans</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="351">Get wide character translation 
+type</td></tr></tbody></table>
+                </div>
+<p><!------------------->
+     <div style="overflow-x:auto;">
+<table align="center" cellspacing="0" cellpadding="5" width="650" border="0">
+  <tbody>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: windowtext 0.5pt solid; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" width="48">No.</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: windowtext 0.5pt solid; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" width="201">Function</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: windowtext 0.5pt solid; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" width="401">Description</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" colspan="3">
+      <p>Mathematics Functions (math.h) <br><br>Please refer the <a href="http://sources.redhat.com/newlib/libm.html#SEC1">http://sources.redhat.com/newlib/libm.html#SEC1</a> 
+      for more information on these routines.</p></td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">1</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="201">acosh, acoshf</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">Inverse hyperbolic cosine</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">2</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="201">asinh, asinhf</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">Inverse hyperbolic sine</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">3</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="201">atanh, atanhf</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">Inverse hyperbolic tangent</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">4</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="201">jN,jNf,yN,yNf</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">Bessel functions</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">5</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="201">erf, erff, erfc, erfcf</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">Error function</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">6</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="201">gamma, gammaf, lgamma, lgammaf, gamma_r, hypot, 
+    hypotf</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">Distance from origin</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">7</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="201">isnan, isnanf, isinf, isinff, finite, finitef</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">Test for exceptional numbers</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">8</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="201">remainder, remainderf</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">Round and remainder</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">9</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="201">cbrt, cbrtf</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">Cube root</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">10</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="201">copysign, copysignf</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">Sign of y, magnitude of x</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">11</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="201">expm, expmf</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">Exponential minus 1</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">12</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="201">ilogb, ilogbf</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">Get exponent of floating point number</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">13</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="201">infinity, infinityf</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">Representation of infinity</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">14</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="201">logp, logpf</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">Log of 1 + x</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">15</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="201">Matherr</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">Modifiable math error handler</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">16</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="201">nan, nanf</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">Representation of infinity</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">17</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="201">nextafter, nextafterf</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">Get next number</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">18</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="201">scalbn, scalbnf</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">Scale by integer</td></tr></tbody></table>
+                </div>
+</p><p><!----------------------->
+             <div style="overflow-x:auto;">
+<table align="center" cellspacing="0" cellpadding="5" width="650" border="0">
+  <tbody>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: windowtext 0.5pt solid; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" width="48">No.</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: windowtext 0.5pt solid; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" width="201">Function</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: windowtext 0.5pt solid; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" width="401">Description</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" colspan="3">
+      <p>General Utilities (stdlib.h) <br><br>Please refer the <a href="http://sources.redhat.com/newlib/libc.html#SEC1">http://sources.redhat.com/newlib/libc.html#SEC1</a> 
+      for more information on these routines.</p></td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">1</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="201">Atexit</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">Request execution of functions at program exit</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">2</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="201">Atoff</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">String to double or float</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">3</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="201">Ecvt, ecvtf, fcvt, fcvtf</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">Double or float to string</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">4</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="201">Gvcvt, gcvtf</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">Format double or float as string</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">5</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="201">Ecvtbuf, fcvtbuf</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">Double or float to string</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">6</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="201">__env_lock, __env_unlock</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">Lock environ variable</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">7</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="201">Getenv</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">Look up environment variable</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">8</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="201">Mallinfo, malloc_stats, mallopt</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">Malloc support</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">9</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="201">__malloc_lock, __malloc_unlock</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">Lock malloc pool</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">10</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="201">Mblen</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">Minimal multibyte length function</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">11</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="201">Mbstowcs</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">Minimal multibyte string to wide char converter</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">12</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="201">Mbtowc</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">Minimal multibyte to wide char converter</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">13</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="201">Rand48, drand48, erand48, lrand48, nrand48, mrand48, 
+      jrand48, srand48, seed48, lcong48</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">Pseudo random number generators and initialization 
+      routines </td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">14</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="201">Strtof</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">String to double or float</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">15</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="201">System</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">Execute command string</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">16</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="201">Wcstombs</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">Minimal wide char string to multibyte string 
+    converter</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">17</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="201">Wctomb</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">Minimal wide char to multibyte 
+converter</td></tr></tbody></table>
+            </div>
+</p><p><!----------------------->
+         <div style="overflow-x:auto;">
+<table align="center" cellspacing="0" cellpadding="5" width="650" border="0">
+  <tbody>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: windowtext 0.5pt solid; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" width="48">No.</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: windowtext 0.5pt solid; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" width="201">Function</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: windowtext 0.5pt solid; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" width="401">Description</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" colspan="3">
+      <p>String and Memory routines (string.h) <br><br>Please refer the <a href="http://sources.redhat.com/newlib/libc.html#SEC109">http://sources.redhat.com/newlib/libc.html#SEC109</a> 
+      for more information on these routines.</p></td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">1</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="201">Bcmp</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">Compare two memory areas</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">2</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="201">Bcopy</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">Copy memory regions</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">3</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="201">Bzero</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">Initialize memory to zero</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">4</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="201">Index</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">Search for character in string</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">5</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="201">Memccpy</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">Copy memory regions with end token check</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">6</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="201">Mempcpy</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">Copy memory regions and return end pointer</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">7</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="201">Rindex</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">Reverse search for character in string</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">8</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="201">Strcasecmp</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">Case insensitive character string compare</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">9</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="201">Strlwr</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">Force string to lower case</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">10</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="201">Strncasecmp</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">Case insensitive character string compare</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">11</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="201">strtok_r,strsep</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">Get next token from a string</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">12</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="201">Strupr</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">Force string to uppercase</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">13</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="201">Swab</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">Swap adjacent bytes</td></tr></tbody></table>
+        </div>
+</p><p><!----------------------->
+     <div style="overflow-x:auto;">
+<table align="center" cellspacing="0" cellpadding="5" width="650" border="0">
+  <tbody>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: windowtext 0.5pt solid; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" width="48">No.</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: windowtext 0.5pt solid; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" width="201">Function</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: windowtext 0.5pt solid; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" width="401">Description</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" colspan="3">
+      <p>Input/output routines (stdio.h) <br><br>Please refer the <a href="http://sources.redhat.com/newlib/libc.html#SEC67">http://sources.redhat.com/newlib/libc.html#SEC67</a> 
+      for more information on these routines.</p></td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">1</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="201">Fgetpos</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">Record position in a stream or file</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">2</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="201">Fiprintf</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">Format output to file (integer only)</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">3</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="201">Fdopen</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">Turn open file into a stream</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">4</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="201">Freopen</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">Open a file using an existing file descriptor</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">5</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="201">fseeko</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">Set file position</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">6</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="201">Fsetpos</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">Restore position of a stream or file</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">7</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="201">ftello</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">Return position in a stream or file</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">8</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="201">Getw</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">Read a word (int)</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">9</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="201">Iprintf</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">Write formatted output (integer only)</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">10</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="201">mktemp, mkstemp</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">Generate unused file name</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">11</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="201">Putw</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">Write a word (int)</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">12</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="201">Remove</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">Delete a file's name</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">13</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="201">Rename</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">Rename a file</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">14</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="201">Setbuf</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">Specify full buffering for a file or stream</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">15</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="201">Siprintf</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">Write formatted output (integer only)</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">16</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="201">asprintf, snprintf</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">Format output</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">17</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="201">Tmpfile</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">Create a temporary file</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">18</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="201">Tmpnam,</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">Name for a temporary file</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" colspan="3">Large file input / output:</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">19</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="201">Fopen64</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">Open a large file</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">20</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="201">Freopen64</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">Open a large file using an existing file 
+  descriptor</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">21</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="201">Ftello64</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">Return position in a stream or file</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">22</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="201">Fseeko64</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">Set file position for large file</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">23</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="201">Fgetpos64</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">Record position in a large stream or file</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">24</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="201">Fsetpos64</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">Restore position of a large stream or file</td></tr>
+  <tr>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: windowtext 0.5pt solid; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="48">25</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="201">Tmpfile64</td>
+    <td style="BORDER-RIGHT: windowtext 0.5pt solid; BORDER-TOP: medium none; BORDER-LEFT: medium none; BORDER-BOTTOM: windowtext 0.5pt solid" valign="top" width="401">Create a large temporary file</td></tr></tbody></table>
+    </div>
+</p><p>
+</p><p>&nbsp;</p>
+<p align="left">Along with all the above, following set of routines are provided in the 
+newlib library:</p>
+<p align="left">1. &nbsp;&nbsp; Wide character strings (wchar.h): 
+<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Please refer <a href="http://sources.redhat.com/newlib/libc.html#SEC144">http://sources.redhat.com/newlib/libc.html#SEC144</a> 
+<br><br>2. &nbsp;&nbsp; Signal handling (signal.h): 
+<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Please refer <a href="http://sources.redhat.com/newlib/libc.html#SEC169">http://sources.redhat.com/newlib/libc.html#SEC169</a> 
+<br><br>3. &nbsp;&nbsp; Time functions (time.h): 
+<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Please refer <a href="http://sources.redhat.com/newlib/libc.html#SEC172">http://sources.redhat.com/newlib/libc.html#SEC172</a> 
+<br><br>4. &nbsp;&nbsp; Locale specific routines (locale.h): 
+<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Please refer <a href="http://sources.redhat.com/newlib/libc.html#SEC183">http://sources.redhat.com/newlib/libc.html#SEC183</a> 
+</p><!------------------------------------><p align="left"><b>Useful Links:</b></p></p>
+<p align="left"><a href="http://sources.redhat.com/newlib/libc.html">http://sources.redhat.com/newlib/libc.html</a> 
+<br><a href="http://sources.redhat.com/newlib/libm.html">http://sources.redhat.com/newlib/libm.html</a> 
+</p>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+<section id="Inline_Assembly" class="Inline_Assembly-section">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-12">
+                    <h1 align="center">Inline Assembly</h1>
+                    <br>
+                    <p class="head2" align = "justify">
+		<span style="FONT-SIZE: 10pt; FONT-FAMILY: Verdana">We can instruct the 
+		compiler to insert the code of a function into the code of its callers, 
+		to the point where actually the 
+		call is to be made. Such functions are inline functions. This method of
+		<span class="SpellE">inlining</span> reduces the function-call overhead. 
+		And if any of the actual argument values are constant, their 
+		known values may permit simplifications at compile time so that not all 
+		of the inline function’s code 
+		needs to be included. The effect on code size is less predictable, it 
+		depends on the particular case. To 
+		declare an inline function, we’ve to use the keyword inline in its 
+		declaration. Inline assembly is 
+		important primarily because of its ability to operate and make its 
+		output visible on C variables. Because of this 
+		capability, "<span class="SpellE">asm</span>" works as an interface 
+		between the assembly instructions and the "C" program that 
+		contains it. </span></p>
+		<p style="MARGIN: 5pt 15pt">
+		<span style="FONT-SIZE: 10pt; FONT-FAMILY: Verdana">&nbsp;</span></p>
+		<p align = "left"><b>
+		<span style="FONT-SIZE: 11pt; FONT-FAMILY: Verdana">Syntax </span></b>
+		</p><p class="head2" align = "left">
+		<span style="FONT-SIZE: 10pt; FONT-FAMILY: Verdana">GCC, the GNU C 
+		Compiler for Linux, uses AT&amp;T UNIX assembly syntax.</span></p>
+		<p class="head2" align = "left">
+		<span style="FONT-SIZE: 10pt; FONT-FAMILY: Verdana">a) 
+		Source-Destination Ordering </span></p>
+		<p class="head2" align = "left">
+		<span style="FONT-SIZE: 10pt; FONT-FAMILY: Verdana">The first operand is 
+		the source and the second operand is the destination. ie, "Op-code src 
+		dst". </span></p>
+		<p class="head2" align = "left">
+		<span style="FONT-SIZE: 10pt; FONT-FAMILY: Verdana">This is similar to 
+		the syntax followed in Renesas. </span></p>
+		<p class="head2" align = "left">
+		<span style="FONT-SIZE: 10pt; FONT-FAMILY: Verdana">b) Register Naming
+		</span></p>
+		<p class="head2" align = "left">
+		<span style="FONT-SIZE: 10pt; FONT-FAMILY: Verdana">Register names are 
+		prefixed by % i.e., if r0 is to be used, write %r0.</span></p>
+		<p class="head2" align = "left">
+		<span style="FONT-SIZE: 10pt; FONT-FAMILY: Verdana">c) Immediate Operand 
+		</span></p>
+		<p class="head2" align = "left">
+		<span style="FONT-SIZE: 10pt; FONT-FAMILY: Verdana">Immediate operands 
+		are preceded by ’#’. For hexadecimal constants a ’0x’ is suffixed to the 
+		constant.</span></p> <p class="head2" align = "left">
+		<span style="FONT-SIZE: 10pt; FONT-FAMILY: Verdana">However, in order to support hexadecimal constants suffixed with a 'H', please pass ‘-h-tick-hex’ option to the
+assembler.</span></p>
+<span style="FONT-SIZE: 10pt; FONT-FAMILY: Verdana">e.g., Use the following command to build the “asm("mov #H'03,R0");” code statement,</span></p>
+<span style="FONT-SIZE: 10pt; FONT-FAMILY: Verdana">$ sh-elf-gcc test.c -Wa,-h-tick-hex</span></p>
+		<p class="head2" align = "left">
+		<span style="FONT-SIZE: 10pt; FONT-FAMILY: Verdana">d) Operand Size
+		</span></p>
+		<p class="head2" align = "left">
+		<span style="FONT-SIZE: 10pt; FONT-FAMILY: Verdana">Size of memory 
+		operands is determined from the last character of the op-code name.
+		</span></p>
+		<p class="head2" align = "left">
+		<span style="FONT-SIZE: 10pt; FONT-FAMILY: Verdana">Op-code suffixes of 
+		’b’, ’w’, and ’l’ specify byte(8-bit), word(16-bit), and long (32-bit) 
+		memory references. </span></p>
+		<p class="head2" align = "left">
+		<span style="FONT-SIZE: 10pt; FONT-FAMILY: Verdana">e) Memory Operands
+		</span></p>
+		<p class="head2"align = "left">
+		<span style="FONT-SIZE: 10pt; FONT-FAMILY: Verdana">Base register is 
+		enclosed in ‘(’ and ’)’ and indirect memory reference is like </span>
+		</p>
+		<p class="head2" align = "left">
+		<span style="FONT-SIZE: 10pt; FONT-FAMILY: Verdana">
+		“section&amp;colon;disp(base, index, scale)”. When a constant is used for 
+		disp and sol; scale, ’#’ shouldn’t be prefixed</span></p>
+                     </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- jQuery -->
+    <script src="js/jquery.js"></script>
+
+    <!-- Bootstrap Core JavaScript -->
+    <script src="js/bootstrap.min.js"></script>
+
+    <!-- Scrolling Nav JavaScript -->
+    <script src="js/jquery.easing.min.js"></script>
+    <script src="js/scrolling-nav.js"></script>
+
+</body>
+
+</html>

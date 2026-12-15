@@ -1,0 +1,18 @@
+***************
+*** 28,33 ****
+  /* use a more compact format for line information */
+  #define DWARF2_ASM_LINE_DEBUG_INFO 1
+  
+  #include "dbxelf.h"
+  #include "elfos.h"
+  
+--- 28,36 ----
+  /* use a more compact format for line information */
+  #define DWARF2_ASM_LINE_DEBUG_INFO 1
+  
++ /* Output DW_AT_return_addr */
++ #define DWARF2_OUTPUT_DW_AT_RETURN_ADDR 1
++ 
+  #include "dbxelf.h"
+  #include "elfos.h"
+  

@@ -1,0 +1,113 @@
+--- gcc/gcc/config/h8300/h8300.old.c	Mon Feb  9 22:55:35 2004
++++ gcc/gcc/config/h8300/h8300.c	Tue Apr  6 22:14:24 2004
+@@ -62,6 +62,8 @@ static unsigned int h8300_asm_insn_count
+ static tree h8300_handle_fndecl_attribute (tree *, tree, tree, int, bool *);
+ static tree h8300_handle_eightbit_data_attribute (tree *, tree, tree, int, bool *);
+ static tree h8300_handle_tiny_data_attribute (tree *, tree, tree, int, bool *);
++static unsigned int h8300_section_type_flags PARAMS ((tree, const char *, int));
++
+ #ifndef OBJECT_FORMAT_ELF
+ static void h8300_asm_named_section (const char *, unsigned int);
+ #endif
+@@ -98,6 +100,9 @@ const char *h8_push_op, *h8_pop_op, *h8_
+ #define SYMBOL_FLAG_FUNCVEC_FUNCTION	(SYMBOL_FLAG_MACH_DEP << 0)
+ #define SYMBOL_FLAG_EIGHTBIT_DATA	(SYMBOL_FLAG_MACH_DEP << 1)
+ #define SYMBOL_FLAG_TINY_DATA		(SYMBOL_FLAG_MACH_DEP << 2)
++#undef TARGET_SECTION_TYPE_FLAGS
++#define TARGET_SECTION_TYPE_FLAGS h8300_section_type_flags
++
+ 
+ /* See below where shifts are handled for explanation of this enum.  */
+ 
+@@ -4288,6 +4293,27 @@ h8300_handle_eightbit_data_attribute (tr
+   return NULL_TREE;
+ }
+ 
++static unsigned int
++h8300_section_type_flags (decl, name, reloc)
++     tree decl;
++     const char *name;
++     int reloc;
++{
++  unsigned int flags = default_section_type_flags (decl, name, reloc);
++
++  if (strncmp (name, ".tinybss", 8) == 0)
++    {
++      if (decl && TREE_CODE (decl) == VAR_DECL
++	  && DECL_INITIAL (decl) == NULL_TREE)
++	flags |= SECTION_BSS;  /* @nobits */
++      else
++	warning ("only uninitialized variables can be placed in the "
++		 ".tinybss section");
++    }
++
++  return flags;
++}
++
+ /* Handle an "tiny_data" attribute; arguments as in
+    struct attribute_spec.handler.  */
+ static tree
+@@ -4300,7 +4326,40 @@ h8300_handle_tiny_data_attribute (tree *
+ 
+   if (TREE_STATIC (decl) || DECL_EXTERNAL (decl))
+     {
+-      DECL_SECTION_NAME (decl) = build_string (6, ".tiny");
++
++      const char *prefix;
++      size_t  plen;
++
++      if (TREE_READONLY (decl))
++        prefix = ".tinyrodata";
++      else if (DECL_INITIAL (decl))
++        prefix = ".tinydata";
++      else
++        prefix = ".tinybss";
++
++      plen = strlen (prefix);
++
++      if (flag_data_sections)
++        {
++          const char *name;
++          char *string;
++          size_t nlen;
++
++          name = IDENTIFIER_POINTER (DECL_ASSEMBLER_NAME (decl));
++          name = (* targetm.strip_name_encoding) (name);
++          nlen = strlen (name);
++
++          string = alloca (nlen + plen + 2);
++          memcpy (string, prefix, plen);
++          string[plen] = '.';
++          memcpy (string + plen + 1, name, nlen + 1);
++
++          DECL_SECTION_NAME (decl) = build_string (nlen + plen + 1, string);
++        }
++      else
++        {
++          DECL_SECTION_NAME (decl) = build_string (plen, prefix);
++        }
+     }
+   else
+     {
+
+--- gcc/gcc/doc/extend.old.texi	Wed Mar 24 08:36:35 2004
++++ gcc/gcc/doc/extend.texi	Mon Apr 19 16:24:35 2004
+@@ -2555,11 +2555,13 @@ this attribute to work correctly.
+ 
+ @item tiny_data
+ @cindex tiny data section on the H8/300H and H8S
+-Use this attribute on the H8/300H and H8S to indicate that the specified
+-variable should be placed into the tiny data section.
+-The compiler will generate more efficient code for loads and stores
+-on data in the tiny data section.  Note the tiny data area is limited to
+-slightly under 32kbytes of data.
++Use this attribute on the H8/300H to indicate that the
++specified variable should be placed into the tinydata, tinybss,
++or tinyrodata section. The compiler will generate more
++efficient code for loads and stores on data in the tiny data
++sections. Note that the architecture limits the tiny data to a
++total of 64kbytes: 32kbytes at the low end of the address space
++plus 32kbytes at the high end of the address space.
+ 
+ @item saveall
+ @cindex save all registers on the H8/300, H8/300H, and H8S

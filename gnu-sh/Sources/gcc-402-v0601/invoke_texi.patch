@@ -1,0 +1,33 @@
+--- gcc-4.0.2/gcc/doc/invoke.texi	2005-12-23 11:52:43.000000000 +0530
++++ gcc-4.0.2/gcc/doc/invoke.texi	2006-01-12 11:41:29.000000000 +0530
+@@ -292,7 +292,7 @@ Objective-C and Objective-C++ Dialects}.
+ -fforce-addr  -fforce-mem  -ffunction-sections @gol
+ -fgcse  -fgcse-lm  -fgcse-sm  -fgcse-las  -fgcse-after-reload @gol
+ -floop-optimize -fcrossjumping  -fif-conversion  -fif-conversion2 @gol
+--finline-functions  -finline-functions-called-once @gol
++-finline-functions  -finline-functions-called-once  -fsort-data @gol
+ -finline-limit=@var{n}  -fkeep-inline-functions @gol
+ -fkeep-static-consts  -fmerge-constants  -fmerge-all-constants @gol
+ -fmodulo-sched -fno-branch-count-reg @gol
+@@ -4170,7 +4170,7 @@ Do not optimize.  This is the default.
+ @opindex Os
+ Optimize for size.  @option{-Os} enables all @option{-O2} optimizations that
+ do not typically increase code size.  It also performs further
+-optimizations designed to reduce code size.
++optimizations designed to reduce code size. It enables option @option{-fsort-data}.
+ 
+ @option{-Os} disables the following optimization flags:
+ @gccoptlist{-falign-functions  -falign-jumps  -falign-loops @gol
+@@ -4267,6 +4267,12 @@ assembler code in its own right.
+ 
+ Enabled at level @option{-O3}.
+ 
++@item -fsort-data
++@opindex fsort-data
++Sorts initialized data variables and constant data based on their alignment and place in seperate sections. The N(1/2/4) byte aligned data will be placed either in section ".data.alignN" or in ".rodata.alignN" depending on readonly attribute. The COFF tool chain ignores this option. This option will be ignored if used along with option @option{-fdata-sections}.
++
++Enabled at level @option{-Os}. 
++
+ @item -finline-functions-called-once
+ @opindex finline-functions-called-once
+ Consider all @code{static} functions called once for inlining into their

@@ -1,0 +1,30 @@
+--- gcc-4.0.2/gcc/config/h8300/h8300.c.orig	2005-12-29 12:28:54.000000000 +0530
++++ gcc-4.0.2/gcc/config/h8300/h8300.c	2005-12-29 13:16:30.000000000 +0530
+@@ -381,15 +381,20 @@ h8300_init_once (void)
+ 
+   if (TARGET_H8300 && TARGET_NORMAL_MODE)
+     {
+-      error ("-mn is used without -mh or -ms");
++      error ("-mn is used without -mh or -ms or -msx");
+       target_flags ^= MASK_NORMAL_MODE;
+     }
+-
+-    if (! TARGET_H8300S &&  TARGET_EXR)
+-	    {
+-		error ("-mexr is used without -ms");
+-		target_flags |= MASK_H8300S;
+-	}
++  
++  if (TARGET_H8300 && TARGET_INT32)
++    {
++      error (" mint32 is not supported for H8300 and H8300L targets ");
++      target_flags ^= MASK_INT32;    
++    }
++  if ((!TARGET_H8300S  &&  TARGET_EXR) && (!TARGET_H8300SX && TARGET_EXR))
++    {
++      error ("-mexr is used without -ms or -msx");
++      target_flags |= MASK_H8300S;
++    }
+ 
+   if (TARGET_TINYDATA)
+     {

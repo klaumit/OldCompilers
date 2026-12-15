@@ -1,0 +1,21 @@
+***************
+*** 11363,11371 ****
+    dw_die_ref type_die = lookup_type_die (type);
+    dw_die_ref scope_die = 0;
+    int nested = 0;
+-   int complete = (TYPE_SIZE (type)
+- 		  && (! TYPE_STUB_DECL (type)
+- 		      || ! TYPE_DECL_SUPPRESS_DEBUG (TYPE_STUB_DECL (type))));
+  
+    if (type_die && ! complete)
+      return;
+--- 11363,11371 ----
+    dw_die_ref type_die = lookup_type_die (type);
+    dw_die_ref scope_die = 0;
+    int nested = 0;
++   int complete = (TYPE_SIZE (type));
++ 	//	  && (! TYPE_STUB_DECL (type)
++ 	//	      || ! TYPE_DECL_SUPPRESS_DEBUG (TYPE_STUB_DECL (type))));
+  
+    if (type_die && ! complete)
+      return;

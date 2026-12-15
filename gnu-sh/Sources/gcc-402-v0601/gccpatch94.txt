@@ -1,0 +1,40 @@
+--- gcc/gcc/config/h8300/h8300.c.old	Mon Mar 24 18:34:25 2003
++++ gcc/gcc/config/h8300/h8300.c	Mon Mar 24 19:02:07 2003
+@@ -457,6 +457,7 @@ push (rn)
+   else
+     x = gen_push_h8300hs (reg);
+   x = emit_insn (x);
++  RTX_FRAME_RELATED_P (x) = 1;
+   REG_NOTES (x) = gen_rtx_EXPR_LIST (REG_INC, stack_pointer_rtx, 0);
+ }
+ 
+--- gcc/gcc/config/h8300/h8300.h.old	Mon Mar 24 18:38:22 2003
++++ gcc/gcc/config/h8300/h8300.h	Mon Mar 24 18:54:24 2003
+@@ -393,6 +393,14 @@ extern int target_flags;
+    FRAMEADDR is already the frame pointer of the COUNT frame, assuming
+    a stack layout with the frame pointer as the first saved register.  */
+ #define RETURN_ADDR_RTX(COUNT, FRAME) h8300_return_addr_rtx ((COUNT), (FRAME))
++
++/* A C expression whose value is RTL representing the location of the
++   incoming return address at the beginning of any function, before the
++   prologue.  This RTL is either a REG, indicating that the return
++   value is saved in REG, or a MEM representing a location in
++   the stack.  */
++#define INCOMING_RETURN_ADDR_RTX \
++  gen_rtx_MEM (VOIDmode, gen_rtx_REG (VOIDmode, STACK_POINTER_REGNUM))
+ 
+ /* Define the classes of registers for register constraints in the
+    machine description.  Also define ranges of constants.
+    
+--- gcc/gcc/config/h8300/elf.h.old	Mon Mar 24 18:40:55 2003
++++ gcc/gcc/config/h8300/elf.h	Mon Mar 24 18:58:48 2003
+@@ -28,6 +28,9 @@
+ /* use a more compact format for line information */
+ #define DWARF2_ASM_LINE_DEBUG_INFO 1
+ 
++/* Output DW_AT_return_addr */
++#define DWARF2_OUTPUT_DW_AT_RETURN_ADDR 1
++
+ #include "dbxelf.h"
+ #include "elfos.h"
+ 

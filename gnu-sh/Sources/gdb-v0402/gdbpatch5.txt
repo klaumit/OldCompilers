@@ -1,0 +1,44 @@
+--- insight+dejagnu-20030830/gdb/h8300-tdep.org.c	2003-09-14 12:01:56.000000000 +0530
++++ insight+dejagnu-20030830/gdb/h8300-tdep.c	2003-09-14 12:01:48.000000000 +0530
+@@ -35,6 +35,7 @@
+ #include "objfiles.h"
+ #include "gdbcmd.h"
+ #include "gdb_assert.h"
++#include "sim-regno.h"
+ 
+ /* Extra info which is saved in each frame_info. */
+ struct frame_extra_info
+@@ -1062,6 +1063,24 @@ h8300_saved_pc_after_call (struct frame_
+   return read_memory_unsigned_integer (read_register (E_SP_REGNUM), BINWORD);
+ }
+ 
++static int
++h8300_register_sim_regno (int regnum)
++{
++  int rn = regnum;
++
++  /* Only makes sense to supply raw registers.  */
++  gdb_assert (regnum >= 0 && regnum < NUM_REGS);
++  if (regnum == E_CCR_REGNUM)
++    rn = E_PSEUDO_CCR_REGNUM;
++  else if ( is_h8300smode (current_gdbarch) && regnum == E_EXR_REGNUM)
++         rn = E_PSEUDO_EXR_REGNUM;
++  if (REGISTER_NAME (rn) != NULL
++      && REGISTER_NAME (rn)[0] != '\0')
++    return regnum;
++  else
++    return LEGACY_SIM_REGNO_IGNORE;
++}
++
+ static struct type *
+ h8300_register_type (struct gdbarch *gdbarch, int regno)
+ {
+@@ -1323,6 +1342,7 @@ h8300_gdbarch_init (struct gdbarch_info 
+       break;
+     }
+ 
++  set_gdbarch_register_sim_regno (gdbarch, h8300_register_sim_regno);
+   set_gdbarch_pseudo_register_read (gdbarch, h8300_pseudo_register_read);
+   set_gdbarch_pseudo_register_write (gdbarch, h8300_pseudo_register_write);
+ 
+ 

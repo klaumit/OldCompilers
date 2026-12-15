@@ -1,0 +1,19 @@
+***************
+*** 5293,5298 ****
+  	warning (0, "weak declaration of %q+D after first use results "
+                   "in unspecified behavior", newdecl);
+  
+        if (SUPPORTS_WEAK)
+  	{
+  	  /* We put the NEWDECL on the weak_decls list at some point.
+--- 5293,5302 ----
+  	warning (0, "weak declaration of %q+D after first use results "
+                   "in unspecified behavior", newdecl);
+  
++       if (! TREE_PUBLIC (olddecl))
++ 	error ("weak declaration of %q+D being applied to a already "
++ 	       "existing, static definition", newdecl);
++       
+        if (SUPPORTS_WEAK)
+  	{
+  	  /* We put the NEWDECL on the weak_decls list at some point.

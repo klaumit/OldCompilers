@@ -1,0 +1,12 @@
+
+--- insight-6.1/sim/h8300/compile.c.orig	2003-10-17 18:15:56.000000000 +0530
++++ insight-6.1/sim/h8300/compile.c	2003-11-19 16:40:42.000000000 +0530
+@@ -2566,7 +2566,7 @@ sim_resume (SIM_DESC sd, int step, int s
+ 	    {
+ 	      if (h8300smode)
+ 		h8_set_exr (sd, (trace << 7) | intMask);
+-	      res = h8_get_exr (sd);
++	      rd = h8_get_exr (sd);
+ 	    }
+ 	  else
+ 	    goto illegal;

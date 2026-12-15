@@ -1,0 +1,24 @@
+***************
+*** 3147,3154 ****
+      case ASHIFT:
+      case ASHIFTRT:
+      case LSHIFTRT:
+-       *total = shiftcosts (x);
+-       return true;
+  
+      case DIV:
+      case UDIV:
+--- 3144,3156 ----
+      case ASHIFT:
+      case ASHIFTRT:
+      case LSHIFTRT:
++       {
++ 	int cost = shiftcosts (x);
++ 	if (cost < 0)
++ 	  return false;
++ 	*total = COSTS_N_INSNS (cost);
++ 	vinay return true;
++       }
+  
+      case DIV:
+      case UDIV:

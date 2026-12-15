@@ -1,0 +1,37 @@
+===================================================================
+RCS file: /cvs/src/src/gdb/sh-tdep.c,v
+retrieving revision 1.165
+retrieving revision 1.166
+diff -u -r1.165 -r1.166
+--- src/gdb/sh-tdep.c	2004/02/20 00:16:16	1.165
++++ src/gdb/sh-tdep.c	2004/03/08 10:15:33	1.166
+@@ -440,9 +440,9 @@
+ 	      if (reg < 14)
+ 		{
+ 		  sav_reg = reg;
+-		  offset = (((inst & 0xff) ^ 0x80) - 0x80) << 1;
++		  offset = (inst & 0xff) << 1;
+ 		  sav_offset =
+-		    read_memory_integer (((pc + 4) & ~3) + offset, 2);
++		    read_memory_integer ((pc + 4) + offset, 2);
+ 		}
+ 	    }
+ 	}
+@@ -450,13 +450,13 @@
+ 	{
+ 	  if (sav_reg < 0)
+ 	    {
+-	      reg = (inst & 0x0f00) >> 8;
++	      reg = GET_TARGET_REG (inst);
+ 	      if (reg < 14)
+ 		{
+ 		  sav_reg = reg;
+-		  offset = (((inst & 0xff) ^ 0x80) - 0x80) << 1;
++		  offset = (inst & 0xff) << 2;
+ 		  sav_offset =
+-		    read_memory_integer (((pc + 4) & ~3) + offset, 4);
++		    read_memory_integer (((pc & 0xfffffffc) + 4) + offset, 4);
+ 		}
+ 	    }
+ 	}
+

@@ -1,0 +1,11 @@
+--- gcc-4.0-20050116/gcc/config/sh/sh.c.orig	2005-04-04 12:14:18.000000000 +0530
++++ gcc-4.0-20050116/gcc/config/sh/sh.c	2005-04-04 12:15:03.000000000 +0530
+@@ -9036,7 +9036,7 @@ sh_optimize_target_register_callee_saved
+ static bool
+ sh_ms_bitfield_layout_p (tree record_type ATTRIBUTE_UNUSED)
+ {
+-  return (TARGET_SH5 || TARGET_HITACHI || sh_attr_renesas_p (record_type));
++  return TARGET_SH5;
+ }
+ 
+ /*

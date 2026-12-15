@@ -1,0 +1,17 @@
+***************
+*** 474,480 ****
+  -mcpu=@var{cpu}}
+  
+  @emph{H8/300 Options}
+- @gccoptlist{-mrelax  -mh  -ms  -mn  -mint32  -malign-300}
+  
+  @emph{HPPA Options}
+  @gccoptlist{-march=@var{architecture-type} @gol
+--- 474,480 ----
+  -mcpu=@var{cpu}}
+  
+  @emph{H8/300 Options}
++ @gccoptlist{-mrelax  -mh  -ms  -mn  -mint32  -malign-300  -mtinydata}
+  
+  @emph{HPPA Options}
+  @gccoptlist{-march=@var{architecture-type} @gol

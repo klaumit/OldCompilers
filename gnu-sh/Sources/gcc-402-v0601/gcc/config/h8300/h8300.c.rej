@@ -1,0 +1,33 @@
+***************
+*** 744,754 ****
+       rtx op;
+       enum machine_mode mode;
+  {
+-   /* We can except any general operand, expept that MEM operands must
+-      be limited to those that use addresses valid for the 'U' constraint.  */
+-   if (!general_operand (op, mode))
+-     return 0;
+- 
+    /* Accept any mem during RTL generation.  Otherwise, the code that does
+       insv and extzv will think that we can not handle memory.  However,
+       to avoid reload problems, we only accept 'U' MEM operands after RTL
+--- 744,762 ----
+       rtx op;
+       enum machine_mode mode;
+  {
++    int save_volatile_ok = volatile_ok ;
++    int gen_op ;
++  
++    /* We can accept any general operand, including volatile, expept that MEM 
++       operands must be limited to those that use addresses valid for the 'U' 
++       constraint.  */
++    volatile_ok = 1 ;
++    gen_op = nonimmediate_operand (op, mode) ;
++    volatile_ok = save_volatile_ok ;
++  
++    if (!gen_op)
++      return 0;
++  
+    /* Accept any mem during RTL generation.  Otherwise, the code that does
+       insv and extzv will think that we can not handle memory.  However,
+       to avoid reload problems, we only accept 'U' MEM operands after RTL

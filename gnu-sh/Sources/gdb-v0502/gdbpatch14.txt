@@ -1,0 +1,14 @@
+--- src/gdb/h8300-tdep.org.c	2004-01-07 17:58:42.000000000 +0530
++++ src/gdb/h8300-tdep.c	2004-01-07 17:58:46.000000000 +0530
+@@ -1092,9 +1092,9 @@ h8300_register_type (struct gdbarch *gdb
+ 	    return builtin_type_void_data_ptr;
+ 	  default:
+ 	    if (regno == E_PSEUDO_CCR_REGNUM)
+-	      return builtin_type_uint8;
++	      return builtin_type_uint32;
+ 	    else if (regno == E_PSEUDO_EXR_REGNUM)
+-	      return builtin_type_uint8;
++	      return builtin_type_uint32;
+ 	    else if (is_h8300hmode (current_gdbarch))
+ 	      return builtin_type_int32;
+ 	    else

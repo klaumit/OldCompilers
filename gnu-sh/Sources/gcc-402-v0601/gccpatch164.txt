@@ -1,0 +1,34 @@
+--- gcc-4.0.0/gcc/config.gcc.original	2005-03-31 08:47:08.000000000 +0530
++++ gcc-4.0.0/gcc/config.gcc	2005-05-03 19:25:35.000000000 +0530
+@@ -772,11 +772,11 @@ h8300-*-rtems*)
+ h8300-*-elf*)
+ 	tmake_file="h8300/t-h8300 h8300/t-elf"
+ 	tm_file="h8300/h8300.h dbxelf.h elfos.h h8300/elf.h"
+-	use_fixproto=yes
++	use_fixproto=no
+ 	;;
+ h8300-*-*)
+ 	tm_file="h8300/h8300.h dbxcoff.h h8300/coff.h"
+-	use_fixproto=yes
++	use_fixproto=no
+ 	;;
+ hppa*64*-*-linux* | parisc*64*-*-linux*)
+ 	target_cpu_default="MASK_PA_11|MASK_PA_20"
+@@ -1885,7 +1885,7 @@ sh-*-symbianelf* | sh[12346l]*-*-symbian
+ 	if test x${enable_incomplete_targets} == xyes ; then
+ 		tm_defines="$tm_defines SUPPORT_SH1 SUPPORT_SH2E SUPPORT_SH4 SUPPORT_SH4_SINGLE SUPPORT_SH2A SUPPORT_SH2A_SINGLE SUPPORT_SH5_32MEDIA SUPPORT_SH5_32MEDIA_NOFPU SUPPORT_SH5_64MEDIA SUPPORT_SH5_64MEDIA_NOFPU"
+ 	fi
+-	use_fixproto=yes
++	use_fixproto=no
+ 	;;
+ sh-*-rtemscoff*)
+ 	tmake_file="sh/t-sh t-rtems sh/t-rtems"
+@@ -1901,7 +1901,7 @@ sh-wrs-vxworks)
+ 	;;
+ sh-*-*)
+ 	tm_file="${tm_file} dbxcoff.h sh/coff.h"
+-	use_fixproto=yes
++	use_fixproto=no
+ 	;;
+ sparc-*-netbsdelf*)
+ 	tm_file="${tm_file} dbxelf.h elfos.h svr4.h sparc/sysv4.h netbsd.h netbsd-elf.h sparc/netbsd-elf.h"

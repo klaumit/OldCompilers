@@ -1,0 +1,18 @@
+--- gcc-3.4-20040730/gcc/stmt.c.old	2004-08-06 14:37:27.000000000 +0530
++++ gcc-3.4-20040730/gcc/stmt.c	2004-08-06 14:55:35.000000000 +0530
+@@ -1869,12 +1869,12 @@ expand_asm_operands (tree string, tree o
+ 		 over the under-construction body.  */
+ 	      for (opno = 0; opno < noutputs; opno++)
+ 		if (reg_overlap_mentioned_p (clobbered_reg, output_rtx[opno]))
+-		  internal_error ("asm clobber conflict with output operand");
++	          error ("asm clobber conflict with output operand");
+ 
+ 	      for (opno = 0; opno < ninputs - ninout; opno++)
+ 		if (reg_overlap_mentioned_p (clobbered_reg,
+ 					     ASM_OPERANDS_INPUT (obody, opno)))
+-		  internal_error ("asm clobber conflict with input operand");
++		  error ("asm clobber conflict with input operand");
+ 	    }
+ 
+ 	  XVECEXP (body, 0, i++)
+

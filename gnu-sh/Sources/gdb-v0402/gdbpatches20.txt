@@ -1,0 +1,51 @@
+--- gdb-6.1/sim/h8300/compile.old.c	2004-04-22 19:30:18.000000000 +0530
++++ gdb-6.1/sim/h8300/compile.c	2004-04-22 19:40:24.000000000 +0530
+@@ -1808,7 +1808,6 @@
+ 
+       h8_set_mask (sd, memory_size - 1);
+ 
+-      memset (h8_get_reg_buf (sd), 0, sizeof (((STATE_CPU (sd, 0))->regs)));
+ 
+       for (i = 0; i < 8; i++)
+ 	{
+@@ -3584,14 +3583,13 @@
+ 
+ 	  if (h8300smode)			/* pop exr */
+ 	    {
+-	      h8_set_exr (sd, GET_MEMORY_L (tmp));
+-	      tmp += 4;
++	      h8_set_exr (sd, GET_MEMORY_W (tmp));
++	      tmp += 2;
+ 	    }
+ 	  if (h8300hmode && !h8300_normal_mode)
+ 	    {
+-	      h8_set_ccr (sd, GET_MEMORY_L (tmp));
+-	      tmp += 4;
+-	      pc = GET_MEMORY_L (tmp);
++	      h8_set_ccr (sd, (GET_MEMORY_L (tmp) >> 24));
++	      pc = GET_MEMORY_L (tmp) & 0x00FFFFFF;
+ 	      tmp += 4;
+ 	    }
+ 	  else
+@@ -3671,17 +3669,16 @@
+    	  else
+    	    {
+    	      tmp -= 4;
+-   	      SET_MEMORY_L (tmp, code->next_pc);
+-   	      tmp -= 4;
+-   	      SET_MEMORY_L (tmp, h8_get_ccr (sd));
++   	      SET_MEMORY_L (tmp, (code->next_pc & 0x00FFFFFF)+
++   	                    ((tmp, h8_get_ccr (sd))<<24));
+    	    }
+    	  intMaskBit = 1;
+    	  BUILDSR (sd);
+  
+ 	  if (h8300smode)
+ 	    {
+-	      tmp -= 4;
+-	      SET_MEMORY_L (tmp, h8_get_exr (sd));
++	      tmp -= 2;
++	      SET_MEMORY_W (tmp, h8_get_exr (sd));
+ 	    }
+ 
+ 	  h8_set_reg (sd, SP_REGNUM, tmp);

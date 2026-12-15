@@ -1,0 +1,20 @@
+--- gcc-4.0.1/libiberty/regex.c	2005/07/15 01:45:25	1.22
++++ gcc-4.0.1/libiberty/regex.c	2005/07/22 03:55:44	1.23
+@@ -7923,7 +7923,7 @@
+ 
+   if (cflags & REG_ICASE)
+     {
+-      unsigned i;
++      int i;
+ 
+       preg->translate
+ 	= (RE_TRANSLATE_TYPE) malloc (CHAR_SET_SIZE
+@@ -7933,7 +7933,7 @@
+ 
+       /* Map uppercase characters to corresponding lowercase ones.  */
+       for (i = 0; i < CHAR_SET_SIZE; i++)
+-        preg->translate[i] = ISUPPER (i) ? TOLOWER (i) : (int) i;
++        preg->translate[i] = ISUPPER (i) ? TOLOWER (i) : i;
+     }
+   else
+     preg->translate = NULL;

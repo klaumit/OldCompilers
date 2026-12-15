@@ -1,0 +1,15 @@
+--- gcc-3.3-20031215/gcc/dwarf2out.c.old	Tue Mar  2 17:30:16 2004
++++ gcc-3.3-20031215/gcc/dwarf2out.c	Tue Mar  2 17:34:54 2004
+@@ -11363,9 +11363,9 @@ gen_struct_or_union_type_die (type, cont
+   dw_die_ref type_die = lookup_type_die (type);
+   dw_die_ref scope_die = 0;
+   int nested = 0;
+-  int complete = (TYPE_SIZE (type)
+-		  && (! TYPE_STUB_DECL (type)
+-		      || ! TYPE_DECL_SUPPRESS_DEBUG (TYPE_STUB_DECL (type))));
++  int complete = (TYPE_SIZE (type));
++	//	  && (! TYPE_STUB_DECL (type)
++	//	      || ! TYPE_DECL_SUPPRESS_DEBUG (TYPE_STUB_DECL (type))));
+ 
+   if (type_die && ! complete)
+     return;

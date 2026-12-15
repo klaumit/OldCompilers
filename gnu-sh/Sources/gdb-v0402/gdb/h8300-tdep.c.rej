@@ -1,0 +1,16 @@
+***************
+*** 35,40 ****
+  #include "objfiles.h"
+  #include "gdbcmd.h"
+  #include "gdb_assert.h"
+  
+  /* Extra info which is saved in each frame_info. */
+  struct frame_extra_info
+--- 35,41 ----
+  #include "objfiles.h"
+  #include "gdbcmd.h"
+  #include "gdb_assert.h"
++ #include "sim-regno.h"
+  
+  /* Extra info which is saved in each frame_info. */
+  struct frame_extra_info

@@ -1,0 +1,40 @@
+--- gcc-4.0.0/gcc/config/h8300/t-elf.orig	2005-04-26 11:04:55.000000000 +0530
++++ gcc-4.0.0/gcc/config/h8300/t-elf	2005-04-26 11:06:29.000000000 +0530
+@@ -1,4 +1,6 @@
+ EXTRA_MULTILIB_PARTS= crti.o crtn.o crtbegin.o crtend.o
++MULTILIB_OPTIONS = mh/ms/msx mn mint32
++MULTILIB_DIRNAMES = h8300h h8300s h8sx normal int32
+ 
+ $(T)crti.o: $(srcdir)/config/h8300/crti.asm $(GCC_PASSES)
+ 	$(GCC_FOR_TARGET) $(MULTILIB_CFLAGS) -c -o $(T)crti.o -x assembler-with-cpp $(srcdir)/config/h8300/crti.asm
+--- gcc-4.0.0/gcc/config/h8300/t-h8300.orig	2005-04-26 11:01:44.000000000 +0530
++++ gcc-4.0.0/gcc/config/h8300/t-h8300	2005-04-26 11:06:33.000000000 +0530
+@@ -27,8 +27,8 @@ fp-bit.c: $(srcdir)/config/fp-bit.c
+ 	echo '#endif' >> fp-bit.c
+ 	cat $(srcdir)/config/fp-bit.c >> fp-bit.c
+ 
+-MULTILIB_OPTIONS = mh/ms/msx mn mint32
+-MULTILIB_DIRNAMES = h8300h h8300s h8sx normal int32
++MULTILIB_OPTIONS = mh/ms mn mint32
++MULTILIB_DIRNAMES = h8300h h8300s normal int32
+ MULTILIB_EXCEPTIONS = mint32 mn mn/mint32
+ 
+ LIBGCC = stmp-multilib
+--- gcc-4.0.0/gcc/config/h8300/h8300.c.orig	2005-04-26 11:20:00.000000000 +0530
++++ gcc-4.0.0/gcc/config/h8300/h8300.c	2005-04-26 11:20:00.000000000 +0530
+@@ -338,6 +338,14 @@ h8300_init_once (void)
+   static const char *const h8_pop_ops[2]  = { "pop"  , "pop.l"  };
+   static const char *const h8_mov_ops[2]  = { "mov.w", "mov.l"  };
+ 
++#ifndef OBJECT_FORMAT_ELF
++    if  (TARGET_H8300SX)
++      {
++         error ("-msx is not supported in coff");
++         target_flags |= MASK_H8300S;
++      }
++#endif
++
+   if (TARGET_H8300)
+     {
+       cpu_type = (int) CPU_H8300;
+

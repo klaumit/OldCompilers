@@ -1,0 +1,32 @@
+***************
+*** 112,117 ****
+  #define MASK_H8300H		0x00001000
+  #define MASK_ALIGN_300		0x00002000
+  #define MASK_H8300SX		0x00004000
+  
+  /* Macros used in the machine description to test the flags.  */
+  
+--- 112,118 ----
+  #define MASK_H8300H		0x00001000
+  #define MASK_ALIGN_300		0x00002000
+  #define MASK_H8300SX		0x00004000
++ #define MASK_TINYDATA        	0x00040000
+  
+  /* Macros used in the machine description to test the flags.  */
+  
+***************
+*** 189,194 ****
+    {"n",			 MASK_NORMAL_MODE, N_("Enable the normal mode")},   \
+    {"no-h",		-MASK_H8300H, N_("Do not generate H8/300H code")},  \
+    {"align-300",		 MASK_ALIGN_300, N_("Use H8/300 alignment rules")}, \
+    { "",			 TARGET_DEFAULT, NULL}}
+  
+  #ifdef IN_LIBGCC2
+--- 193,199 ----
+    {"n",			 MASK_NORMAL_MODE, N_("Enable the normal mode")},   \
+    {"no-h",		-MASK_H8300H, N_("Do not generate H8/300H code")},  \
+    {"align-300",		 MASK_ALIGN_300, N_("Use H8/300 alignment rules")}, \
++   {"tinydata",  MASK_TINYDATA,N_("Creat a Tiny Data Section for global varibales")},\
+    { "",			 TARGET_DEFAULT, NULL}}
+  
+  #ifdef IN_LIBGCC2

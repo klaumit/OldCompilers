@@ -1,0 +1,40 @@
+***************
+*** 5141,5147 ****
+  	{
+  	  /* If called to resolve pending breakpoint, just return error code.  */
+  	  if (pending_bp)
+- 	    return rc;
+  
+  	  error_output_message (NULL, err_msg);
+  	  xfree (err_msg);
+--- 5141,5150 ----
+  	{
+  	  /* If called to resolve pending breakpoint, just return error code.  */
+  	  if (pending_bp)
++ 	    {
++ 	      xfree (err_msg);
++ 	      return rc;
++ 	    }
+  
+  	  error_output_message (NULL, err_msg);
+  	  xfree (err_msg);
+***************
+*** 5169,5175 ****
+  	  pending = 1;
+  	}
+        else
+- 	return rc;
+      }
+    else if (!sals.nelts)
+  
+--- 5172,5181 ----
+  	  pending = 1;
+  	}
+        else
++ 	{
++ 	  xfree (err_msg);
++ 	  return rc;
++ 	}
+      }
+    else if (!sals.nelts)
+  

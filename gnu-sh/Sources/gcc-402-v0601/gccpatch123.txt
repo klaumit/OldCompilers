@@ -1,0 +1,24 @@
+--- gcc-3.4.0/gcc/doc/invoke.texi.orig	Mon May 31 16:20:52 2004
++++ gcc-3.4.0/gcc/doc/invoke.texi	Mon May 31 16:28:45 2004
+@@ -538,7 +538,7 @@ in the following sections.
+ @gccoptlist{-mvms-return-codes}
+ 
+ @emph{H8/300 Options}
+-@gccoptlist{-mrelax  -mh  -ms  -mn  -mint32  -malign-300}
++@gccoptlist{-mrelax  -mh  -ms  -mn -mexr  -mint32  -malign-300}
+ 
+ @emph{SH Options}
+ @gccoptlist{-m1  -m2  -m2e  -m3  -m3e @gol
+@@ -9191,6 +9191,12 @@ must be used either with -mh or -ms.
+ @item -ms2600
+ @opindex ms2600
+ Generate code for the H8S/2600.  This switch must be used with @option{-ms}.
++
++@item -mexr
++@opindex mexr
++Extended registers are stored on stack before execution of function 
++with monitor attribute. Default option is @option{-mno-exr}. 
++This option is valid only for H8S targets.
+ 
+ @item -mint32
+ @opindex mint32

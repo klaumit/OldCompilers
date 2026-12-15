@@ -1,0 +1,400 @@
+This is gdb.info, produced by makeinfo version 4.8 from
+../.././gdb/doc/gdb.texinfo.
+
+INFO-DIR-SECTION Software development
+START-INFO-DIR-ENTRY
+* Gdb: (gdb).                     The GNU debugger.
+END-INFO-DIR-ENTRY
+
+   This file documents the GNU debugger GDB.
+
+   This is the Ninth Edition, of `Debugging with GDB: the GNU
+Source-Level Debugger' for GDB Version 6.3.50.20050502.
+
+   Copyright (C) 1988, 1989, 1990, 1991, 1992, 1993, 1994, 1995, 1996,
+1998,
+1999, 2000, 2001, 2002, 2003, 2004, 2005
+Free Software Foundation, Inc.
+
+   Permission is granted to copy, distribute and/or modify this document
+under the terms of the GNU Free Documentation License, Version 1.1 or
+any later version published by the Free Software Foundation; with the
+Invariant Sections being "Free Software" and "Free Software Needs Free
+Documentation", with the Front-Cover Texts being "A GNU Manual," and
+with the Back-Cover Texts as in (a) below.
+
+   (a) The Free Software Foundation's Back-Cover Text is: "You have
+freedom to copy and modify this GNU Manual, like GNU software.  Copies
+published by the Free Software Foundation raise funds for GNU
+development."
+
+
+Indirect:
+gdb.info-1: 1145
+gdb.info-2: 300137
+gdb.info-3: 593993
+gdb.info-4: 868695
+
+Tag Table:
+(Indirect)
+Node: Top1145
+Node: Summary3583
+Node: Free Software5219
+Node: Contributors10787
+Node: Sample Session17241
+Node: Invocation24083
+Node: Invoking GDB24624
+Node: File Options26876
+Node: Mode Options30520
+Node: Quitting GDB35697
+Node: Shell Commands36588
+Node: Logging output37430
+Node: Commands38276
+Node: Command Syntax38914
+Node: Completion41077
+Node: Help45412
+Node: Running50642
+Node: Compilation51752
+Node: Starting54166
+Node: Arguments59055
+Node: Environment60325
+Node: Working Directory63593
+Node: Input/Output64701
+Node: Attach66311
+Node: Kill Process68747
+Node: Threads69713
+Node: Processes75777
+Node: Stopping78822
+Node: Breakpoints79969
+Node: Set Breaks83203
+Node: Set Watchpoints94795
+Node: Set Catchpoints101637
+Node: Delete Breaks105115
+Node: Disabling106832
+Node: Conditions109599
+Node: Break Commands114547
+Node: Breakpoint Menus117432
+Node: Error in Breakpoints119164
+Node: Breakpoint related warnings120742
+Node: Continuing and Stepping123069
+Node: Signals132409
+Node: Thread Stops136542
+Node: Stack141147
+Node: Frames142622
+Node: Backtrace145350
+Node: Selection149706
+Node: Frame Info152570
+Node: Source154901
+Node: List155905
+Node: Edit159434
+Ref: Edit-Footnote-1161165
+Node: Search161400
+Node: Source Path162208
+Node: Machine Code165737
+Node: Data168821
+Node: Expressions171202
+Node: Variables173170
+Node: Arrays176917
+Node: Output Formats179446
+Ref: Output Formats-Footnote-1181465
+Node: Memory181622
+Node: Auto Display186586
+Node: Print Settings190358
+Node: Value History201658
+Node: Convenience Vars204074
+Node: Registers207065
+Ref: Registers-Footnote-1210768
+Node: Floating Point Hardware211163
+Node: Vector Unit211693
+Node: OS Information212078
+Node: Memory Region Attributes214085
+Node: Dump/Restore Files217575
+Node: Core File Generation219878
+Node: Character Sets221110
+Node: Caching Remote Data227942
+Node: Macros229080
+Node: Tracepoints236031
+Node: Set Tracepoints237764
+Node: Create and Delete Tracepoints238963
+Node: Enable and Disable Tracepoints240607
+Node: Tracepoint Passcounts241306
+Node: Tracepoint Actions242730
+Node: Listing Tracepoints245730
+Node: Starting and Stopping Trace Experiment246851
+Node: Analyze Collected Data248029
+Node: tfind249334
+Node: tdump253727
+Node: save-tracepoints255386
+Node: Tracepoint Variables255805
+Node: Overlays256820
+Node: How Overlays Work257540
+Ref: A code overlay260100
+Node: Overlay Commands263538
+Node: Automatic Overlay Debugging267728
+Node: Overlay Sample Program269869
+Node: Languages271629
+Node: Setting272792
+Node: Filenames274494
+Node: Manually275280
+Node: Automatically276489
+Node: Show277550
+Node: Checks278872
+Node: Type Checking280262
+Node: Range Checking282995
+Node: Supported languages285396
+Node: C286569
+Node: C Operators287800
+Node: C Constants292181
+Node: C plus plus expressions294668
+Node: C Defaults298211
+Node: C Checks298894
+Node: Debugging C299617
+Node: Debugging C plus plus300137
+Node: Objective-C303223
+Node: Method Names in Commands303684
+Node: The Print Command with Objective-C305399
+Node: Fortran306050
+Node: Pascal306643
+Node: Modula-2307158
+Node: M2 Operators308086
+Node: Built-In Func/Proc311073
+Node: M2 Constants313851
+Node: M2 Defaults315455
+Node: Deviations316064
+Node: M2 Checks317165
+Node: M2 Scope317983
+Node: GDB/M2319007
+Node: Ada319919
+Node: Ada Mode Intro320718
+Node: Omissions from Ada322590
+Node: Additions to Ada324851
+Node: Stopping Before Main Program328749
+Node: Ada Glitches329281
+Node: Unsupported languages331259
+Node: Symbols331949
+Node: Altering344671
+Node: Assignment345640
+Node: Jumping348745
+Node: Signaling350902
+Node: Returning352033
+Node: Calling353235
+Node: Patching355128
+Node: GDB Files356205
+Node: Files356746
+Node: Separate Debug Files376960
+Node: Symbol Errors385302
+Node: Targets388905
+Node: Active Targets390488
+Node: Target Commands392067
+Node: Byte Order397546
+Node: Remote398538
+Node: KOD399660
+Node: Remote Debugging401058
+Node: Connecting401511
+Node: Server404900
+Ref: Server-Footnote-1408933
+Node: NetWare409053
+Node: Remote configuration410526
+Ref: set remote hardware-watchpoint-limit413562
+Ref: set remote hardware-breakpoint-limit413562
+Node: remote stub418045
+Node: Stub Contents420942
+Node: Bootstrapping423053
+Node: Debug Session426862
+Node: Configurations428422
+Node: Native429191
+Node: HP-UX429785
+Node: BSD libkvm Interface430074
+Node: SVR4 Process Information431145
+Node: DJGPP Native434575
+Node: Cygwin Native441109
+Node: Non-debug DLL symbols443642
+Node: Hurd Native448192
+Node: Neutrino453455
+Node: Embedded OS453830
+Node: VxWorks454306
+Node: VxWorks Connection456523
+Node: VxWorks Download457457
+Node: VxWorks Attach459192
+Node: Embedded Processors459590
+Node: ARM460967
+Node: H8/300463921
+Node: Renesas Boards465420
+Node: Renesas ICE469855
+Node: Renesas Special471582
+Node: H8/500472032
+Node: M32R/D472407
+Node: M68K474112
+Node: MIPS Embedded474746
+Node: OpenRISC 1000479691
+Node: PowerPC482545
+Node: PA483209
+Node: SH483489
+Node: Sparclet483950
+Node: Sparclet File485422
+Node: Sparclet Connection486304
+Node: Sparclet Download486784
+Node: Sparclet Execution487835
+Node: Sparclite488428
+Node: ST2000488804
+Node: Z8000490344
+Node: AVR491725
+Node: CRIS492088
+Node: Super-H492786
+Node: WinCE493042
+Node: Architectures493950
+Node: i386494298
+Node: A29K494982
+Node: Alpha495821
+Node: MIPS495954
+Node: HPPA499266
+Node: Controlling GDB499772
+Node: Prompt500533
+Node: Editing501312
+Node: History502247
+Node: Screen Size505120
+Node: Numbers506817
+Node: ABI508531
+Node: Messages/Warnings511460
+Node: Debugging Output513498
+Node: Sequences517704
+Node: Define518285
+Node: Hooks521901
+Node: Command Files524091
+Ref: Command Files-Footnote-1526724
+Ref: Command Files-Footnote-2526852
+Node: Output526961
+Node: Interpreters529375
+Node: TUI531466
+Node: TUI Overview532160
+Node: TUI Keys535245
+Node: TUI Single Key Mode537746
+Node: TUI Commands538594
+Node: TUI Configuration540534
+Node: Emacs542012
+Node: GDB/MI547118
+Node: GDB/MI Command Syntax548835
+Node: GDB/MI Input Syntax549075
+Node: GDB/MI Output Syntax550629
+Node: GDB/MI Simple Examples554078
+Node: GDB/MI Compatibility with CLI555243
+Node: GDB/MI Output Records555974
+Node: GDB/MI Result Records556263
+Node: GDB/MI Stream Records556894
+Node: GDB/MI Out-of-band Records558035
+Node: GDB/MI Command Description Format558542
+Node: GDB/MI Breakpoint Table Commands559520
+Node: GDB/MI Data Manipulation574678
+Node: GDB/MI Program Control593993
+Node: GDB/MI Miscellaneous Commands606911
+Node: GDB/MI Stack Manipulation609297
+Node: GDB/MI Symbol Query617284
+Node: GDB/MI Target Manipulation620577
+Node: GDB/MI Thread Commands627676
+Node: GDB/MI Tracepoint Commands629760
+Node: GDB/MI Variable Objects630006
+Node: Annotations638401
+Node: Annotations Overview639313
+Node: Server Prefix641792
+Node: Prompting642440
+Node: Errors643957
+Node: Invalidation644853
+Node: Annotations for Running645330
+Node: Source Annotations646850
+Node: GDB Bugs647775
+Node: Bug Criteria648501
+Node: Bug Reporting649378
+Node: Command Line Editing657000
+Node: Introduction and Notation657668
+Node: Readline Interaction659288
+Node: Readline Bare Essentials660477
+Node: Readline Movement Commands662264
+Node: Readline Killing Commands663227
+Node: Readline Arguments665145
+Node: Searching666187
+Node: Readline Init File668336
+Node: Readline Init File Syntax669399
+Node: Conditional Init Constructs680291
+Node: Sample Init File682822
+Node: Bindable Readline Commands685937
+Node: Commands For Moving686992
+Node: Commands For History687851
+Node: Commands For Text690719
+Node: Commands For Killing693443
+Node: Numeric Arguments695403
+Node: Commands For Completion696540
+Node: Keyboard Macros698082
+Node: Miscellaneous Commands698651
+Node: Readline vi Mode702010
+Node: Using History Interactively702927
+Node: History Interaction703326
+Node: Event Designators704748
+Node: Word Designators705685
+Node: Modifiers707322
+Node: Formatting Documentation708468
+Ref: Formatting Documentation-Footnote-1711836
+Node: Installing GDB711924
+Node: Separate Objdir715834
+Node: Config Names718764
+Node: Configure Options720233
+Node: Maintenance Commands722570
+Ref: maint info breakpoints723229
+Node: Remote Protocol732737
+Node: Overview733084
+Node: Packets736200
+Ref: read registers packet739336
+Ref: cycle step packet740555
+Ref: write register packet742647
+Ref: general query packet742880
+Ref: step with signal packet743995
+Ref: insert breakpoint or watchpoint packet746659
+Node: Stop Reply Packets749553
+Node: General Query Packets751769
+Node: Register Packet Format761782
+Node: Examples762686
+Node: File-I/O remote protocol extension763311
+Node: File-I/O Overview763803
+Node: Protocol basics765886
+Node: The F request packet768118
+Node: The F reply packet769023
+Node: Memory transfer769950
+Node: The Ctrl-C message770541
+Node: Console I/O772233
+Node: The isatty call773421
+Node: The system call773963
+Node: List of supported calls775097
+Node: open775463
+Node: close777662
+Node: read778017
+Node: write778586
+Node: lseek779297
+Node: rename780105
+Node: unlink781341
+Node: stat/fstat782187
+Node: gettimeofday782992
+Node: isatty783402
+Node: system783716
+Node: Protocol specific representation of datatypes784272
+Node: Integral datatypes784629
+Node: Pointer values785428
+Node: struct stat786125
+Node: struct timeval788487
+Node: Constants789005
+Node: Open flags789450
+Node: mode_t values789791
+Node: Errno values790283
+Node: Lseek flags791091
+Node: Limits791276
+Node: File-I/O Examples791636
+Node: Agent Expressions792744
+Node: General Bytecode Design795665
+Node: Bytecode Descriptions800465
+Node: Using Agent Expressions811151
+Node: Varying Target Capabilities812684
+Node: Tracing on Symmetrix813857
+Node: Rationale819679
+Node: Copying827058
+Node: GNU Free Documentation License846265
+Node: Index868695
+
+End Tag Table

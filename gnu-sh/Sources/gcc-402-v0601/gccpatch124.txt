@@ -1,0 +1,12 @@
+--- gcc-3.4.0/gcc/config/h8300/h8300.md.old	Mon May  3 15:47:01 2004
++++ gcc-3.4.0/gcc/config/h8300/h8300.md	Wed Jun  2 10:38:06 2004
+@@ -2221,7 +2221,7 @@
+ 	   (match_operand:SI 2 "register_operand" ""))
+       (set (mem:SI (reg:HI SP_REG))
+ 	   (match_operand:SI 3 "register_operand" ""))])]
+-  "TARGET_H8300S && !TARGET_NORMAL_MODE
++  "TARGET_H8300S && TARGET_NORMAL_MODE
+    && REGNO (operands[0]) == 0
+    && REGNO (operands[1]) == 1
+    && REGNO (operands[2]) == 2
+

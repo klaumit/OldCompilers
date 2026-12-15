@@ -1,0 +1,15 @@
+*** Makefile.in	2005-12-29 12:47:23.000000000 +0530
+--- Makefile.in.out	2005-12-29 12:47:44.000000000 +0530
+***************
+*** 2694,2698 ****
+  # having an empty command (nothing following the semicolon).
+  
+! proto: config.status protoize$(exeext) unprotoize$(exeext) SYSCALLS.c.X
+  
+  PROTO_OBJS = intl.o version.o cppdefault.o errors.o
+--- 2694,2698 ----
+  # having an empty command (nothing following the semicolon).
+  
+! proto: config.status protoize$(exeext) unprotoize$(exeext) 
+  
+  PROTO_OBJS = intl.o version.o cppdefault.o errors.o

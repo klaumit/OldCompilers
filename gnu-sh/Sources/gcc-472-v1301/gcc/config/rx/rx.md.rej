@@ -1,0 +1,795 @@
+***************
+*** 148,165 ****
+  	(if_then_else
+  	  (match_operator 0 "comparison_operator"
+  	    [(match_operand:SI 1 "register_operand")
+- 	     (match_operand:SI 2 "rx_source_operand")])
+  	  (label_ref (match_operand 3 ""))
+  	  (pc)))]
+    ""
+  )
+  
+  (define_insn_and_split "*cbranchsi4"
+    [(set (pc)
+  	(if_then_else
+  	  (match_operator 3 "comparison_operator"
+  	    [(match_operand:SI  0 "register_operand"  "r")
+- 	     (match_operand:SI  1 "rx_source_operand" "riQ")])
+  	  (match_operand        2 "label_ref_operand" "")
+  	  (pc)))]
+    ""
+--- 148,183 ----
+  	(if_then_else
+  	  (match_operator 0 "comparison_operator"
+  	    [(match_operand:SI 1 "register_operand")
++ 	     (match_operand:SI 2 "rx_speed_source_operand")])
+  	  (label_ref (match_operand 3 ""))
+  	  (pc)))]
+    ""
+  )
+  
++ (define_insn_and_split "*cbranchsi4_mem"
++   [(set (pc)
++ 	(if_then_else
++ 	  (match_operator 3 "comparison_operator"
++ 	    [(match_operand:SI  0 "register_operand"  "r")
++ 	     (match_operand:SI  1 "rx_restricted_mem_operand" "Q")])
++ 	  (match_operand        2 "label_ref_operand" "")
++ 	  (pc)))]
++   ""
++   "#"
++   "reload_completed"
++   [(const_int 0)]
++ {
++   rx_split_cbranch (CCmode, GET_CODE (operands[3]),
++ 		    operands[0], operands[1], operands[2]);
++   DONE;
++ })
++ 
+  (define_insn_and_split "*cbranchsi4"
+    [(set (pc)
+  	(if_then_else
+  	  (match_operator 3 "comparison_operator"
+  	    [(match_operand:SI  0 "register_operand"  "r")
++ 	     (match_operand:SI  1 "rx_speed_source_operand" "ri")])
+  	  (match_operand        2 "label_ref_operand" "")
+  	  (pc)))]
+    ""
+***************
+*** 172,194 ****
+    DONE;
+  })
+  
+  (define_insn "*cmpsi"
+    [(set (reg:CC CC_REG)
+- 	(compare:CC (match_operand:SI 0 "register_operand"  "r,r,r,r,r,r,r")
+- 		    (match_operand:SI 1 "rx_source_operand" "r,Uint04,Int08,Sint16,Sint24,i,Q")))]
+    "reload_completed"
+    "cmp\t%Q1, %0"
+-   [(set_attr "timings" "11,11,11,11,11,11,33")
+-    (set_attr "length"  "2,2,3,4,5,6,5")]
+  )
+  
+  ;; Canonical method for representing TST.
+  (define_insn_and_split "*cbranchsi4_tst"
+    [(set (pc)
+  	(if_then_else
+  	  (match_operator 3 "rx_zs_comparison_operator"
+  	    [(and:SI (match_operand:SI  0 "register_operand"  "r")
+- 		     (match_operand:SI  1 "rx_source_operand" "riQ"))
+  	     (const_int 0)])
+  	  (match_operand 2 "label_ref_operand" "")
+  	  (pc)))]
+--- 190,242 ----
+    DONE;
+  })
+  
++ (define_insn "*cmpsi_mem"
++   [(set (reg:CC CC_REG)
++ 	(compare:CC (match_operand:SI 0 "register_operand"  "r")
++ 		    (match_operand:SI 1 "rx_restricted_mem_operand" "Q")))]
++   "reload_completed"
++   "cmp\t%Q1, %0"
++   [(set_attr "timings" "33")
++    (set_attr "length"  "5")]
++ )
++ 
+  (define_insn "*cmpsi"
+    [(set (reg:CC CC_REG)
++ 	(compare:CC (match_operand:SI 0 "register_operand"  "r,r,r,r,r,r")
++ 		    (match_operand:SI 1 "rx_speed_source_operand" "r,Uint04,Int08,Sint16,Sint24,i")))]
+    "reload_completed"
+    "cmp\t%Q1, %0"
++   [(set_attr "timings" "11,11,11,11,11,11")
++    (set_attr "length"  "2,2,3,4,5,6")]
+  )
+  
+  ;; Canonical method for representing TST.
++ (define_insn_and_split "*cbranchsi4_tst_mem"
++   [(set (pc)
++ 	(if_then_else
++ 	  (match_operator 3 "rx_zs_comparison_operator"
++ 	    [(and:SI (match_operand:SI  0 "register_operand"  "r")
++ 		     (match_operand:SI  1 "rx_restricted_mem_operand" "Q"))
++ 	     (const_int 0)])
++ 	  (match_operand 2 "label_ref_operand" "")
++ 	  (pc)))]
++   ""
++   "#"
++   "reload_completed"
++   [(const_int 0)]
++ {
++   rx_split_cbranch (CC_ZSmode, GET_CODE (operands[3]),
++ 		    XEXP (operands[3], 0), XEXP (operands[3], 1),
++ 		    operands[2]);
++   DONE;
++ })
++ 
+  (define_insn_and_split "*cbranchsi4_tst"
+    [(set (pc)
+  	(if_then_else
+  	  (match_operator 3 "rx_zs_comparison_operator"
+  	    [(and:SI (match_operand:SI  0 "register_operand"  "r")
++ 		     (match_operand:SI  1 "rx_speed_source_operand" "ri"))
+  	     (const_int 0)])
+  	  (match_operand 2 "label_ref_operand" "")
+  	  (pc)))]
+***************
+*** 728,750 ****
+    ""
+  {
+    /* ??? Support other conditions via cstore into a temporary?  */
+-   if (GET_CODE (operands[1]) != EQ && GET_CODE (operands[1]) != NE)
+-     FAIL;
+    /* One operand must be a constant.  */
+-   if (!CONSTANT_P (operands[2]) && !CONSTANT_P (operands[3]))
+      FAIL;
+  })
+  
+- (define_insn_and_split "*movsicc"
+-   [(set (match_operand:SI     0 "register_operand" "=r,r")
+  	(if_then_else:SI
+  	  (match_operator 5 "rx_z_comparison_operator"
+- 	   [(match_operand:SI 3 "register_operand"  "r,r")
+- 	    (match_operand:SI 4 "rx_source_operand" "riQ,riQ")])
+- 	  (match_operand:SI   1 "nonmemory_operand" "i,ri")
+- 	  (match_operand:SI   2 "nonmemory_operand" "ri,i")))
+     (clobber (reg:CC CC_REG))]
+-   "CONSTANT_P (operands[1]) || CONSTANT_P (operands[2])"
+    "#"
+    "&& reload_completed"
+    [(const_int 0)]
+--- 864,888 ----
+    ""
+  {
+    /* ??? Support other conditions via cstore into a temporary?  */
++   /* if (GET_CODE (operands[1]) != EQ && GET_CODE (operands[1]) != NE)
++     FAIL; */
++ 
+    /* One operand must be a constant.  */
++   if (!CONSTANT_P (operands[2]) && !CONSTANT_P (operands[3])
++       && !(REG_P(operands[2]) && REG_P(operands[3])))
+      FAIL;
+  })
+  
++ (define_insn_and_split "*movsicc_mem"
++   [(set (match_operand:SI     0 "register_operand" "=r,r,r")
+  	(if_then_else:SI
+  	  (match_operator 5 "rx_z_comparison_operator"
++ 	   [(match_operand:SI 3 "register_operand"  "r,r,r")
++ 	    (match_operand:SI 4 "rx_restricted_mem_operand" "Q,Q,Q")])
++ 	  (match_operand:SI   1 "nonmemory_operand" "i,ri,r")
++ 	  (match_operand:SI   2 "nonmemory_operand" "ri,i,r")))
+     (clobber (reg:CC CC_REG))]
++   "((CONSTANT_P (operands[1]) || CONSTANT_P (operands[2])) || (REG_P(operands[1]) && REG_P(operands[2])))"
+    "#"
+    "&& reload_completed"
+    [(const_int 0)]
+***************
+*** 762,768 ****
+    op2 = operands[2];
+  
+    /* If OP2 is the constant, reverse the sense of the move.  */
+-   if (!CONSTANT_P (operands[1]))
+      {
+        x = op1, op1 = op2, op2 = x;
+        cmp_code = reverse_condition (cmp_code);
+--- 900,955 ----
+    op2 = operands[2];
+  
+    /* If OP2 is the constant, reverse the sense of the move.  */
++   if ((!CONSTANT_P (operands[1]) && CONSTANT_P (operands[2]))
++       || (REG_P(operands[1]) && REG_P(operands[2])
++           && rtx_equal_p (op0, op1)))
++     {
++       x = op1, op1 = op2, op2 = x;
++       cmp_code = reverse_condition (cmp_code);
++     }
++ 
++   /* If OP2 does not match the output, copy it into place.  We have allowed
++      these alternatives so that the destination can legitimately be one of
++      the comparison operands without increasing register pressure.  */
++   if (!rtx_equal_p (op0, op2))
++     emit_move_insn (op0, op2);
++ 
++   x = gen_rtx_fmt_ee (cmp_code, VOIDmode, flags, const0_rtx);
++   x = gen_rtx_IF_THEN_ELSE (SImode, x, op1, op0);
++   emit_insn (gen_rtx_SET (VOIDmode, op0, x));
++   DONE;
++ })
++ 
++ (define_insn_and_split "*movsicc"
++   [(set (match_operand:SI     0 "register_operand" "=r,r,r")
++ 	(if_then_else:SI
++ 	  (match_operator 5 "comparison_operator"
++ 	   [(match_operand:SI 3 "register_operand"  "r,r,r")
++ 	    (match_operand:SI 4 "rx_speed_source_operand" "ri,ri,ri")])
++ 	  (match_operand:SI   1 "nonmemory_operand" "i,ri,r")
++ 	  (match_operand:SI   2 "nonmemory_operand" "ri,i,r")))
++    (clobber (reg:CC CC_REG))]
++   "(CONSTANT_P (operands[1]) || CONSTANT_P (operands[2])) || (REG_P(operands[1]) && REG_P(operands[2]))"
++   "#"
++   "&& reload_completed"
++   [(const_int 0)]
++ {
++   rtx x, flags, op0, op1, op2;
++   enum rtx_code cmp_code;
++ 
++   flags = gen_rtx_REG (CCmode, CC_REG);
++   x = gen_rtx_COMPARE (CCmode, operands[3], operands[4]);
++   emit_insn (gen_rtx_SET (VOIDmode, flags, x));
++ 
++   cmp_code = GET_CODE (operands[5]);
++   op0 = operands[0];
++   op1 = operands[1];
++   op2 = operands[2];
++ 
++   /* If OP2 is the constant, reverse the sense of the move.  */
++   if ((!CONSTANT_P (operands[1]) && CONSTANT_P (operands[2]))
++       || (REG_P(operands[1]) && REG_P(operands[2])
++           && rtx_equal_p (op0, op1)))
+      {
+        x = op1, op1 = op2, op2 = x;
+        cmp_code = reverse_condition (cmp_code);
+***************
+*** 787,793 ****
+  	    [(reg CC_REG) (const_int 0)])
+  	  (match_operand:SI 1 "immediate_operand" "Sint08,Sint16,Sint24,i")
+  	  (match_dup 0)))]
+-   "reload_completed"
+  {
+    if (GET_CODE (operands[2]) == EQ)
+      return "stz\t%1, %0";
+--- 974,982 ----
+  	    [(reg CC_REG) (const_int 0)])
+  	  (match_operand:SI 1 "immediate_operand" "Sint08,Sint16,Sint24,i")
+  	  (match_dup 0)))]
++   "reload_completed
++    && ((GET_CODE (operands[2]) == EQ)
++         || (GET_CODE (operands[2]) == NE))"
+  {
+    if (GET_CODE (operands[2]) == EQ)
+      return "stz\t%1, %0";
+***************
+*** 931,940 ****
+    [(set_attr "length" "2,3")]
+  )
+  
+  (define_insn "addsi3"
+-   [(set (match_operand:SI          0 "register_operand"  "=r,r,r,r,r,r,r,r,r,r,r,r,r,r")
+- 	(plus:SI (match_operand:SI 1 "register_operand"  "%0,0,0,0,0,0,0,r,r,r,r,r,r,0")
+- 		 (match_operand:SI 2 "rx_source_operand" "r,Uint04,NEGint4,Sint08,Sint16,Sint24,i,0,r,Sint08,Sint16,Sint24,i,Q")))
+     (clobber (reg:CC CC_REG))]
+    ""
+    "@
+--- 1136,1157 ----
+    [(set_attr "length" "2,3")]
+  )
+  
++ (define_insn "addsi3_mem"
++   [(set (match_operand:SI          0 "register_operand"  "=r")
++ 	(plus:SI (match_operand:SI 1 "register_operand"  "%0")
++ 		 (match_operand:SI 2 "rx_restricted_mem_operand" "Q")))
++    (clobber (reg:CC CC_REG))]
++   "(optimize_size || reload_completed)"
++   "@
++   add\t%Q2, %0"
++   [(set_attr "timings" "33")
++    (set_attr "length"   "5")]
++ )
++ 
+  (define_insn "addsi3"
++   [(set (match_operand:SI          0 "register_operand"  "=r,r,r,r,r,r,r,r,r,r,r,r,r")
++ 	(plus:SI (match_operand:SI 1 "register_operand"  "%0,0,0,0,0,0,0,r,r,r,r,r,r")
++ 		 (match_operand:SI 2 "rx_speed_source_operand" "r,Uint04,NEGint4,Sint08,Sint16,Sint24,i,0,r,Sint08,Sint16,Sint24,i")))
+     (clobber (reg:CC CC_REG))]
+    ""
+    "@
+***************
+*** 885,927 ****
+    add\t%2, %1, %0
+    add\t%2, %1, %0
+    add\t%2, %1, %0
+-   add\t%2, %1, %0
+-   add\t%Q2, %0"
+-   [(set_attr "timings" "11,11,11,11,11,11,11,11,11,11,11,11,11,33")
+-    (set_attr "length"   "2,2,2,3,4,5,6,2,3,3,4,5,6,5")]
+  )
+  
+  ;; A helper to expand the above with the CC_MODE filled in.
+  (define_expand "addsi3_flags"
+    [(parallel [(set (match_operand:SI 0 "register_operand")
+  		   (plus:SI (match_operand:SI 1 "register_operand")
+- 			    (match_operand:SI 2 "rx_source_operand")))
+  	      (set (reg:CC_ZSC CC_REG)
+  		   (compare:CC_ZSC (plus:SI (match_dup 1) (match_dup 2))
+  				   (const_int 0)))])]
+  )
+  
+  (define_insn "adc_internal"
+-   [(set (match_operand:SI     0 "register_operand"  "=r,r,r,r,r,r")
+  	(plus:SI
+  	  (plus:SI
+  	    (ltu:SI (reg:CC CC_REG) (const_int 0))
+- 	    (match_operand:SI 1 "register_operand"  "%0,0,0,0,0,0"))
+- 	  (match_operand:SI   2 "rx_source_operand" "r,Sint08,Sint16,Sint24,i,Q")))
+      (clobber (reg:CC CC_REG))]
+    "reload_completed"
+    "adc %2,%0"
+-   [(set_attr "timings" "11,11,11,11,11,33")
+-    (set_attr "length"   "3,4,5,6,7,6")]
+  )
+  
+  (define_insn "*adc_flags"
+-   [(set (match_operand:SI     0 "register_operand"  "=r,r,r,r,r,r")
+  	(plus:SI
+  	  (plus:SI
+  	    (ltu:SI (reg:CC CC_REG) (const_int 0))
+- 	    (match_operand:SI 1 "register_operand"  "%0,0,0,0,0,0"))
+- 	  (match_operand:SI   2 "rx_source_operand" "r,Sint08,Sint16,Sint24,i,Q")))
+     (set (reg CC_REG)
+  	(compare 
+  	  (plus:SI
+--- 1114,1190 ----
+    add\t%2, %1, %0
+    add\t%2, %1, %0
+    add\t%2, %1, %0
++   add\t%2, %1, %0"
++   [(set_attr "timings" "11,11,11,11,11,11,11,11,11,11,11,11,11")
++    (set_attr "length"   "2,2,2,3,4,5,6,2,3,3,4,5,6")]
+  )
+  
+  ;; A helper to expand the above with the CC_MODE filled in.
+  (define_expand "addsi3_flags"
+    [(parallel [(set (match_operand:SI 0 "register_operand")
+  		   (plus:SI (match_operand:SI 1 "register_operand")
++ 			    (match_operand:SI 2 "rx_speed_source_operand")))
+  	      (set (reg:CC_ZSC CC_REG)
+  		   (compare:CC_ZSC (plus:SI (match_dup 1) (match_dup 2))
+  				   (const_int 0)))])]
+  )
+  
++ (define_insn "adc_internal_mem"
++   [(set (match_operand:SI     0 "register_operand"  "=r")
++ 	(plus:SI
++ 	  (plus:SI
++ 	    (ltu:SI (reg:CC CC_REG) (const_int 0))
++ 	    (match_operand:SI 1 "register_operand"  "%0"))
++ 	  (match_operand:SI   2 "rx_restricted_mem_operand" "Q")))
++     (clobber (reg:CC CC_REG))]
++   "reload_completed"
++   "adc %2,%0"
++   [(set_attr "timings" "33")
++    (set_attr "length"   "6")]
++ )
++ 
+  (define_insn "adc_internal"
++   [(set (match_operand:SI     0 "register_operand"  "=r,r,r,r,r")
+  	(plus:SI
+  	  (plus:SI
+  	    (ltu:SI (reg:CC CC_REG) (const_int 0))
++ 	    (match_operand:SI 1 "register_operand"  "%0,0,0,0,0"))
++ 	  (match_operand:SI   2 "rx_speed_source_operand" "r,Sint08,Sint16,Sint24,i")))
+      (clobber (reg:CC CC_REG))]
+    "reload_completed"
+    "adc %2,%0"
++   [(set_attr "timings" "11,11,11,11,11")
++    (set_attr "length"   "3,4,5,6,7")]
++ )
++ 
++ (define_insn "*adc_flags_mem"
++   [(set (match_operand:SI     0 "register_operand"  "=r")
++ 	(plus:SI
++ 	  (plus:SI
++ 	    (ltu:SI (reg:CC CC_REG) (const_int 0))
++ 	    (match_operand:SI 1 "register_operand"  "%0"))
++ 	  (match_operand:SI   2 "rx_restricted_mem_operand" "Q")))
++    (set (reg CC_REG)
++ 	(compare 
++ 	  (plus:SI
++ 	    (plus:SI
++ 	      (ltu:SI (reg:CC CC_REG) (const_int 0))
++ 	      (match_dup 1))
++ 	    (match_dup 2))
++ 	  (const_int 0)))]
++   "reload_completed && rx_match_ccmode (insn, CC_ZSCmode)"
++   "adc %2,%0"
++   [(set_attr "timings" "33")
++    (set_attr "length"   "6")]
+  )
+  
+  (define_insn "*adc_flags"
++   [(set (match_operand:SI     0 "register_operand"  "=r,r,r,r,r")
+  	(plus:SI
+  	  (plus:SI
+  	    (ltu:SI (reg:CC CC_REG) (const_int 0))
++ 	    (match_operand:SI 1 "register_operand"  "%0,0,0,0,0"))
++ 	  (match_operand:SI   2 "rx_speed_source_operand" "r,Sint08,Sint16,Sint24,i")))
+     (set (reg CC_REG)
+  	(compare 
+  	  (plus:SI
+***************
+*** 932,939 ****
+  	  (const_int 0)))]
+    "reload_completed && rx_match_ccmode (insn, CC_ZSCmode)"
+    "adc %2,%0"
+-   [(set_attr "timings" "11,11,11,11,11,33")
+-    (set_attr "length"   "3,4,5,6,7,6")]
+  )
+  
+  ;; Peepholes to match:
+--- 1195,1202 ----
+  	  (const_int 0)))]
+    "reload_completed && rx_match_ccmode (insn, CC_ZSCmode)"
+    "adc %2,%0"
++   [(set_attr "timings" "11,11,11,11,11")
++    (set_attr "length"   "3,4,5,6,7")]
+  )
+  
+  ;; Peepholes to match:
+***************
+*** 1080,1095 ****
+    DONE;
+  })
+  
+  (define_insn_and_split "adddi3_internal"
+    [(set (match_operand:SI          0 "register_operand"  "=r")
+  	(plus:SI (match_operand:SI 2 "register_operand"  "r")
+- 		 (match_operand:SI 3 "rx_source_operand" "riQ")))
+     (set (match_operand:SI          1 "register_operand"  "=r")
+  	(plus:SI
+  	  (plus:SI
+  	    (ltu:SI (plus:SI (match_dup 2) (match_dup 3)) (match_dup 2))
+  	    (match_operand:SI      4 "register_operand"  "%1"))
+- 	  (match_operand:SI        5 "rx_source_operand" "riQ")))
+     (clobber (match_scratch:SI      6                     "=&r"))
+     (clobber (reg:CC CC_REG))]
+    ""
+--- 1343,1426 ----
+    DONE;
+  })
+  
++ (define_insn_and_split "adddi3_internal_mem"
++   [(set (match_operand:SI          0 "register_operand"  "=r")
++ 	(plus:SI (match_operand:SI 2 "register_operand"  "r")
++ 		 (match_operand:SI 3 "rx_restricted_mem_operand" "Q")))
++    (set (match_operand:SI          1 "register_operand"  "=r")
++ 	(plus:SI
++ 	  (plus:SI
++ 	    (ltu:SI (plus:SI (match_dup 2) (match_dup 3)) (match_dup 2))
++ 	    (match_operand:SI      4 "register_operand"  "%1"))
++ 	  (match_operand:SI        5 "rx_restricted_mem_operand" "Q")))
++    (clobber (match_scratch:SI      6                     "=&r"))
++    (clobber (reg:CC CC_REG))]
++   ""
++   "#"
++   "reload_completed"
++   [(const_int 0)]
++ {
++   rtx op0l = operands[0];
++   rtx op0h = operands[1];
++   rtx op1l = operands[2];
++   rtx op2l = operands[3];
++   rtx op1h = operands[4];
++   rtx op2h = operands[5];
++   rtx scratch = operands[6];
++   rtx x;
++ 
++   if (reg_overlap_mentioned_p (op0l, op1h))
++     {
++       emit_move_insn (scratch, op0l);
++       op1h = scratch;
++       if (reg_overlap_mentioned_p (op0l, op2h))
++ 	op2h = scratch;
++     }
++   else if (reg_overlap_mentioned_p (op0l, op2h))
++     {
++       emit_move_insn (scratch, op0l);
++       op2h = scratch;
++     }
++ 
++   if (rtx_equal_p (op0l, op1l))
++     ;
++   /* It is preferable that op0l == op1l...  */
++   else if (rtx_equal_p (op0l, op2l))
++     x = op1l, op1l = op2l, op2l = x;
++   /* ... but it is only a requirement if op2l == MEM.  */
++   else if (MEM_P (op2l))
++     {
++       /* Let's hope that we still have a scratch register free.  */
++       gcc_assert (op1h != scratch);
++       emit_move_insn (scratch, op2l);
++       op2l = scratch;
++     }
++ 
++   emit_insn (gen_addsi3_flags (op0l, op1l, op2l));
++ 
++   if (rtx_equal_p (op0h, op1h))
++     ;
++   else if (rtx_equal_p (op0h, op2h))
++     x = op1h, op1h = op2h, op2h = x;
++   else
++     {
++       emit_move_insn (op0h, op1h);
++       op1h = op0h;
++     }
++   emit_insn (gen_adc_internal (op0h, op1h, op2h));
++   DONE;
++ })
++ 
+  (define_insn_and_split "adddi3_internal"
+    [(set (match_operand:SI          0 "register_operand"  "=r")
+  	(plus:SI (match_operand:SI 2 "register_operand"  "r")
++ 		 (match_operand:SI 3 "rx_speed_source_operand" "ri")))
+     (set (match_operand:SI          1 "register_operand"  "=r")
+  	(plus:SI
+  	  (plus:SI
+  	    (ltu:SI (plus:SI (match_dup 2) (match_dup 3)) (match_dup 2))
+  	    (match_operand:SI      4 "register_operand"  "%1"))
++ 	  (match_operand:SI        5 "rx_speed_source_operand" "ri")))
+     (clobber (match_scratch:SI      6                     "=&r"))
+     (clobber (reg:CC CC_REG))]
+    ""
+***************
+*** 1237,1296 ****
+  ;; result is placed in the higher numbered register of the destination
+  ;; register pair.
+  
+  (define_insn "mulsidi3"
+-   [(set (match_operand:DI          0 "register_operand"  "=r,r,r,r,r,r")
+          (mult:DI (sign_extend:DI (match_operand:SI
+- 				  1 "register_operand"  "%0,0,0,0,0,0"))
+                   (sign_extend:DI (match_operand:SI
+- 				  2 "rx_source_operand"
+- 				  "r,Sint08,Sint16,Sint24,i,Q"))))]
+    "! TARGET_BIG_ENDIAN_DATA"
+    "emul\t%Q2, %0"
+-   [(set_attr "length" "3,4,5,6,7,6")   
+-    (set_attr "timings" "22,22,22,22,22,44")]
+  )
+  
+  ;; See comment for mulsidi3.
+  ;; Note - the zero_extends are to distinguish this pattern from the
+  ;; mulsidi3 pattern.  Immediate mode addressing is not supported
+  ;; because gcc cannot handle the expression: (zero_extend (const_int)).
+  (define_insn "umulsidi3"
+-   [(set (match_operand:DI                          0 "register_operand"	 "=r,r")
+-         (mult:DI (zero_extend:DI (match_operand:SI 1 "register_operand"  "%0,0"))
+-                  (zero_extend:DI (match_operand:SI 2 "rx_compare_operand" "r,Q"))))]
+    "! TARGET_BIG_ENDIAN_DATA"
+    "emulu\t%Q2, %0"
+-   [(set_attr "length" "3,6")
+-    (set_attr "timings" "22,44")]
+  )
+  
+  (define_insn "smaxsi3"
+-   [(set (match_operand:SI          0 "register_operand" "=r,r,r,r,r,r")
+- 	(smax:SI (match_operand:SI 1 "register_operand" "%0,0,0,0,0,0")
+- 		 (match_operand:SI 2 "rx_source_operand"
+- 				   "r,Sint08,Sint16,Sint24,i,Q")))]
+    ""
+    "max\t%Q2, %0"
+-   [(set_attr "length" "3,4,5,6,7,6")
+-    (set_attr "timings" "11,11,11,11,11,33")]
+  )
+  
+  (define_insn "sminsi3"
+-   [(set (match_operand:SI          0 "register_operand" "=r,r,r,r,r,r")
+- 	(smin:SI (match_operand:SI 1 "register_operand" "%0,0,0,0,0,0")
+- 		 (match_operand:SI 2 "rx_source_operand"
+- 				   "r,Sint08,Sint16,Sint24,i,Q")))]
+    ""
+    "min\t%Q2, %0"
+-   [(set_attr "length"  "3,4,5,6,7,6")
+-    (set_attr "timings" "11,11,11,11,11,33")]
+  )
+  
+  (define_insn "mulsi3"
+-   [(set (match_operand:SI          0 "register_operand" "=r,r,r,r,r,r,r,r,r")
+-         (mult:SI (match_operand:SI 1 "register_operand" "%0,0,0,0,0,0,0,r,r")
+-                  (match_operand:SI 2 "rx_source_operand"
+- 				   "r,Uint04,Sint08,Sint16,Sint24,i,Q,0,r")))]
+    ""
+    "@
+    mul\t%2, %0
+--- 1615,1726 ----
+  ;; result is placed in the higher numbered register of the destination
+  ;; register pair.
+  
++ (define_insn "mulsidi3_mem"
++   [(set (match_operand:DI          0 "register_operand"  "=r")
++         (mult:DI (sign_extend:DI (match_operand:SI
++ 				  1 "register_operand"  "%0"))
++                  (sign_extend:DI (match_operand:SI
++ 				  2 "rx_restricted_mem_operand" "Q"))))]
++   "(optimize_size || reload_completed) && ! TARGET_BIG_ENDIAN_DATA"
++   "emul\t%Q2, %0"
++   [(set_attr "length" "6")   
++    (set_attr "timings" "44")]
++ )
++ 
+  (define_insn "mulsidi3"
++   [(set (match_operand:DI          0 "register_operand"  "=r,r,r,r,r")
+          (mult:DI (sign_extend:DI (match_operand:SI
++ 				  1 "register_operand"  "%0,0,0,0,0"))
+                   (sign_extend:DI (match_operand:SI
++ 				  2 "rx_speed_source_operand"
++ 				  "r,Sint08,Sint16,Sint24,i"))))]
+    "! TARGET_BIG_ENDIAN_DATA"
+    "emul\t%Q2, %0"
++   [(set_attr "length" "3,4,5,6,7")   
++    (set_attr "timings" "22,22,22,22,22")]
+  )
+  
+  ;; See comment for mulsidi3.
+  ;; Note - the zero_extends are to distinguish this pattern from the
+  ;; mulsidi3 pattern.  Immediate mode addressing is not supported
+  ;; because gcc cannot handle the expression: (zero_extend (const_int)).
++ (define_insn "umulsidi3_mem"
++   [(set (match_operand:DI                          0 "register_operand"	 "=r")
++         (mult:DI (zero_extend:DI (match_operand:SI 1 "register_operand"  "%0"))
++                  (zero_extend:DI (match_operand:SI 2 "rx_restricted_mem_operand" "Q"))))]
++   "(optimize_size || reload_completed) && ! TARGET_BIG_ENDIAN_DATA"
++   "emulu\t%Q2, %0"
++   [(set_attr "length" "6")
++    (set_attr "timings" "44")]
++ )
++ 
+  (define_insn "umulsidi3"
++   [(set (match_operand:DI                          0 "register_operand"	 "=r")
++         (mult:DI (zero_extend:DI (match_operand:SI 1 "register_operand"  "%0"))
++                  (zero_extend:DI (match_operand:SI 2 "rx_speed_compare_operand" "r"))))]
+    "! TARGET_BIG_ENDIAN_DATA"
+    "emulu\t%Q2, %0"
++   [(set_attr "length" "3")
++    (set_attr "timings" "22")]
++ )
++ 
++ (define_insn "smaxsi3_mem"
++   [(set (match_operand:SI          0 "register_operand" "=r")
++ 	(smax:SI (match_operand:SI 1 "register_operand" "%0")
++ 		 (match_operand:SI 2 "rx_restricted_mem_operand" "Q")))]
++   "(optimize_size || reload_completed)"
++   "max\t%Q2, %0"
++   [(set_attr "length" "6")
++    (set_attr "timings" "33")]
+  )
+  
+  (define_insn "smaxsi3"
++   [(set (match_operand:SI          0 "register_operand" "=r,r,r,r,r")
++ 	(smax:SI (match_operand:SI 1 "register_operand" "%0,0,0,0,0")
++ 		 (match_operand:SI 2 "rx_speed_source_operand"
++ 				   "r,Sint08,Sint16,Sint24,i")))]
+    ""
+    "max\t%Q2, %0"
++   [(set_attr "length" "3,4,5,6,7")
++    (set_attr "timings" "11,11,11,11,11")]
++ )
++ 
++ (define_insn "sminsi3_mem"
++   [(set (match_operand:SI          0 "register_operand" "=r")
++ 	(smin:SI (match_operand:SI 1 "register_operand" "%0")
++ 		 (match_operand:SI 2 "rx_restricted_mem_operand" "Q")))]
++   "(optimize_size || reload_completed)"
++   "min\t%Q2, %0"
++   [(set_attr "length"  "6")
++    (set_attr "timings" "33")]
+  )
+  
+  (define_insn "sminsi3"
++   [(set (match_operand:SI          0 "register_operand" "=r,r,r,r,r")
++ 	(smin:SI (match_operand:SI 1 "register_operand" "%0,0,0,0,0")
++ 		 (match_operand:SI 2 "rx_speed_source_operand"
++ 				   "r,Sint08,Sint16,Sint24,i")))]
+    ""
+    "min\t%Q2, %0"
++   [(set_attr "length"  "3,4,5,6,7")
++    (set_attr "timings" "11,11,11,11,11")]
+  )
+  
++ (define_insn "mulsi3_mem"
++   [(set (match_operand:SI          0 "register_operand" "=r")
++         (mult:SI (match_operand:SI 1 "register_operand" "%0")
++                  (match_operand:SI 2 "rx_restricted_mem_operand" "Q")))]
++   "(optimize_size || reload_completed)"
++   "@
++   mul\t%Q2, %0"
++   [(set_attr "length"  "5")
++    (set_attr "timings" "33")]
++ )
+  (define_insn "mulsi3"
++   [(set (match_operand:SI          0 "register_operand" "=r,r,r,r,r,r,r,r")
++         (mult:SI (match_operand:SI 1 "register_operand" "%0,0,0,0,0,0,r,r")
++                  (match_operand:SI 2 "rx_speed_source_operand"
++ 				   "r,Uint04,Sint08,Sint16,Sint24,i,0,r")))]
+    ""
+    "@
+    mul\t%2, %0
+***************
+*** 1786,1792 ****
+  	(memex_commutative:SI (match_operand:SI                               1 "register_operand" "%0")
+   		              (extend_types:SI (match_operand:small_int_modes 2 "rx_restricted_mem_operand" "Q"))))
+     (clobber (reg:CC CC_REG))]
+-   ""
+    "<memex_commutative:op>\t%<extend_types:letter>2, %0"
+    [(set_attr "timings" "33")
+     (set_attr "length"  "5")] ;; Worst case sceanario.  FIXME: If we defined separate patterns 
+--- 2382,2388 ----
+  	(memex_commutative:SI (match_operand:SI                               1 "register_operand" "%0")
+   		              (extend_types:SI (match_operand:small_int_modes 2 "rx_restricted_mem_operand" "Q"))))
+     (clobber (reg:CC CC_REG))]
++   "(optimize_size || reload_completed)"
+    "<memex_commutative:op>\t%<extend_types:letter>2, %0"
+    [(set_attr "timings" "33")
+     (set_attr "length"  "5")] ;; Worst case sceanario.  FIXME: If we defined separate patterns 
+***************
+*** 1797,1803 ****
+  	(memex_noncomm:SI (match_operand:SI                               1 "register_operand" "0")
+                            (extend_types:SI (match_operand:small_int_modes 2 "rx_restricted_mem_operand" "Q"))))
+     (clobber (reg:CC CC_REG))]
+-   ""
+    "<memex_noncomm:op>\t%<extend_types:letter>2, %0"
+    [(set_attr "timings" "33")
+     (set_attr "length"  "5")] ;; Worst case sceanario.  FIXME: If we defined separate patterns 
+--- 2393,2399 ----
+  	(memex_noncomm:SI (match_operand:SI                               1 "register_operand" "0")
+                            (extend_types:SI (match_operand:small_int_modes 2 "rx_restricted_mem_operand" "Q"))))
+     (clobber (reg:CC CC_REG))]
++   "(optimize_size || reload_completed)"
+    "<memex_noncomm:op>\t%<extend_types:letter>2, %0"
+    [(set_attr "timings" "33")
+     (set_attr "length"  "5")] ;; Worst case sceanario.  FIXME: If we defined separate patterns 
+***************
+*** 1807,1813 ****
+    [(set (match_operand:SI                                              0 "register_operand" "=r")
+  	(memex_nocc:SI (match_operand:SI                               1 "register_operand" "%0")
+  		       (extend_types:SI (match_operand:small_int_modes 2 "rx_restricted_mem_operand" "Q"))))]
+-   ""
+    "<memex_nocc:op>\t%<extend_types:letter>2, %0"
+    [(set_attr "timings" "33")
+     (set_attr "length"  "5")] ;; Worst case sceanario.  FIXME: If we defined separate patterns 
+--- 2403,2409 ----
+    [(set (match_operand:SI                                              0 "register_operand" "=r")
+  	(memex_nocc:SI (match_operand:SI                               1 "register_operand" "%0")
+  		       (extend_types:SI (match_operand:small_int_modes 2 "rx_restricted_mem_operand" "Q"))))]
++   "(optimize_size || reload_completed)"
+    "<memex_nocc:op>\t%<extend_types:letter>2, %0"
+    [(set_attr "timings" "33")
+     (set_attr "length"  "5")] ;; Worst case sceanario.  FIXME: If we defined separate patterns 
+***************
+*** 1858,1864 ****
+    [(set (reg:CC CC_REG)
+  	(compare:CC (match_operand:SI                               0 "register_operand" "=r")
+  		    (extend_types:SI (match_operand:small_int_modes 1 "rx_restricted_mem_operand" "Q"))))]
+-   ""
+    "cmp\t%<extend_types:letter>1, %0"
+    [(set_attr "timings" "33")
+     (set_attr "length"  "5")] ;; Worst case sceanario.  FIXME: If we defined separate patterns 
+--- 2454,2460 ----
+    [(set (reg:CC CC_REG)
+  	(compare:CC (match_operand:SI                               0 "register_operand" "=r")
+  		    (extend_types:SI (match_operand:small_int_modes 1 "rx_restricted_mem_operand" "Q"))))]
++   "(optimize_size || reload_completed)"
+    "cmp\t%<extend_types:letter>1, %0"
+    [(set_attr "timings" "33")
+     (set_attr "length"  "5")] ;; Worst case sceanario.  FIXME: If we defined separate patterns 

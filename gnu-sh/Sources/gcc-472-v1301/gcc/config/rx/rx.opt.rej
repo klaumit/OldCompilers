@@ -1,0 +1,15 @@
+***************
+*** 101,103 ****
+  msave-acc-in-interrupts
+  Target Mask(SAVE_ACC_REGISTER)
+  Specifies whether interrupt functions should save and restore the accumulator register.
+--- 101,109 ----
+  msave-acc-in-interrupts
+  Target Mask(SAVE_ACC_REGISTER)
+  Specifies whether interrupt functions should save and restore the accumulator register.
++ 
++ ;---------------------------------------------------
++ 
++ mwarn-multiple-fast-interrupts
++ Target Report Var(rx_warn_multiple_fast_interrupts) Init(1) Warning
++ Warn when multiple, different, fast interrupt handlers are in the compilation unit.

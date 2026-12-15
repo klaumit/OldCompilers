@@ -1,0 +1,81 @@
+***************
+*** 3548,3566 ****
+  	shll%O2	%0"
+    [(set_attr "type" "arith")])
+  
+- (define_insn_and_split "ashlsi3_n"
+    [(set (match_operand:SI 0 "arith_reg_dest" "=r")
+  	(ashift:SI (match_operand:SI 1 "arith_reg_operand" "0")
+  		   (match_operand:SI 2 "const_int_operand" "n")))
+     (clobber (reg:SI T_REG))]
+    "TARGET_SH1 && ! sh_dynamicalize_shift_p (operands[2])"
+    "#"
+-   "TARGET_SH1 && reload_completed"
+-   [(use (reg:SI R0_REG))]
+- {
+-   gen_shifty_op (ASHIFT, operands);
+-   DONE;
+- }
+    [(set (attr "length")
+  	(cond [(match_test "shift_insns_rtx (insn)")
+  	       (const_string "2")
+--- 3577,3589 ----
+  	shll%O2	%0"
+    [(set_attr "type" "arith")])
+  
++ (define_insn "ashlsi3_n"
+    [(set (match_operand:SI 0 "arith_reg_dest" "=r")
+  	(ashift:SI (match_operand:SI 1 "arith_reg_operand" "0")
+  		   (match_operand:SI 2 "const_int_operand" "n")))
+     (clobber (reg:SI T_REG))]
+    "TARGET_SH1 && ! sh_dynamicalize_shift_p (operands[2])"
+    "#"
+    [(set (attr "length")
+  	(cond [(match_test "shift_insns_rtx (insn)")
+  	       (const_string "2")
+***************
+*** 3622,3647 ****
+      operands[1] = copy_to_mode_reg (HImode, operands[1]);
+  })
+  
+- (define_insn_and_split "*ashlhi3_n"
+-   [(set (match_operand:HI 0 "arith_reg_dest" "=r")
+- 	(ashift:HI (match_operand:HI 1 "arith_reg_operand" "0")
+- 		   (match_operand:HI 2 "const_int_operand" "n")))
+     (clobber (reg:SI T_REG))]
+-   "TARGET_SH1"
+-   "#"
+-   "&& reload_completed"
+    [(use (reg:SI R0_REG))]
+  {
+    gen_shifty_hi_op (ASHIFT, operands);
+    DONE;
+- }
+-   [(set (attr "length")
+- 	(cond [(match_test "shift_insns_rtx (insn)")
+- 	       (const_string "2")
+- 	       (eq (symbol_ref "shift_insns_rtx (insn)") (const_int 2))
+- 	       (const_string "4")]
+- 	      (const_string "6")))
+-    (set_attr "type" "arith")])
+  
+  ;;
+  ;; arithmetic shift right
+--- 3672,3688 ----
+      operands[1] = copy_to_mode_reg (HImode, operands[1]);
+  })
+  
++ (define_split
++   [(set (match_operand:HI 0 "arith_reg_dest" "")
++ 	(ashift:HI (match_operand:HI 1 "arith_reg_operand" "")
++ 		   (match_operand:HI 2 "const_int_operand" "")))
+     (clobber (reg:SI T_REG))]
++   "TARGET_SH1 && reload_completed"
+    [(use (reg:SI R0_REG))]
+  {
+    gen_shifty_hi_op (ASHIFT, operands);
+    DONE;
++ })
+  
+  ;;
+  ;; arithmetic shift right

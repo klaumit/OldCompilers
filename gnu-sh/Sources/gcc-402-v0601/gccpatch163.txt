@@ -1,0 +1,11 @@
+--- gcc/gcc/varasm.c.original	2005-04-28 18:18:49.000000000 +0530
++++ gcc/gcc/varasm.c	2005-04-28 18:19:07.000000000 +0530
+@@ -4473,7 +4473,7 @@ finish_aliases_1 (void)
+ 
+       target_decl = find_decl_and_mark_needed (p->decl, p->target);
+       if (target_decl == NULL)
+-	error ("%J%qD aliased to undefined symbol %qE",
++	warning ("%J%qD aliased to undefined symbol %qE",
+ 	       p->decl, p->decl, p->target);
+       else if (DECL_EXTERNAL (target_decl))
+ 	error ("%J%qD aliased to external symbol %qE",

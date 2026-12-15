@@ -1,0 +1,65 @@
+--- gdb6.3/gdb/defs.h	13 Nov 2004 17:00:04 -0000	1.175
++++ gdb6.3/gdb/defs.h	10 Dec 2004 04:02:27 -0000
+@@ -476,6 +476,8 @@ extern void fprintfi_filtered (int, stru
+ 
+ extern void printf_filtered (const char *, ...) ATTR_FORMAT (printf, 1, 2);
+ 
++extern void printf_filtered_nonliteral (const char *, ...);
++
+ extern void printfi_filtered (int, const char *, ...) ATTR_FORMAT (printf, 2, 3);
+ 
+ extern void vprintf_unfiltered (const char *, va_list) ATTR_FORMAT (printf, 1, 0);
+
+--- gdb6.3/gdb/utils.c	9 Nov 2004 00:59:03 -0000	1.139
++++ gdb6.3/gdb/utils.c	10 Dec 2004 04:02:29 -0000
+@@ -2292,6 +2292,14 @@ printf_filtered (const char *format, ...
+   va_end (args);
+ }
+ 
++void
++printf_filtered_nonliteral (const char *format, ...)
++{
++  va_list args;
++  va_start (args, format);
++  vfprintf_filtered (gdb_stdout, format, args);
++  va_end (args);
++}
+ 
+ void
+ printf_unfiltered (const char *format, ...)
+
+--- gdb6.3/gdb/printcmd.c	12 Nov 2004 21:45:07 -0000	1.81
++++ gdb6.3/gdb/printcmd.c	10 Dec 2004 04:02:28 -0000
+@@ -1946,20 +1946,20 @@ printf_command (char *arg, int from_tty)
+ 		read_memory (tem, str, j);
+ 	      str[j] = 0;
+ 
+-	      printf_filtered (current_substring, str);
++	      printf_filtered_nonliteral (current_substring, str);
+ 	    }
+ 	    break;
+ 	  case double_arg:
+ 	    {
+ 	      double val = value_as_double (val_args[i]);
+-	      printf_filtered (current_substring, val);
++	      printf_filtered_nonliteral (current_substring, val);
+ 	      break;
+ 	    }
+ 	  case long_long_arg:
+ #if defined (CC_HAS_LONG_LONG) && defined (PRINTF_HAS_LONG_LONG)
+ 	    {
+ 	      long long val = value_as_long (val_args[i]);
+-	      printf_filtered (current_substring, val);
++	      printf_filtered_nonliteral (current_substring, val);
+ 	      break;
+ 	    }
+ #else
+@@ -1969,7 +1969,7 @@ printf_command (char *arg, int from_tty)
+ 	    {
+ 	      /* FIXME: there should be separate int_arg and long_arg.  */
+ 	      long val = value_as_long (val_args[i]);
+-	      printf_filtered (current_substring, val);
++	      printf_filtered_nonliteral (current_substring, val);
+ 	      break;
+ 	    }
+ 	  default:		/* purecov: deadcode */

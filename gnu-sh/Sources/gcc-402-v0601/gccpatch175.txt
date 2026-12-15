@@ -1,0 +1,182 @@
+--- gcc-4.0.2/gcc/common.opt.nit	2005-12-20 12:43:19.000000000 +0530
++++ gcc-4.0.2/gcc/common.opt	2005-12-20 13:03:58.000000000 +0530
+@@ -900,6 +900,10 @@ funroll-all-loops
+ Common Report Var(flag_unroll_all_loops)
+ Perform loop unrolling for all loops
+ 
++fsort-data
++Common Report Var(flag_sort_data)
++Sort variables based on their alignment and place in separate sections. This
+option will be ignored if used along with option -fdata-sections
++
+ ; Nonzero means that unsafe floating-point math optimizations are allowed
+ ; for the sake of speed.  IEEE compliance is not guaranteed, and operations
+ ; are allowed to assume that their arguments and results are "normal"
+--- gcc-4.0.2/gcc/opts.c.nit	2005-12-20 12:44:14.000000000 +0530
++++ gcc-4.0.2/gcc/opts.c	2005-12-20 13:04:33.000000000 +0530
+@@ -576,6 +576,7 @@ decode_options (unsigned int argc, const
+       set_param_value ("max-inline-insns-single", 5);
+       set_param_value ("max-inline-insns-auto", 5);
+       flag_inline_functions = 1;
++      flag_sort_data = 1;
+ 
+       /* We want to crossjump as much as possible.  */
+       set_param_value ("min-crossjump-insns", 1);
+--- gcc-4.0.2/gcc/output.h.nit	2005-12-20 12:43:31.000000000 +0530
++++ gcc-4.0.2/gcc/output.h	2005-12-20 13:05:03.000000000 +0530
+@@ -217,6 +217,12 @@ extern void mergeable_string_section (tr
+ extern void mergeable_constant_section (enum machine_mode,
+ 					unsigned HOST_WIDE_INT, unsigned int);
+ 
++/* enabled with -Os (fsort-data) */
++extern void align_rodata_section (tree, unsigned HOST_WIDE_INT,
++				      unsigned int);
++extern void align_data_section (tree, unsigned HOST_WIDE_INT,
++				      unsigned int);
++
+ /* Declare DECL to be a weak symbol.  */
+ extern void declare_weak (tree);
+ /* Merge weak status.  */
+--- gcc-4.0.2/gcc/varasm.c.nit	2005-12-20 12:01:29.000000000 +0530
++++ gcc-4.0.2/gcc/varasm.c	2005-12-20 12:56:55.000000000 +0530
+@@ -756,6 +756,47 @@ mergeable_constant_section (enum machine
+ 
+   readonly_data_section ();
+ }
++/* Sort readonly variables based on their alignment. */
++void
++align_rodata_section(tree decl ATTRIBUTE_UNUSED,
++			  unsigned HOST_WIDE_INT align ATTRIBUTE_UNUSED,
++			  unsigned int flags ATTRIBUTE_UNUSED) {
++   char name[35];
++
++   if ( TREE_CODE(TREE_TYPE(decl)) == ARRAY_TYPE )
++   {
++	sprintf (name, ".rodata.align%d", (int)((TYPE_ALIGN(TREE_TYPE(TREE_TYPE(decl)))) / 8));
++   }
++   else
++   {
++	sprintf (name, ".rodata.align%d", (int)((TYPE_ALIGN(TREE_TYPE(decl))) / 8));
++   }
++   
++   flags |= SECTION_NOTYPE ;     
++   named_section_flags (name, flags);
++   return;
++}
++
++/* Sort initialised variables based on their alignment. */
++void
++align_data_section(tree decl ATTRIBUTE_UNUSED,
++			  unsigned HOST_WIDE_INT align ATTRIBUTE_UNUSED,
++			  unsigned int flags ATTRIBUTE_UNUSED) {
++   char name[35];
++
++   if ( TREE_CODE(TREE_TYPE(decl)) == ARRAY_TYPE )
++   {
++      sprintf (name, ".data.align%d", (int)((TYPE_ALIGN(TREE_TYPE(TREE_TYPE(decl)))) / 8));
++   }
++   else
++   {
++      sprintf (name, ".data.align%d", (int)((TYPE_ALIGN(TREE_TYPE(decl))) / 8));
++   }
++
++   flags |= SECTION_NOTYPE | SECTION_WRITE;
++   named_section_flags (name, flags);
++   return;
++}
+ 
+ /* Given NAME, a putative register name, discard any customary prefixes.  */
+ 
+@@ -4941,6 +4982,7 @@ enum section_category
+   SECCAT_RODATA_MERGE_STR_INIT,
+   SECCAT_RODATA_MERGE_CONST,
+   SECCAT_SRODATA,
++  SECCAT_RODATA_ALIGN,
+ 
+   SECCAT_DATA,
+ 
+@@ -4958,6 +5000,8 @@ enum section_category
+   SECCAT_DATA_REL_RO,
+   SECCAT_DATA_REL_RO_LOCAL,
+ 
++  SECCAT_DATA_ALIGN,
++
+   SECCAT_SDATA,
+   SECCAT_TDATA,
+ 
+@@ -4985,6 +5029,13 @@ categorize_decl_for_section (tree decl, 
+     }
+   else if (TREE_CODE (decl) == VAR_DECL)
+     {
++      if (flag_sort_data && !flag_data_sections)   /* Enabled only with -Os */
++      {
++	  if (! TREE_READONLY (decl))
++		return SECCAT_DATA_ALIGN;  
++	  else
++		return SECCAT_RODATA_ALIGN;  
++      }
+       if (DECL_INITIAL (decl) == NULL
+ 	  || DECL_INITIAL (decl) == error_mark_node
+ 	  || (flag_zero_initialized_in_bss
+@@ -5072,6 +5123,7 @@ decl_readonly_section_1 (tree decl, int 
+     case SECCAT_RODATA_MERGE_STR_INIT:
+     case SECCAT_RODATA_MERGE_CONST:
+     case SECCAT_SRODATA:
++    case SECCAT_RODATA_ALIGN:
+       return true;
+       break;
+     default:
+@@ -5111,6 +5163,12 @@ default_elf_select_section_1 (tree decl,
+     case SECCAT_RODATA_MERGE_CONST:
+       mergeable_constant_section (DECL_MODE (decl), align, 0);
+       return;
++    case SECCAT_RODATA_ALIGN:
++      align_rodata_section(decl, align, 0);
++      return;
++    case SECCAT_DATA_ALIGN:
++      align_data_section(decl, align, 0);  
++      return;
+     case SECCAT_SRODATA:
+       sname = ".sdata2";
+       break;
+
+
+--- gcc-4.0.2/gcc/doc/invoke.texi	2005-12-23 11:52:43.000000000 +0530
++++ gcc-4.0.2/gcc/doc/invoke.texi	2006-01-12 11:41:29.000000000 +0530
+@@ -292,7 +292,7 @@ Objective-C and Objective-C++ Dialects}.
+ -fforce-addr  -fforce-mem  -ffunction-sections @gol
+ -fgcse  -fgcse-lm  -fgcse-sm  -fgcse-las  -fgcse-after-reload @gol
+ -floop-optimize -fcrossjumping  -fif-conversion  -fif-conversion2 @gol
+--finline-functions  -finline-functions-called-once @gol
++-finline-functions  -finline-functions-called-once  -fsort-data @gol
+ -finline-limit=@var{n}  -fkeep-inline-functions @gol
+ -fkeep-static-consts  -fmerge-constants  -fmerge-all-constants @gol
+ -fmodulo-sched -fno-branch-count-reg @gol
+@@ -4170,7 +4170,7 @@ Do not optimize.  This is the default.
+ @opindex Os
+ Optimize for size.  @option{-Os} enables all @option{-O2} optimizations that
+ do not typically increase code size.  It also performs further
+-optimizations designed to reduce code size.
++optimizations designed to reduce code size. It enables option
+@option{-fsort-data}.
+ 
+ @option{-Os} disables the following optimization flags:
+ @gccoptlist{-falign-functions  -falign-jumps  -falign-loops @gol
+@@ -4267,6 +4267,12 @@ assembler code in its own right.
+ 
+ Enabled at level @option{-O3}.
+ 
++@item -fsort-data
++@opindex fsort-data
++Sorts initialized data variables and constant data based on their alignment
+and place in seperate sections. The N(1/2/4) byte aligned data will be placed
+either in section ".data.alignN" or in ".rodata.alignN" depending on readonly
+attribute. The COFF tool chain ignores this option. This option will be
+ignored if used along with option @option{-fdata-sections}.
++
++Enabled at level @option{-Os}. 
++
+ @item -finline-functions-called-once
+ @opindex finline-functions-called-once
+ Consider all @code{static} functions called once for inlining into their
+

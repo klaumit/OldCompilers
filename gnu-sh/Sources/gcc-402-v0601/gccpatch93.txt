@@ -1,0 +1,14 @@
+--- gcc/gcc/dwarf2out.c.old	Sat Mar 15 22:30:09 2003
++++ gcc/gcc/dwarf2out.c	Mon Mar 24 18:57:34 2003
+@@ -10773,6 +10773,11 @@ gen_subprogram_die (decl, context_die)
+ 	= frame_pointer_needed ? hard_frame_pointer_rtx : stack_pointer_rtx;
+       add_AT_loc (subr_die, DW_AT_frame_base, reg_loc_descriptor (fp_reg));
+ 
++#ifdef DWARF2_OUTPUT_DW_AT_RETURN_ADDR
++      add_AT_loc (subr_die, DW_AT_return_addr, loc_descriptor (
++			INCOMING_RETURN_ADDR_RTX));
++#endif
++
+ #if 0
+       /* ??? This fails for nested inline functions, because context_display
+ 	 is not part of the state saved/restored for inline functions.  */

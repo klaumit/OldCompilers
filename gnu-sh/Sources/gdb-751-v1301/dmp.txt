@@ -1,0 +1,747 @@
+--- bfd/elf.c	2012-07-04 05:59:51.000000000 +0530
++++ /home/kpit/fsfsrc/elf-v12.02-src/gdb-7.4.1/bfd/elf.c	2012-05-04 10:31:07.000000000 +0530
+@@ -1,7 +1,7 @@
+ /* ELF executable support for BFD.
+ 
+    Copyright 1993, 1994, 1995, 1996, 1997, 1998, 1999, 2000, 2001,
+-   2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012
++   2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011
+    Free Software Foundation, Inc.
+ 
+    This file is part of BFD, the Binary File Descriptor library.
+@@ -1025,7 +1025,7 @@
+       else
+ 	{
+ 	  /* Normal section.  Check if we should compress.  */
+-	  if ((abfd->flags & BFD_COMPRESS) && newsect->size != 0)
++	  if ((abfd->flags & BFD_COMPRESS))
+ 	    action = compress;
+ 	}
+ 
+@@ -1038,7 +1038,7 @@
+ 	  if (!bfd_init_section_compress_status (abfd, newsect))
+ 	    {
+ 	      (*_bfd_error_handler)
+-		(_("%B: unable to initialize compress status for section %s"),
++		(_("%B: unable to initialize commpress status for section %s"),
+ 		 abfd, name);
+ 	      return FALSE;
+ 	    }
+@@ -1058,7 +1058,7 @@
+ 	  if (!bfd_init_section_decompress_status (abfd, newsect))
+ 	    {
+ 	      (*_bfd_error_handler)
+-		(_("%B: unable to initialize decompress status for section %s"),
++		(_("%B: unable to initialize decommpress status for section %s"),
+ 		 abfd, name);
+ 	      return FALSE;
+ 	    }
+@@ -1646,15 +1646,7 @@
+       if (hdr->sh_entsize != bed->s->sizeof_sym)
+ 	return FALSE;
+       if (hdr->sh_info * hdr->sh_entsize > hdr->sh_size)
+-	{
+-	  if (hdr->sh_size != 0)
+-	    return FALSE;
+-	  /* Some assemblers erroneously set sh_info to one with a
+-	     zero sh_size.  ld sees this as a global symbol count
+-	     of (unsigned) -1.  Fix it here.  */
+-	  hdr->sh_info = 0;
+-	  return TRUE;
+-	}
++	return FALSE;
+       BFD_ASSERT (elf_onesymtab (abfd) == 0);
+       elf_onesymtab (abfd) = shindex;
+       elf_tdata (abfd)->symtab_hdr = *hdr;
+@@ -1707,16 +1699,6 @@
+ 
+       if (hdr->sh_entsize != bed->s->sizeof_sym)
+ 	return FALSE;
+-      if (hdr->sh_info * hdr->sh_entsize > hdr->sh_size)
+-	{
+-	  if (hdr->sh_size != 0)
+-	    return FALSE;
+-	  /* Some linkers erroneously set sh_info to one with a
+-	     zero sh_size.  ld sees this as a global symbol count
+-	     of (unsigned) -1.  Fix it here.  */
+-	  hdr->sh_info = 0;
+-	  return TRUE;
+-	}
+       BFD_ASSERT (elf_dynsymtab (abfd) == 0);
+       elf_dynsymtab (abfd) = shindex;
+       elf_tdata (abfd)->dynsymtab_hdr = *hdr;
+@@ -2545,7 +2527,7 @@
+   rel_hdr = bfd_zalloc (abfd, amt);
+   reldata->hdr = rel_hdr;
+ 
+-  amt = sizeof ".rela" + strlen (asect->name);
++  amt = sizeof ".rela" + strlen (asect->name);      
+   name = (char *) bfd_alloc (abfd, amt);
+   if (name == NULL)
+     return FALSE;
+@@ -3014,13 +2996,6 @@
+       _bfd_elf_strtab_addref (elf_shstrtab (abfd), t->strtab_hdr.sh_name);
+     }
+ 
+-  if (section_number >= SHN_LORESERVE)
+-    {
+-      _bfd_error_handler (_("%B: too many sections: %u"),
+-			  abfd, section_number);
+-      return FALSE;
+-    }
+-
+   _bfd_elf_strtab_finalize (elf_shstrtab (abfd));
+   t->shstrtab_hdr.sh_size = _bfd_elf_strtab_size (elf_shstrtab (abfd));
+ 
+@@ -3096,7 +3071,7 @@
+ 	      if (link_info != NULL)
+ 		{
+ 		  /* Check discarded linkonce section.  */
+-		  if (discarded_section (s))
++		  if (elf_discarded_section (s))
+ 		    {
+ 		      asection *kept;
+ 		      (*_bfd_error_handler)
+@@ -3250,6 +3225,9 @@
+   return TRUE;
+ }
+ 
++/* Map symbol from it's internal number to the external number, moving
++   all local symbols to be at the head of the list.  */
++
+ static bfd_boolean
+ sym_is_global (bfd *abfd, asymbol *sym)
+ {
+@@ -3264,7 +3242,7 @@
+ }
+ 
+ /* Don't output section symbols for sections that are not going to be
+-   output, or that are duplicates.  */
++   output.  */
+ 
+ static bfd_boolean
+ ignore_section_sym (bfd *abfd, asymbol *sym)
+@@ -3272,13 +3250,9 @@
+   return ((sym->flags & BSF_SECTION_SYM) != 0
+ 	  && !(sym->section->owner == abfd
+ 	       || (sym->section->output_section->owner == abfd
+-		   && sym->section->output_offset == 0)
+-	       || bfd_is_abs_section (sym->section)));
++		   && sym->section->output_offset == 0)));
+ }
+ 
+-/* Map symbol from it's internal number to the external number, moving
+-   all local symbols to be at the head of the list.  */
+-
+ static bfd_boolean
+ elf_map_symbols (bfd *abfd)
+ {
+@@ -3320,8 +3294,7 @@
+ 
+       if ((sym->flags & BSF_SECTION_SYM) != 0
+ 	  && sym->value == 0
+-	  && !ignore_section_sym (abfd, sym)
+-	  && !bfd_is_abs_section (sym->section))
++	  && !ignore_section_sym (abfd, sym))
+ 	{
+ 	  asection *sec = sym->section;
+ 
+@@ -3335,10 +3308,12 @@
+   /* Classify all of the symbols.  */
+   for (idx = 0; idx < symcount; idx++)
+     {
+-      if (sym_is_global (abfd, syms[idx]))
+-	num_globals++;
+-      else if (!ignore_section_sym (abfd, syms[idx]))
++      if (ignore_section_sym (abfd, syms[idx]))
++	continue;
++      if (!sym_is_global (abfd, syms[idx]))
+ 	num_locals++;
++      else
++	num_globals++;
+     }
+ 
+   /* We will be adding a section symbol for each normal BFD section.  Most
+@@ -3368,12 +3343,12 @@
+       asymbol *sym = syms[idx];
+       unsigned int i;
+ 
+-      if (sym_is_global (abfd, sym))
+-	i = num_locals + num_globals2++;
+-      else if (!ignore_section_sym (abfd, sym))
++      if (ignore_section_sym (abfd, sym))
++	continue;
++      if (!sym_is_global (abfd, sym))
+ 	i = num_locals2++;
+       else
+-	continue;
++	i = num_locals + num_globals2++;
+       new_syms[i] = sym;
+       sym->udata.i = i + 1;
+     }
+@@ -3769,10 +3744,6 @@
+   bfd_boolean no_user_phdrs;
+ 
+   no_user_phdrs = elf_tdata (abfd)->segment_map == NULL;
+-
+-  if (info != NULL)
+-    info->user_phdrs = !no_user_phdrs;
+-
+   if (no_user_phdrs && bfd_count_sections (abfd) != 0)
+     {
+       asection *s;
+@@ -4159,25 +4130,18 @@
+ 	{
+ 	  for (m = mfirst; m != NULL; m = m->next)
+ 	    {
+-	      if (m->p_type == PT_LOAD
+-		  && m->count != 0
+-		  && m->sections[0]->vma >= info->relro_start
+-		  && m->sections[0]->vma < info->relro_end)
+-		{
+-		  i = m->count;
+-		  while (--i != (unsigned) -1)
+-		    if ((m->sections[i]->flags & (SEC_LOAD | SEC_HAS_CONTENTS))
+-			== (SEC_LOAD | SEC_HAS_CONTENTS))
+-		      break;
+-
+-		  if (i == (unsigned) -1)
+-		    continue;
+-
+-		  if (m->sections[i]->vma + m->sections[i]->size
+-		      >= info->relro_end)
++	      if (m->p_type == PT_LOAD)
++		{
++		  asection *last = m->sections[m->count - 1];
++		  bfd_vma vaddr = m->sections[0]->vma;
++		  bfd_vma filesz = last->vma - vaddr + last->size;
++
++		  if (vaddr < info->relro_end
++		      && vaddr >= info->relro_start
++		      && (vaddr + filesz) >= info->relro_end)
+ 		    break;
+ 		}
+-	    }
++	      }
+ 
+ 	  /* Make a PT_GNU_RELRO segment only when it isn't empty.  */
+ 	  if (m != NULL)
+@@ -4387,7 +4351,7 @@
+       elf_elfheader (abfd)->e_phoff = 0;
+       elf_elfheader (abfd)->e_phentsize = 0;
+     }
+-
++  
+   elf_elfheader (abfd)->e_phnum = alloc;
+ 
+   if (elf_tdata (abfd)->program_header_size == (bfd_size_type) -1)
+@@ -4582,6 +4546,8 @@
+ 	  p->p_memsz = bed->s->sizeof_ehdr;
+ 	  if (m->count > 0)
+ 	    {
++	      BFD_ASSERT (p->p_type == PT_LOAD);
++
+ 	      if (p->p_vaddr < (bfd_vma) off)
+ 		{
+ 		  (*_bfd_error_handler)
+@@ -4608,6 +4574,7 @@
+ 
+ 	      if (m->count > 0)
+ 		{
++		  BFD_ASSERT (p->p_type == PT_LOAD);
+ 		  p->p_vaddr -= off - p->p_offset;
+ 		  if (!m->p_paddr_valid)
+ 		    p->p_paddr -= off - p->p_offset;
+@@ -4664,8 +4631,17 @@
+ 	      bfd_vma p_start = p->p_paddr;
+ 	      bfd_vma p_end = p_start + p->p_memsz;
+ 	      bfd_vma s_start = sec->lma;
++	      bfd_vma s_end = sec->lma + sec->size;
+ 	      bfd_vma adjust = s_start - p_end;
+ 
++             if (s_end < s_start)
++               {
++                 if (sec->lma != p_end)
++                   (*_bfd_error_handler)
++                     (_("%B: section %A lma %#lx adjusted to %#lx"), abfd, sec,
++                      (unsigned long) s_start, (unsigned long) p_end);
++               }
++
+ 	      if (adjust != 0
+ 		  && (s_start < p_end
+ 		      || p_end < p_start))
+@@ -4830,7 +4806,6 @@
+   Elf_Internal_Phdr *phdrs;
+   Elf_Internal_Phdr *p;
+   struct elf_segment_map *m;
+-  struct elf_segment_map *hdrs_segment;
+   bfd_vma filehdr_vaddr, filehdr_paddr;
+   bfd_vma phdrs_vaddr, phdrs_paddr;
+   file_ptr off;
+@@ -4854,13 +4829,12 @@
+ 	BFD_ASSERT (hdr->sh_offset == hdr->bfd_section->filepos);
+       else if ((hdr->sh_flags & SHF_ALLOC) != 0)
+ 	{
+-	  if (hdr->sh_size != 0)
+-	    (*_bfd_error_handler)
+-	      (_("%B: warning: allocated section `%s' not in segment"),
+-	       abfd,
+-	       (hdr->bfd_section == NULL
+-		? "*unknown*"
+-		: hdr->bfd_section->name));
++	  (*_bfd_error_handler)
++	    (_("%B: warning: allocated section `%s' not in segment"),
++	     abfd,
++	     (hdr->bfd_section == NULL
++	      ? "*unknown*"
++	      : hdr->bfd_section->name));
+ 	  /* We don't need to page align empty sections.  */
+ 	  if ((abfd->flags & D_PAGED) != 0 && hdr->sh_size != 0)
+ 	    off += vma_page_aligned_bias (hdr->sh_addr, off,
+@@ -4888,7 +4862,6 @@
+   filehdr_paddr = 0;
+   phdrs_vaddr = bed->maxpagesize + bed->s->sizeof_ehdr;
+   phdrs_paddr = 0;
+-  hdrs_segment = NULL;
+   phdrs = elf_tdata (abfd)->phdr;
+   for (m = elf_tdata (abfd)->segment_map, p = phdrs;
+        m != NULL;
+@@ -4909,59 +4882,12 @@
+ 	  phdrs_paddr = p->p_paddr;
+ 	  if (m->includes_filehdr)
+ 	    {
+-	      hdrs_segment = m;
+ 	      phdrs_vaddr += bed->s->sizeof_ehdr;
+ 	      phdrs_paddr += bed->s->sizeof_ehdr;
+ 	    }
+ 	}
+     }
+ 
+-  if (hdrs_segment != NULL && link_info != NULL)
+-    {
+-      /* There is a segment that contains both the file headers and the
+-	 program headers, so provide a symbol __ehdr_start pointing there.
+-	 A program can use this to examine itself robustly.  */
+-
+-      struct elf_link_hash_entry *hash
+-	= elf_link_hash_lookup (elf_hash_table (link_info), "__ehdr_start",
+-				FALSE, FALSE, TRUE);
+-      /* If the symbol was referenced and not defined, define it.  */
+-      if (hash != NULL
+-	  && (hash->root.type == bfd_link_hash_new
+-	      || hash->root.type == bfd_link_hash_undefined
+-	      || hash->root.type == bfd_link_hash_undefweak
+-	      || hash->root.type == bfd_link_hash_common))
+-	{
+-	  asection *s = NULL;
+-	  if (hdrs_segment->count != 0)
+-	    /* The segment contains sections, so use the first one.  */
+-	    s = hdrs_segment->sections[0];
+-	  else
+-	    /* Use the first (i.e. lowest-addressed) section in any segment.  */
+-	    for (m = elf_tdata (abfd)->segment_map; m != NULL; m = m->next)
+-	      if (m->count != 0)
+-		{
+-		  s = m->sections[0];
+-		  break;
+-		}
+-
+-	  if (s != NULL)
+-	    {
+-	      hash->root.u.def.value = filehdr_vaddr - s->vma;
+-	      hash->root.u.def.section = s;
+-	    }
+-	  else
+-	    {
+-	      hash->root.u.def.value = filehdr_vaddr;
+-	      hash->root.u.def.section = bfd_abs_section_ptr;
+-	    }
+-
+-	  hash->root.type = bfd_link_hash_defined;
+-	  hash->def_regular = 1;
+-	  hash->non_elf = 0;
+-	}
+-    }
+-
+   for (m = elf_tdata (abfd)->segment_map, p = phdrs;
+        m != NULL;
+        m = m->next, p++)
+@@ -4969,27 +4895,21 @@
+       if (p->p_type == PT_GNU_RELRO)
+ 	{
+ 	  const Elf_Internal_Phdr *lp;
+-	  struct elf_segment_map *lm;
++
++	  BFD_ASSERT (!m->includes_filehdr && !m->includes_phdrs);
+ 
+ 	  if (link_info != NULL)
+ 	    {
+ 	      /* During linking the range of the RELRO segment is passed
+ 		 in link_info.  */
+-	      for (lm = elf_tdata (abfd)->segment_map, lp = phdrs;
+-		   lm != NULL;
+-		   lm = lm->next, lp++)
++	      for (lp = phdrs; lp < phdrs + count; ++lp)
+ 		{
+ 		  if (lp->p_type == PT_LOAD
++		      && lp->p_vaddr >= link_info->relro_start
+ 		      && lp->p_vaddr < link_info->relro_end
+-		      && lp->p_vaddr + lp->p_filesz >= link_info->relro_end
+-		      && lm->count != 0
+-		      && lm->sections[0]->vma >= link_info->relro_start)
++		      && lp->p_vaddr + lp->p_filesz >= link_info->relro_end)
+ 		    break;
+ 		}
+-
+-	      /* PR ld/14207.  If the RELRO segment doesn't fit in the
+-		 LOAD segment, it should be removed.  */
+-	      BFD_ASSERT (lm != NULL);
+ 	    }
+ 	  else
+ 	    {
+@@ -5015,15 +4935,8 @@
+ 	      else
+ 		abort ();
+ 	      p->p_memsz = p->p_filesz;
+-	      /* Preserve the alignment and flags if they are valid. The
+-	         gold linker generates RW/4 for the PT_GNU_RELRO section.
+-		 It is better for objcopy/strip to honor these attributes
+-		 otherwise gdb will choke when using separate debug files.
+-	       */
+-	      if (!m->p_align_valid)
+-		p->p_align = 1;
+-	      if (!m->p_flags_valid)
+-		p->p_flags = (lp->p_flags & ~PF_W);
++	      p->p_align = 1;
++	      p->p_flags = (lp->p_flags & ~PF_W);
+ 	    }
+ 	  else
+ 	    {
+@@ -5523,7 +5436,7 @@
+        1. It is within the address space of the segment -- we use the LMA
+ 	  if that is set for the segment and the VMA otherwise,
+        2. It is an allocated section or a NOTE section in a PT_NOTE
+-	  segment.
++	  segment.         
+        3. There is an output section associated with it,
+        4. The section has not already been allocated to a previous segment.
+        5. PT_GNU_STACK segments do not include any sections.
+@@ -6243,7 +6156,7 @@
+       if (map->includes_filehdr && lowest_section != NULL)
+ 	/* We need to keep the space used by the headers fixed.  */
+ 	map->header_size = lowest_section->vma - segment->p_vaddr;
+-
++      
+       if (!map->includes_phdrs
+ 	  && !map->includes_filehdr
+ 	  && map->p_paddr_valid)
+@@ -7474,74 +7387,65 @@
+ 		   const char **filename_ptr,
+ 		   const char **functionname_ptr)
+ {
+-  static asection *last_section;
+-  static asymbol *func;
+-  static const char *filename;
+-  static bfd_size_type func_size;
++  const char *filename;
++  asymbol *func, *file;
++  bfd_vma low_func;
++  asymbol **p;
++  /* ??? Given multiple file symbols, it is impossible to reliably
++     choose the right file name for global symbols.  File symbols are
++     local symbols, and thus all file symbols must sort before any
++     global symbols.  The ELF spec may be interpreted to say that a
++     file symbol must sort before other local symbols, but currently
++     ld -r doesn't do this.  So, for ld -r output, it is possible to
++     make a better choice of file name for local symbols by ignoring
++     file symbols appearing after a given local symbol.  */
++  enum { nothing_seen, symbol_seen, file_after_symbol_seen } state;
++  const struct elf_backend_data *bed = get_elf_backend_data (abfd);
+ 
+   if (symbols == NULL)
+     return FALSE;
+ 
+-  if (last_section != section
+-      || func == NULL
+-      || offset < func->value
+-      || offset >= func->value + func_size)
+-    {
+-      asymbol *file;
+-      bfd_vma low_func;
+-      asymbol **p;
+-      /* ??? Given multiple file symbols, it is impossible to reliably
+-	 choose the right file name for global symbols.  File symbols are
+-	 local symbols, and thus all file symbols must sort before any
+-	 global symbols.  The ELF spec may be interpreted to say that a
+-	 file symbol must sort before other local symbols, but currently
+-	 ld -r doesn't do this.  So, for ld -r output, it is possible to
+-	 make a better choice of file name for local symbols by ignoring
+-	 file symbols appearing after a given local symbol.  */
+-      enum { nothing_seen, symbol_seen, file_after_symbol_seen } state;
+-      const struct elf_backend_data *bed = get_elf_backend_data (abfd);
+-
+-      filename = NULL;
+-      func = NULL;
+-      file = NULL;
+-      low_func = 0;
+-      state = nothing_seen;
+-      func_size = 0;
+-      last_section = section;
+-
+-      for (p = symbols; *p != NULL; p++)
+-	{
+-	  asymbol *sym = *p;
+-	  bfd_vma code_off;
+-	  bfd_size_type size;
+-
+-	  if ((sym->flags & BSF_FILE) != 0)
+-	    {
+-	      file = sym;
+-	      if (state == symbol_seen)
+-		state = file_after_symbol_seen;
+-	      continue;
+-	    }
+-
+-	  size = bed->maybe_function_sym (sym, section, &code_off);
+-	  if (size != 0
+-	      && code_off <= offset
+-	      && (code_off > low_func
+-		  || (code_off == low_func
+-		      && size > func_size)))
+-	    {
+-	      func = sym;
+-	      func_size = size;
+-	      low_func = code_off;
++  filename = NULL;
++  func = NULL;
++  file = NULL;
++  low_func = 0;
++  state = nothing_seen;
++
++  for (p = symbols; *p != NULL; p++)
++    {
++      elf_symbol_type *q;
++      unsigned int type;
++
++      q = (elf_symbol_type *) *p;
++
++      type = ELF_ST_TYPE (q->internal_elf_sym.st_info);
++      switch (type)
++	{
++	case STT_FILE:
++	  file = &q->symbol;
++	  if (state == symbol_seen)
++	    state = file_after_symbol_seen;
++	  continue;
++	default:
++	  if (!bed->is_function_type (type))
++	    break;
++	case STT_NOTYPE:
++	  if (bfd_get_section (&q->symbol) == section
++	      && q->symbol.value >= low_func
++	      && q->symbol.value <= offset)
++	    {
++	      func = (asymbol *) q;
++	      low_func = q->symbol.value;
+ 	      filename = NULL;
+ 	      if (file != NULL
+-		  && ((sym->flags & BSF_LOCAL) != 0
++		  && (ELF_ST_BIND (q->internal_elf_sym.st_info) == STB_LOCAL
+ 		      || state != file_after_symbol_seen))
+ 		filename = bfd_asymbol_name (file);
+ 	    }
+-	  if (state == nothing_seen)
+-	    state = symbol_seen;
++	  break;
+ 	}
++      if (state == nothing_seen)
++	state = symbol_seen;
+     }
+ 
+   if (func == NULL)
+@@ -7803,12 +7707,11 @@
+ bfd_boolean
+ _bfd_elf_close_and_cleanup (bfd *abfd)
+ {
+-  struct elf_obj_tdata *tdata = elf_tdata (abfd);
+-  if (bfd_get_format (abfd) == bfd_object && tdata != NULL)
++  if (bfd_get_format (abfd) == bfd_object)
+     {
+-      if (elf_shstrtab (abfd) != NULL)
++      if (elf_tdata (abfd) != NULL && elf_shstrtab (abfd) != NULL)
+ 	_bfd_elf_strtab_free (elf_shstrtab (abfd));
+-      _bfd_dwarf2_cleanup_debug_info (abfd, &tdata->dwarf2_find_line_info);
++      _bfd_dwarf2_cleanup_debug_info (abfd);
+     }
+ 
+   return _bfd_generic_close_and_cleanup (abfd);
+@@ -8995,6 +8898,7 @@
+   return buf;
+ }
+ 
++#if defined (HAVE_PRPSINFO_T) || defined (HAVE_PSINFO_T)
+ char *
+ elfcore_write_prpsinfo (bfd  *abfd,
+ 			char *buf,
+@@ -9002,6 +8906,7 @@
+ 			const char *fname,
+ 			const char *psargs)
+ {
++  const char *note_name = "CORE";
+   const struct elf_backend_data *bed = get_elf_backend_data (abfd);
+ 
+   if (bed->elf_backend_write_core_note != NULL)
+@@ -9013,7 +8918,6 @@
+ 	return ret;
+     }
+ 
+-#if defined (HAVE_PRPSINFO_T) || defined (HAVE_PSINFO_T)
+ #if defined (HAVE_PRPSINFO32_T) || defined (HAVE_PSINFO32_T)
+   if (bed->s->elfclass == ELFCLASS32)
+     {
+@@ -9029,7 +8933,7 @@
+       strncpy (data.pr_fname, fname, sizeof (data.pr_fname));
+       strncpy (data.pr_psargs, psargs, sizeof (data.pr_psargs));
+       return elfcore_write_note (abfd, buf, bufsiz,
+-				 "CORE", note_type, &data, sizeof (data));
++				 note_name, note_type, &data, sizeof (data));
+     }
+   else
+ #endif
+@@ -9046,14 +8950,12 @@
+       strncpy (data.pr_fname, fname, sizeof (data.pr_fname));
+       strncpy (data.pr_psargs, psargs, sizeof (data.pr_psargs));
+       return elfcore_write_note (abfd, buf, bufsiz,
+-				 "CORE", note_type, &data, sizeof (data));
++				 note_name, note_type, &data, sizeof (data));
+     }
+-#endif	/* PSINFO_T or PRPSINFO_T */
+-
+-  free (buf);
+-  return NULL;
+ }
++#endif	/* PSINFO_T or PRPSINFO_T */
+ 
++#if defined (HAVE_PRSTATUS_T)
+ char *
+ elfcore_write_prstatus (bfd *abfd,
+ 			char *buf,
+@@ -9062,6 +8964,7 @@
+ 			int cursig,
+ 			const void *gregs)
+ {
++  const char *note_name = "CORE";
+   const struct elf_backend_data *bed = get_elf_backend_data (abfd);
+ 
+   if (bed->elf_backend_write_core_note != NULL)
+@@ -9074,7 +8977,6 @@
+ 	return ret;
+     }
+ 
+-#if defined (HAVE_PRSTATUS_T)
+ #if defined (HAVE_PRSTATUS32_T)
+   if (bed->s->elfclass == ELFCLASS32)
+     {
+@@ -9084,7 +8986,7 @@
+       prstat.pr_pid = pid;
+       prstat.pr_cursig = cursig;
+       memcpy (&prstat.pr_reg, gregs, sizeof (prstat.pr_reg));
+-      return elfcore_write_note (abfd, buf, bufsiz, "CORE",
++      return elfcore_write_note (abfd, buf, bufsiz, note_name,
+ 				 NT_PRSTATUS, &prstat, sizeof (prstat));
+     }
+   else
+@@ -9096,14 +8998,11 @@
+       prstat.pr_pid = pid;
+       prstat.pr_cursig = cursig;
+       memcpy (&prstat.pr_reg, gregs, sizeof (prstat.pr_reg));
+-      return elfcore_write_note (abfd, buf, bufsiz, "CORE",
++      return elfcore_write_note (abfd, buf, bufsiz, note_name,
+ 				 NT_PRSTATUS, &prstat, sizeof (prstat));
+     }
+-#endif /* HAVE_PRSTATUS_T */
+-
+-  free (buf);
+-  return NULL;
+ }
++#endif /* HAVE_PRSTATUS_T */
+ 
+ #if defined (HAVE_LWPSTATUS_T)
+ char *
+@@ -9557,7 +9456,7 @@
+ 		+ sym->st_value);
+   if ((sec->flags & SEC_MERGE)
+       && ELF_ST_TYPE (sym->st_info) == STT_SECTION
+-      && sec->sec_info_type == SEC_INFO_TYPE_MERGE)
++      && sec->sec_info_type == ELF_INFO_TYPE_MERGE)
+     {
+       rel->r_addend =
+ 	_bfd_merged_section_offset (abfd, psec,
+@@ -9588,7 +9487,7 @@
+ {
+   asection *sec = *psec;
+ 
+-  if (sec->sec_info_type != SEC_INFO_TYPE_MERGE)
++  if (sec->sec_info_type != ELF_INFO_TYPE_MERGE)
+     return sym->st_value + addend;
+ 
+   return _bfd_merged_section_offset (abfd, psec,
+@@ -9604,10 +9503,10 @@
+ {
+   switch (sec->sec_info_type)
+     {
+-    case SEC_INFO_TYPE_STABS:
++    case ELF_INFO_TYPE_STABS:
+       return _bfd_stab_section_offset (sec, elf_section_data (sec)->sec_info,
+ 				       offset);
+-    case SEC_INFO_TYPE_EH_FRAME:
++    case ELF_INFO_TYPE_EH_FRAME:
+       return _bfd_elf_eh_frame_section_offset (abfd, info, sec, offset);
+     default:
+       if ((sec->flags & SEC_ELF_REVERSE_COPY) != 0)
+@@ -9638,7 +9537,7 @@
+   (bfd *templ,
+    bfd_vma ehdr_vma,
+    bfd_vma *loadbasep,
+-   int (*target_read_memory) (bfd_vma, bfd_byte *, bfd_size_type))
++   int (*target_read_memory) (bfd_vma, bfd_byte *, int))
+ {
+   return (*get_elf_backend_data (templ)->elf_backend_bfd_from_remote_memory)
+     (templ, ehdr_vma, loadbasep, target_read_memory);
+@@ -9743,7 +9642,7 @@
+       if (p->addend != 0)
+ 	{
+ 	  char buf[30], *a;
+-
++	  
+ 	  memcpy (names, "+0x", sizeof ("+0x") - 1);
+ 	  names += sizeof ("+0x") - 1;
+ 	  bfd_sprintf_vma (abfd, buf, p->addend);
+@@ -9795,27 +9694,3 @@
+   return (type == STT_FUNC
+ 	  || type == STT_GNU_IFUNC);
+ }
+-
+-/* If the ELF symbol SYM might be a function in SEC, return the
+-   function size and set *CODE_OFF to the function's entry point,
+-   otherwise return zero.  */
+-
+-bfd_size_type
+-_bfd_elf_maybe_function_sym (const asymbol *sym, asection *sec,
+-			     bfd_vma *code_off)
+-{
+-  bfd_size_type size;
+-
+-  if ((sym->flags & (BSF_SECTION_SYM | BSF_FILE | BSF_OBJECT
+-		     | BSF_THREAD_LOCAL | BSF_RELC | BSF_SRELC)) != 0
+-      || sym->section != sec)
+-    return 0;
+-
+-  *code_off = sym->value;
+-  size = 0;
+-  if (!(sym->flags & BSF_SYNTHETIC))
+-    size = ((elf_symbol_type *) sym)->internal_elf_sym.st_size;
+-  if (size == 0)
+-    size = 1;
+-  return size;
+-}

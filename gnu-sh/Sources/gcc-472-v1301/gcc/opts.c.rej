@@ -1,0 +1,16 @@
+***************
+*** 884,889 ****
+        /* Inlining of functions reducing size is a good idea regardless
+  	 of them being declared inline.  */
+        flag_inline_functions = 1;
+  
+        /* We want to crossjump as much as possible.  */
+        set_param_value ("min-crossjump-insns", 1);
+--- 884,890 ----
+        /* Inlining of functions reducing size is a good idea regardless
+  	 of them being declared inline.  */
+        flag_inline_functions = 1;
++       flag_sort_data = 1;
+  
+        /* We want to crossjump as much as possible.  */
+        set_param_value ("min-crossjump-insns", 1);

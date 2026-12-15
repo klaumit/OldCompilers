@@ -1,0 +1,29 @@
+--- insight-6.1/gdb/gdbtk/library/targetselection.itb   2004-05-21 10:55:24.561375000 +0530
++++ insight-6.1/gdb/gdbtk/library/targetselection.itb	2004-05-21 11:15:15.858250000 +0530
+@@ -281,7 +281,7 @@ itcl::body TargetSelection::init_target_
+ itcl::body TargetSelection::default_port {} {
+   global tcl_platform
+   switch -regexp $tcl_platform(os) {
+-    Windows { set port com1 }
++    Windows { set port /dev/com1 }
+     Linux   { set port /dev/ttyS0 }
+     SunOS   { set port /dev/ttya }
+     AIX     { set port /dev/foo1 }
+@@ -881,7 +881,7 @@ itcl::body TargetSelection::port_list {}
+       # Failed.  Find out why.
+       if {[string first "permission denied" $msg] != -1} {
+ 	# Port is there, but busy right now. That's OK.
+-	lappend plist com$i
++	lappend plist /dev/com$i
+       } elseif {$i > 4} {
+ 	# if we've scanned the first 4 ports, then quit when we find no more 
+ 	set quit 1
+@@ -889,7 +889,7 @@ itcl::body TargetSelection::port_list {}
+     } else {
+       # We got it.  Now close it and add to list.
+       close $fd
+-      lappend plist com$i
++      lappend plist /dev/com$i
+     }
+   }
+   return $plist

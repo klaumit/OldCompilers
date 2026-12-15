@@ -1,0 +1,32 @@
+***************
+*** 1588,1599 ****
+    rtx insn;
+  
+    /* Naked functions use their own, programmer provided prologues.  */
+    if (is_naked_func (NULL_TREE))
+      return;
+  
+    rx_get_stack_layout (& low, & high, & mask, & frame_size, & stack_size);
+  
+    /* If we use any of the callee-saved registers, save them now.  */
+    if (mask)
+      {
+        /* Push registers in reverse order.  */
+--- 1600,1616 ----
+    rtx insn;
+  
+    /* Naked functions use their own, programmer provided prologues.  */
+    if (is_naked_func (NULL_TREE))
+      return;
+  
++   /* We must not allow register renaming in interrupt functions,
++      because that invalidates the correctness of the set of call-used
++      registers we're going to save/restore.  */
++   rx_set_leaf_registers (is_interrupt_func (NULL_TREE) ? 0 : 1);
++ 
+    rx_get_stack_layout (& low, & high, & mask, & frame_size, & stack_size);
+  
+    /* If we use any of the callee-saved registers, save them now.  */
+    if (mask)
+      {
+        /* Push registers in reverse order.  */
