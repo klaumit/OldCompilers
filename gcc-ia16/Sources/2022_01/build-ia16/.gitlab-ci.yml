@@ -1,0 +1,99 @@
+# Copyright (c) 2020 TK Chia
+#
+# MIT License
+#
+# Permission is hereby granted, free of charge, to any person obtaining a
+# copy of this software and associated documentation files (the Software),
+# to deal in the Software without restriction, including without limitation
+# the rights to use, copy, modify, merge, publish, distribute, sublicense,
+# and/or sell copies of the Software, and to permit persons to whom the
+# Software is furnished to do so, subject to the following conditions:
+#
+# The above copyright notice and this permission notice shall be included in
+# all copies or substantial portions of the Software.
+#
+# THE SOFTWARE IS PROVIDED *AS IS*, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+# FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT.  IN NO EVENT SHALL
+# THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+# LIABILITY, WHETHER IN AN ACTION OF CONTRACT,TORT OR OTHERWISE, ARISING
+# FROM OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+# DEALINGS IN THE SOFTWARE.
+
+image: ubuntu:focal
+before_script:
+  - apt-get update -y
+  - >
+      DEBIAN_FRONTEND=noninteractive
+      apt-get install -y make gcc g++ flex bison texinfo autoconf git
+      ncurses-bin libncurses-dev libelf-dev wget file
+stages:
+  - build1
+  - build2
+  - build3
+  - build4
+build1:linux:
+  stage: build1
+  script:
+    - nice ./fetch.sh gitlab.com shallow
+    - nice ./build.sh clean
+    - nice ./build.sh binutils
+    - nice ./build.sh prereqs
+    - MAKEFLAGS=-s nice ./build.sh gcc1
+  timeout: 4h
+  artifacts:
+    paths:
+      - ./prefix*
+      - ./gcc-ia16
+      - ./newlib-ia16
+      - ./libi86
+      - ./reenigne
+      - ./86sim
+    exclude:
+      # Do not exclude ./libi86/.git --- we may use it to derive a version no.
+      - ./*-ia16/.git
+      - ./elks/.git
+    expire_in: 2h
+build2:linux:
+  stage: build2
+  script:
+    - MAKEFLAGS=-s nice ./build.sh newlib
+  timeout: 4h
+  artifacts:
+    paths:
+      - ./prefix*
+      - ./gcc-ia16
+      - ./libi86
+      - ./reenigne
+      - ./86sim
+    exclude:
+      - ./*-ia16/.git
+      - ./elks/.git
+    expire_in: 2h
+build3:linux:
+  stage: build3
+  script:
+    - nice ./build.sh elks-libc elksemu
+    - nice ./build.sh libi86
+    - MAKEFLAGS=-s nice ./build.sh gcc2
+  timeout: 4h
+  artifacts:
+    paths:
+      - ./prefix*
+      - ./gcc-ia16
+      - ./reenigne
+      - ./86sim
+    exclude:
+      - ./*-ia16/.git
+      - ./elks/.git
+    expire_in: 2h
+build4:linux:
+  stage: build4
+  script:
+    - MAKEFLAGS=-s nice ./build.sh gcc2
+  timeout: 4h
+  artifacts:
+    paths:
+      - ./prefix*
+      - ./reenigne
+      - ./86sim
