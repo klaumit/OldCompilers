@@ -1,0 +1,290 @@
+dnl Copyright (c) 2021 TK Chia
+dnl
+dnl Redistribution and use in source and binary forms, with or without
+dnl modification, are permitted provided that the following conditions are
+dnl met:
+dnl
+dnl   * Redistributions of source code must retain the above copyright
+dnl     notice, this list of conditions and the following disclaimer.
+dnl   * Redistributions in binary form must reproduce the above copyright
+dnl     notice, this list of conditions and the following disclaimer in the
+dnl     documentation and/or other materials provided with the distribution.
+dnl   * Neither the name of the developer(s) nor the names of its
+dnl     contributors may be used to endorse or promote products derived from
+dnl     this software without specific prior written permission.
+dnl
+dnl THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS
+dnl IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED
+dnl TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A
+dnl PARTICULAR PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL THE COPYRIGHT
+dnl HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+dnl SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED
+dnl TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
+dnl PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
+dnl LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
+dnl NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+dnl SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+AT_BANNER([[<dos.h> tests (Borland compatibility)]])
+
+AT_SETUP([[bdos, bdosptr (Borland)]])
+AT_LIBI86_CHECK(dnl
+[[#define _BORLANDC_SOURCE
+#include <dos.h>
+int
+main (void)
+{
+#ifdef __MSDOS__
+  bdosptr (9, "Hello $(ignore this)", 0);
+  bdos (2, '$', 0);
+  bdos (2, 'f', 0);
+  bdos (2, 'r', 0);
+  bdos (2, 'o', 0);
+  bdos (2, 'm', 0);
+  bdos (2, '$', 0);
+  bdosptr (9, " bdos and bdosptr!\r\n$(and ignore this too)", 0);
+#else
+# error
+#endif
+  return 0;
+}]],[[Hello $from$ bdos and bdosptr!
+]])
+AT_CLEANUP
+
+AT_SETUP([[intdos (Borland)]])
+AT_LIBI86_CHECK_FOR_NEAR_DATA_MODEL_NONDPMIABLE(dnl
+[[#define _BORLANDC_SOURCE
+#include <dos.h>
+void abort (void);
+int
+main (void)
+{
+  union REGS regs;
+  int rv;
+#ifdef __MSDOS__
+  static char msg[] = "Hello from intdos!\r\n(ignore this part)";
+  memset (&regs, 0xf6, sizeof (regs));
+  regs.h.ah = 0x40;
+  regs.x.bx = 1;
+  regs.x.cx = 20;
+  regs.x.dx = FP_OFF (_CV_FP (msg));
+  rv = intdos (&regs, &regs);
+  if (rv != 20 || regs.x.cflag || (regs.x.flags & 0x0701) != 0x0200)
+    abort ();
+  return 0;
+#else
+# error
+#endif
+}]],[[Hello from intdos!
+]])
+AT_CLEANUP
+
+AT_SETUP([[intdosx (Borland)]])
+AT_LIBI86_CHECK_FOR_NONDPMIABLE(dnl
+[[#define _BORLANDC_SOURCE
+#include <dos.h>
+#include <string.h>
+#include <time.h>
+#ifndef __MSDOS__
+# error
+#endif
+void abort (void);
+const char msg1[] = "hello world ~\n";
+int
+main (void)
+{
+  union REGS r;
+  struct SREGS sr;
+  unsigned cookie = time (NULL);
+  memset (&r, 0xf6, sizeof (r));
+  memset (&sr, 0xf6, sizeof (sr));
+  r.h.ah = 0x40;
+  r.x.bx = 1;
+  r.x.cx = sizeof (msg1) - 1;
+  r.x.dx = FP_OFF (_CV_FP (msg1));
+  sr.ds = FP_SEG (_CV_FP (msg1));
+  sr.es = cookie;
+  if (intdosx (&r, &r, &sr) != sizeof (msg1) - 1
+      || r.x.ax != sizeof (msg1) - 1
+      || r.x.cflag || (r.x.flags & 0x0701) != 0x0200
+# ifndef __IA16_CMODEL_IS_FAR_TEXT
+      || sr.cs != __libi86_get_cs ()
+# endif
+      || sr.ss != __libi86_get_ss ()
+      || sr.ds != FP_SEG (_CV_FP (msg1)) || sr.es != cookie)
+    abort ();
+  return 0;
+}]],[[hello world ~
+]])
+AT_LIBI86_CHECK_FOR_SMALL_MODEL_OR_ABOVE_NONDPMIABLE(dnl
+[[#define _BORLANDC_SOURCE
+#include <dos.h>
+#include <string.h>
+#include <time.h>
+#ifndef __MSDOS__
+# error
+#endif
+void abort (void);
+__far const char msg1[] = "hello world ~\n";
+int
+main (void)
+{
+  union REGS r;
+  struct SREGS sr;
+  unsigned cookie = time (NULL);
+  memset (&r, 0xf6, sizeof (r));
+  memset (&sr, 0xf6, sizeof (sr));
+  r.h.ah = 0x40;
+  r.x.bx = 1;
+  r.x.cx = sizeof (msg1) - 1;
+  r.x.dx = FP_OFF (msg1);
+  sr.ds = FP_SEG (msg1);
+  sr.es = cookie;
+  if (intdosx (&r, &r, &sr) != sizeof (msg1) - 1
+      || r.x.ax != sizeof (msg1) - 1
+      || r.x.cflag || (r.x.flags & 0x0701) != 0x0200
+# ifndef __IA16_CMODEL_IS_FAR_TEXT
+      || sr.cs != __libi86_get_cs ()
+# endif
+      || sr.ss != __libi86_get_ss ()
+      || sr.ds != FP_SEG (msg1) || sr.es != cookie)
+    abort ();
+  return 0;
+}]],[[hello world ~
+]])
+AT_CLEANUP
+
+AT_SETUP([[peek, peekb]])
+AT_LIBI86_CHECK_FOR_NONDPMIABLE(dnl
+[[#define _BORLANDC_SOURCE
+#include <stdlib.h>
+#include <bios.h>
+#include <dos.h>
+int
+main (void)
+{
+  unsigned short kb = biosmemory ();
+  unsigned short hw = biosequip ();
+  if (kb != peek (0x0040, 0x0013))
+    abort ();
+  if ((unsigned char) hw != (unsigned char) peekb (0x0040, 0x0010))
+    abort ();
+  if ((unsigned char) (hw >> 8) != (unsigned char) peekb (0x0040, 0x0011))
+    abort ();
+  return 0;
+}]],[])
+AT_CLEANUP
+
+AT_SETUP([[poke, pokeb]])
+AT_LIBI86_CHECK(dnl
+[[#define _BORLANDC_SOURCE
+#include <stdlib.h>
+#include <dos.h>
+volatile unsigned x = 0xb3ac;
+int
+main (void)
+{
+  if (x != 0xb3ac)
+    abort ();
+  poke (__libi86_get_ss (), (unsigned) &x, 0x4ab8);
+  if (x != 0x4ab8)
+    abort ();
+  pokeb (__libi86_get_ss (), (unsigned) &x, 0xd2);
+  if (x != 0x4ad2)
+    abort ();
+  return 0;
+}]],[])
+AT_CLEANUP
+
+AT_SETUP([[keep]])
+AT_LIBI86_CHECK(dnl
+[[#define _BORLANDC_SOURCE
+#include <dos.h>
+void abort (void);
+int
+main (int argc, char **argv)
+{
+#ifdef __MSDOS__
+  if (argc)
+    keep (0, 0x10);
+  abort ();
+  return 1;
+#else
+# error
+#endif
+}]],[])
+AT_CLEANUP
+
+AT_SETUP([[inportb, outportb]])
+AT_LIBI86_CHECK_FOR_NONDPMIABLE(dnl
+[[#define _BORLANDC_SOURCE
+#include <dos.h>
+#include <stdlib.h>
+#ifndef __FAR
+# include <bios.h>
+#endif
+
+static unsigned char s_ocw1;
+
+static void do_abort (void)
+{
+  outportb (0x21, s_ocw1);
+  abort ();
+}
+
+static unsigned ticks (void)
+{
+#ifdef __FAR
+  return *(unsigned volatile __far *) 0x0040006cul;
+#else
+  long tv;
+  if (_bios_timeofday (_TIME_GETCLOCK, &tv) < 0)
+    do_abort ();
+  return (unsigned) tv;
+#endif
+}
+
+static void hlt (void)
+{
+#ifdef __GNUC__
+  __asm volatile ("hlt");
+#endif
+}
+
+int
+main (void)
+{
+  unsigned from, c1, c2;
+
+  s_ocw1 = inportb (0x21);
+
+  if ((s_ocw1 & 0x03) != 0x00)
+    abort ();
+
+  srand (ticks ());
+  c1 = 5000;
+  while (c1-- != 0)
+    {
+      outportb (0x21, 0xff);
+      from = ticks ();
+      c2 = rand() / (RAND_MAX / 100) + 1;
+      while (c2-- != 0)
+	{
+	  if (ticks () != from)
+	    do_abort ();
+        }
+      if (inportb (0x21) != 0xff)
+	do_abort ();
+
+      outportb (0x21, s_ocw1);
+      if (c1 % 200 == 0)
+	while (ticks () == from)
+	  hlt ();
+      if (inportb (0x21) != s_ocw1)
+	do_abort ();
+    }
+
+  return 0;
+}
+]],[])
+AT_CLEANUP

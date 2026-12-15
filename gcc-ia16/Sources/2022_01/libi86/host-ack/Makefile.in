@@ -1,0 +1,370 @@
+# Copyright (c) 2018--2021 TK Chia
+#
+# Redistribution and use in source and binary forms, with or without
+# modification, are permitted provided that the following conditions are
+# met:
+#
+#   * Redistributions of source code must retain the above copyright notice,
+#     this list of conditions and the following disclaimer.
+#   * Redistributions in binary form must reproduce the above copyright
+#     notice, this list of conditions and the following disclaimer in the
+#     documentation and/or other materials provided with the distribution.
+#   * Neither the name of the developer(s) nor the names of its contributors
+#     may be used to endorse or promote products derived from this software
+#     without specific prior written permission.
+#
+# THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS
+# IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO,
+# THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
+# PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL THE COPYRIGHT HOLDER OR
+# CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+# EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+# PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
+# PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
+# LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
+# NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+# SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+# Derived from libgloss/cr16/Makefile.in in Newlib.
+
+DESTDIR =
+srcdir = @srcdir@
+objdir = .
+srcroot = $(srcdir)/..
+objroot = $(objdir)/..
+VPATH = $(srcdir):$(srcroot)/common
+mkinstalldirs = $(SHELL) $(srcroot)/mkinstalldirs
+
+prefix = @prefix@
+
+host_alias = @host_alias@
+
+bindir = @bindir@
+libdir = @libdir@
+libi86_ackhost = @libi86_ackhost@
+tooldir = $(prefix)/share/ack/$(libi86_ackhost)
+
+ac_cv_have_decl_vsscanf = @ac_cv_have_decl_vsscanf@
+ac_cv_have_func_getcwd = @ac_cv_have_func_getcwd@
+
+INSTALL = @INSTALL@
+INSTALL_PROGRAM = @INSTALL_PROGRAM@
+INSTALL_DATA = @INSTALL_DATA@
+
+SHELL =	/bin/sh
+
+CC = @CC@
+
+AS = @AS@
+AR = @AR@
+LD = @LD@
+NM = @NM@
+AWK = @AWK@
+RANLIB = @RANLIB@
+PACKAGE_VERSION = @PACKAGE_VERSION@
+
+INSTALL_LIBS	= libi86.a
+INSTALL_HEADERS	= bios.h \
+		  conio.h \
+		  dir.h \
+		  direct.h \
+		  i86.h \
+		  share.h \
+		  libi86/stdio.h \
+		  libi86/stdlib.h \
+		  libi86/string.h \
+		  libi86/internal/bc-portio.h \
+		  libi86/internal/cdefs.h \
+		  libi86/internal/farptr.h \
+		  libi86/internal/graph.h \
+		  libi86/internal/portio.h \
+		  $(CLEAN_HEADERS) \
+		  $(DISTCLEAN_HEADERS)
+CLEAN_HEADERS	= libi86/config.h
+DISTCLEAN_HEADERS = libi86/internal/acconfig.h
+
+OBJS		= bios/bios-disk.o \
+		  bios/bios-equiplist.o \
+		  bios/bios-joystick.o \
+		  bios/bios-keybrd.o \
+		  bios/bios-memsize.o \
+		  bios/bios-printer.o \
+		  bios/bios-serialcom.o \
+		  bios/bios-timeofday.o \
+		  conio/cgets.o \
+		  conio/clreol.o \
+		  conio/clrscr.o \
+		  conio/cprintf.o \
+		  conio/cputs.o \
+		  conio/cscanf.o \
+		  conio/delline.o \
+		  conio/getch.o \
+		  conio/getche.o \
+		  conio/getpass.o \
+		  conio/gettextinfo.o \
+		  conio/gotoxy.o \
+		  conio/highvideo.o \
+		  conio/inp.o \
+		  conio/inpw.o \
+		  conio/insline.o \
+		  conio/kbhit.o \
+		  conio/libi86-bc-cgets.o \
+		  conio/libi86-bc-cprintf.o \
+		  conio/libi86-bc-cputs.o \
+		  conio/libi86-bc-cscanf.o \
+		  conio/libi86-bc-getche.o \
+		  conio/libi86-bc-putch.o \
+		  conio/libi86-bc-vcprintf.o \
+		  conio/libi86-bc-vcscanf.o \
+		  conio/libi86-con-in-fd.o \
+		  conio/libi86-con-name.o \
+		  conio/libi86-con-out-fd.o \
+		  conio/libi86-vid-bc-insdelline.o \
+		  conio/libi86-vid-bc-outmem-do.o \
+		  conio/libi86-ungetch-buf.o \
+		  conio/lowvideo.o \
+		  conio/normvideo.o \
+		  conio/outp.o \
+		  conio/outpw.o \
+		  conio/putch.o \
+		  conio/textattr.o \
+		  conio/textbackground.o \
+		  conio/textcolor.o \
+		  conio/textmode.o \
+		  conio/ungetch.o \
+		  conio/vcprintf.o \
+		  conio/vcscanf.o \
+		  conio/wherex.o \
+		  conio/wherey.o \
+		  conio/window.o \
+		  dir/searchpath.o \
+		  direct/getcwd.o \
+		  direct/getdcwd.o \
+		  direct/libi86-msdos-do-getdcwd.o \
+		  dos/bdos.o \
+		  dos/dos-allocmem.o \
+		  dos/dos-close.o \
+		  dos/dos-commit.o \
+		  dos/dos-creat.o \
+		  dos/dos-creatnew.o \
+		  dos/dos-findclose.o \
+		  dos/dos-findfirst.o \
+		  dos/dos-findnext.o \
+		  dos/dos-freemem.o \
+		  dos/dos-getdate.o \
+		  dos/dos-getdiskfree.o \
+		  dos/dos-getdrive.o \
+		  dos/dos-getfileattr.o \
+		  dos/dos-getftime.o \
+		  dos/dos-gettime.o \
+		  dos/dos-getvect.o \
+		  dos/dos-keep.o \
+		  dos/dos-open.o \
+		  dos/dos-read.o \
+		  dos/dos-setblock.o \
+		  dos/dos-setdate.o \
+		  dos/dos-setdrive.o \
+		  dos/dos-setfileattr.o \
+		  dos/dos-setftime.o \
+		  dos/dos-settime.o \
+		  dos/dos-write.o \
+		  dos/getdrive.o \
+		  dos/intdos.o \
+		  dos/intdosx.o \
+		  dos/libi86-bc-intdos.o \
+		  dos/libi86-bc-intdosx.o \
+		  dos/libi86-msdos-do-findfirst.o \
+		  dos/libi86-msdos-do-findnext.o \
+		  dos/libi86-msdos-do-open.o \
+		  dos/libi86-msdos-do-truename.o \
+		  dos/libi86-msdos-parse-to-fcb.o \
+		  dos/libi86-msdos-set-dta.o \
+		  dos/libi86-ret-einval.o \
+		  dos/libi86-ret-really-set-errno.o \
+		  dos/libi86-ret-set-errno.o \
+		  dos/peek.o \
+		  dos/peekb.o \
+		  dos/poke.o \
+		  dos/pokeb.o \
+		  dos-dbcs/dos-get-dbcs-lead-table.o \
+		  dos-dbcs/libi86-msdos-dbcs-lead-p.o \
+		  graph/clearscreen.o \
+		  graph/displaycursor.o \
+		  graph/gettextposition.o \
+		  graph/getvideomode.o \
+		  graph/libi86-bios-ds.o \
+		  graph/libi86-displaycursor-off.o \
+		  graph/libi86-displaycursor-on.o \
+		  graph/libi86-graph-state.o \
+		  graph/libi86-vid-get-curs-shape.o \
+		  graph/libi86-vid-int-0x10.o \
+		  graph/libi86-vid-outmem-do.o \
+		  graph/libi86-vid-get-and-adjust-rccoord.o \
+		  graph/libi86-vid-state.o \
+		  graph/outmem.o \
+		  graph/outtext.o \
+		  graph/scrolltextwindow.o \
+		  graph/setcolor.o \
+		  graph/settextcolor.o \
+		  graph/settextposition.o \
+		  graph/settextwindow.o \
+		  graph/setvideomode.o \
+		  i86/delay.o \
+		  i86/disable.o \
+		  i86/enable.o \
+		  i86/int86.o \
+		  i86/int86x.o \
+		  i86/intr.o \
+		  i86/intrf.o \
+		  i86/libi86-bc-int86.o \
+		  i86/libi86-bc-int86-do.o \
+		  i86/libi86-bc-int86x.o \
+		  i86/libi86-bc-int86x-do.o \
+		  i86/libi86-CV-FP.o \
+		  i86/libi86-get-cs.o \
+		  i86/libi86-get-flags.o \
+		  i86/libi86-get-ss.o \
+		  i86/libi86-int86-do.o \
+		  i86/libi86-int86x-do.o \
+		  i86/libi86-intr-dispatch.o \
+		  i86/libi86-intrf-do.o \
+		  i86/nosound.o \
+		  i86/segread.o \
+		  i86/sound.o \
+		  stdlib/libi86-get-osmajor-osminor.o \
+		  stdlib/libi86-get-psp.o \
+		  stdlib/libi86-ultoa-uldiv.o \
+		  stdlib/ltoa.o \
+		  stdlib/makepath.o \
+		  stdlib/splitpath.o \
+		  stdlib/ultoa.o \
+		  string/fmemcmp.o \
+		  string/fmemcpy.o \
+		  string/fmemmove.o \
+		  string/fstrlen.o \
+		  stdlib/fullpath.o \
+		  string/libi86-fmemmove-backward.o
+ifeq "no" "$(ac_cv_have_decl_vsscanf)"
+  OBJS		+= stdio/vsscanf.o
+endif
+ifeq "no" "$(ac_cv_have_func_getcwd)"
+  OBJS		+= direct/getcwd.o
+endif
+OBJ_SUBDIRS	= $(sort $(dir $(OBJS)))
+CFLAGS		= -O6 -S
+ASFLAGS		=
+# Headers we depend on when creating .o files; these do not include
+# libi86/config.h which is only generated after creating the library.
+HEADERS		= $(filter-out libi86/config.h,$(INSTALL_HEADERS)) \
+		  libi86/internal/dos.h \
+		  libi86/internal/sect.h \
+		  libi86/internal/struc.h
+BSP		= $(INSTALL_LIBS)
+
+# Host specific makefile fragment comes in here.
+@host_makefile_frag@
+
+CPPFLAGS += $(INCLUDES) -I. -I$(srcdir) -I$(srcroot)/common
+
+.PHONY: default
+default: all
+
+.PHONY: all
+all: $(INSTALL_LIBS) $(INSTALL_HEADERS)
+
+.PHONY: install
+install: $(INSTALL_LIBS) $(INSTALL_HEADERS)
+	$(mkinstalldirs) $(DESTDIR)$(tooldir)/include \
+			 $(DESTDIR)$(tooldir)/include/libi86 \
+			 $(DESTDIR)$(tooldir)/include/libi86/internal
+	set -e; \
+	d=$(DESTDIR)$(tooldir); \
+	for f in $(INSTALL_LIBS); do \
+	  if [ -f "$$f" ]; then \
+	    $(INSTALL_DATA) "$$f" "$$d/$$f"; \
+	  else \
+	    $(INSTALL_DATA) $(srcdir)/"$$f" "$$d/$$f"; \
+	  fi; \
+	done
+	set -e; \
+	d=$(DESTDIR)$(tooldir)/include; \
+	for f in $(INSTALL_HEADERS); do \
+	  if [ -f "$$f" ]; then \
+	    $(INSTALL_DATA) "$$f" "$$d/$$f"; \
+	  elif [ -f $(srcdir)/"$$f" ]; then \
+	    $(INSTALL_DATA) $(srcdir)/"$$f" "$$d/$$f"; \
+	  else \
+	    $(INSTALL_DATA) $(srcroot)/common/"$$f" "$$d/$$f"; \
+	  fi; \
+	done
+
+.PHONY: test doc info install-info clean-info
+test doc info install-info clean-info:
+
+.PHONY: clean mostlyclean
+clean mostlyclean: clean-here
+
+.PHONY: clean-here
+clean-here:
+	$(RM) $(BSP) $(CLEAN_HEADERS)
+	for d in . $(OBJ_SUBDIRS); do \
+		$(RM) "$$d"/a.out "$$d"/core "$$d"/*.[iox] "$$d"/*-test \
+		      "$$d"/*.srec "$$d"/*.dis "$$d"/*.hex; \
+	done
+	-rmdir libi86/internal libi86 $(OBJ_SUBDIRS)
+
+.PHONY: distclean maintainer-clean realclean
+distclean maintainer-clean realclean: clean
+	rm -f $(DISTCLEAN_HEADERS) Makefile \
+	      config.cache config.log config.status *~
+
+$(BSP): $(OBJS)
+	$(RM) $@
+	$(AR) qc $@ $+
+
+%.o: %.c $(HEADERS)
+	mkdir -p $(@D)
+	$(CC) $(CPPFLAGS) -U_BORLANDC_SOURCE $(CFLAGS) -c -o $@ $<
+
+# For debugging.
+%.s: %.c $(HEADERS)
+	mkdir -p $(@D)
+	$(CC) $(CPPFLAGS) -U_BORLANDC_SOURCE $(CFLAGS) -c.s -o $@ $<
+
+# We need this rule to override the next rule in case we do have a separate
+# conio/libi86-bc-*.c source file.
+conio/libi86-bc-%.o: conio/libi86-bc-%.c $(HEADERS)
+	mkdir -p $(@D)
+	$(CC) $(CPPFLAGS) $(CFLAGS) -c -o $@ $<
+
+conio/libi86-bc-%.o: conio/%.c $(HEADERS)
+	mkdir -p $(@D)
+	$(CC) $(CPPFLAGS) -D_BORLANDC_SOURCE $(CFLAGS) -c -o $@ $<
+
+dos/libi86-bc-%.o: dos/%.s $(HEADERS)
+	mkdir -p $(@D)
+	$(CC) $(CPPFLAGS) -D_BORLANDC_SOURCE $(CFLAGS) -c -o $@ $<
+
+i86/libi86-bc-%.o: i86/libi86-%.s $(HEADERS)
+	mkdir -p $(@D)
+	$(CC) $(CPPFLAGS) -D_BORLANDC_SOURCE $(CFLAGS) -c -o $@ $<
+
+i86/libi86-bc-%.o: i86/%.s $(HEADERS)
+	mkdir -p $(@D)
+	$(CC) $(CPPFLAGS) -D_BORLANDC_SOURCE $(CFLAGS) -c -o $@ $<
+
+%.o: %.s $(HEADERS)
+	mkdir -p $(@D)
+	$(CC) $(CPPFLAGS) -U_BORLANDC_SOURCE $(CFLAGS) $(ASFLAGS) -c -o $@ $<
+
+libi86/config.h: make-config.sh $(BSP)
+	mkdir -p $(@D)
+	NM='$(NM)' AWK='$(AWK)' PACKAGE_VERSION='$(PACKAGE_VERSION)' \
+	  $(SHELL) $< $(BSP) >$@.tmp
+	mv $@.tmp $@
+
+Makefile: Makefile.in config.status @host_makefile_frag_path@
+	$(SHELL) config.status
+
+config.status: configure
+	$(SHELL) config.status --recheck

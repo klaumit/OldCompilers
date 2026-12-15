@@ -1,0 +1,77 @@
+dnl Copyright (c) 2021 TK Chia
+dnl
+dnl Redistribution and use in source and binary forms, with or without
+dnl modification, are permitted provided that the following conditions are
+dnl met:
+dnl
+dnl   * Redistributions of source code must retain the above copyright
+dnl     notice, this list of conditions and the following disclaimer.
+dnl   * Redistributions in binary form must reproduce the above copyright
+dnl     notice, this list of conditions and the following disclaimer in the
+dnl     documentation and/or other materials provided with the distribution.
+dnl   * Neither the name of the developer(s) nor the names of its
+dnl     contributors may be used to endorse or promote products derived from
+dnl     this software without specific prior written permission.
+dnl
+dnl THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS
+dnl IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED
+dnl TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A
+dnl PARTICULAR PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL THE COPYRIGHT
+dnl HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+dnl SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED
+dnl TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
+dnl PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
+dnl LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
+dnl NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+dnl SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+AT_BANNER([[<direct.h> tests]])
+
+AT_SETUP([[_getcwd, _getdcwd]])
+AT_LIBI86_CHECK(dnl
+[[#include <direct.h>
+#include <stdio.h>
+#include <string.h>
+#include <libi86/stdlib.h>
+int
+main (void)
+{
+  char cwd1[_MAX_PATH], *cwd2, cwd3[_MAX_PATH], *cwd4, cwd5[3];
+  if (_getcwd (cwd1, sizeof cwd1) != cwd1)
+    abort ();
+  puts ("1 OK");
+  cwd2 = _getcwd (NULL, _MAX_PATH);
+  if (! cwd2)
+    abort ();
+  puts ("2 OK");
+  if (strcmp (cwd1, cwd2) != 0)
+    abort ();
+  puts ("3 OK");
+  if (_getdcwd (0, cwd3, sizeof cwd3) != cwd3)
+    abort ();
+  puts ("4 OK");
+  if (strcmp (cwd1, cwd3) != 0)
+    abort ();
+  puts ("5 OK");
+  cwd4 = _getdcwd (0, NULL, _MAX_PATH);
+  if (! cwd4)
+    abort ();
+  puts ("6 OK");
+  if (strcmp (cwd1, cwd4) != 0)
+    abort ();
+  puts ("7 OK");
+  if (_getdcwd (0, cwd5, sizeof cwd5) != NULL)
+    abort ();
+  puts ("8 OK");
+  return 0;
+}]],dnl
+[[1 OK
+2 OK
+3 OK
+4 OK
+5 OK
+6 OK
+7 OK
+8 OK
+]])
+AT_CLEANUP

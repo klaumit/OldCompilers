@@ -1,0 +1,203 @@
+dnl Copyright (c) 2019--2021 TK Chia
+dnl
+dnl Redistribution and use in source and binary forms, with or without
+dnl modification, are permitted provided that the following conditions are
+dnl met:
+dnl
+dnl   * Redistributions of source code must retain the above copyright
+dnl     notice, this list of conditions and the following disclaimer.
+dnl   * Redistributions in binary form must reproduce the above copyright
+dnl     notice, this list of conditions and the following disclaimer in the
+dnl     documentation and/or other materials provided with the distribution.
+dnl   * Neither the name of the developer(s) nor the names of its
+dnl     contributors may be used to endorse or promote products derived from
+dnl     this software without specific prior written permission.
+dnl
+dnl THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS
+dnl IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED
+dnl TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A
+dnl PARTICULAR PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL THE COPYRIGHT
+dnl HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+dnl SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED
+dnl TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
+dnl PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
+dnl LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
+dnl NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+dnl SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+AT_BANNER([[<libi86/string.h> tests]])
+
+AT_SETUP([[_fmemcmp]])
+AT_LIBI86_CHECK(dnl
+[[#include <i86.h>
+#include <stdint.h>
+#include <libi86/stdlib.h>
+#include <libi86/string.h>
+extern void abort (void);
+int
+main (void)
+{
+  static const uint8_t psp_sig[] = { 0xcd, 0x20 },
+		       blah1[] = { 0xff, 0x00 }, blah2[] = { 0x00, 0xff },
+		       blah3[] = { 0x80, 0x80 },
+		       blah4[] = { 0xcd, 0x20, 0x00 },
+		       blah5[] = { 0xcd, 0x20, 0xff },
+		       blah6[] = { 0x80, 0x80, 0x80 },
+		       blah7[] = { 0xff }, blah8[] = { 0x00 },
+		       blah9[] = { 0xcd };
+  if (_fmemcmp (MK_FP (_psp, 0), _CV_FP (psp_sig), sizeof psp_sig) != 0)
+    abort ();
+  if (_fmemcmp (MK_FP (_psp, 0), _CV_FP (blah1), sizeof blah1) >= 0)
+    abort ();
+  if (_fmemcmp (MK_FP (_psp, 0), _CV_FP (blah2), sizeof blah2) <= 0)
+    abort ();
+  if (_fmemcmp (MK_FP (_psp, 0), _CV_FP (blah3), sizeof blah3) <= 0)
+    abort ();
+  if (_fmemcmp (_CV_FP (blah4), MK_FP (_psp, 0), sizeof blah4) > 0)
+    abort ();
+  if (_fmemcmp (_CV_FP (blah5), MK_FP (_psp, 0), sizeof blah5) < 0)
+    abort ();
+  if (_fmemcmp (_CV_FP (blah6), MK_FP (_psp, 0), sizeof blah6) >= 0)
+    abort ();
+  if (_fmemcmp (MK_FP (_psp, 0), _CV_FP (blah7), sizeof blah7) >= 0)
+    abort ();
+  if (_fmemcmp (MK_FP (_psp, 0), _CV_FP (blah8), sizeof blah8) <= 0)
+    abort ();
+  if (_fmemcmp (MK_FP (_psp, 0), _CV_FP (blah9), sizeof blah9) != 0)
+    abort ();
+  /* Beware of corner cases... */
+  if (_fmemcmp (_CV_FP (blah1), MK_FP (_psp, 0), 0) != 0)
+    abort ();
+  return 0;
+}]],[])
+AT_CLEANUP
+
+AT_SETUP([[_fmemcpy]])
+AT_LIBI86_CHECK(dnl
+[[#include <i86.h>
+#include <unistd.h>
+#include <libi86/string.h>
+const char foo[] = "hello!!!", bar[] = "world ";
+char baz[14];
+int
+main (void)
+{
+  _fmemcpy (_CV_FP (baz), _CV_FP (bar), 6);
+  _fmemcpy (_CV_FP (baz + 6), _CV_FP (foo), 8);
+  write (1, baz, sizeof (baz));
+  write (1, "\n", 1);
+  return 0;
+}]],[[world hello!!!
+]])
+AT_LIBI86_CHECK_FOR_SMALL_MODEL_OR_ABOVE_NONDPMIABLE(dnl
+[[#include <dos.h>
+#include <stdlib.h>
+#include <unistd.h>
+#include <libi86/string.h>
+__far const char foo[] = "hello!!!", bar[] = "world ";
+__far char baz[14];
+int
+main (void)
+{
+  union REGS inr, outr;
+  struct SREGS sr;
+  _fmemcpy (baz, bar, 6);
+  _fmemcpy (baz + 6, foo, 8);
+#ifdef __MSDOS__
+  inr.h.ah = 0x40;
+  inr.w.bx = 1;
+  inr.w.cx = sizeof (baz);
+  inr.w.dx = FP_OFF (baz);
+  sr.ds = FP_SEG (baz);
+  if (intdosx (&inr, &outr, &sr) != sizeof (baz)
+      || outr.w.ax != sizeof (baz))
+    abort ();
+  write (1, "\n", 1);
+  return 0;
+#else
+# error
+#endif
+}]],[[world hello!!!
+]])
+AT_LIBI86_CHECK_FOR_SMALL_MODEL_OR_ABOVE_NONDPMIABLE(dnl
+[[#include <unistd.h>
+#include <libi86/string.h>
+__far const char foo[] = "hello!!!", bar[] = "world ";
+char baz[14];
+int
+main (void)
+{
+  _fmemcpy (baz, bar, 6);
+  _fmemcpy (baz + 6, foo, 8);
+  write (1, baz, sizeof (baz));
+  write (1, "\n", 1);
+  return 0;
+}]],[[world hello!!!
+]])
+AT_CLEANUP
+
+AT_SETUP([[_fmemmove]])
+AT_LIBI86_CHECK(dnl
+[[#include <i86.h>
+#include <unistd.h>
+#include <libi86/string.h>
+const char foo[] = "!hello!!!\n\n";
+char bar[11];
+int
+main (void)
+{
+  _fmemmove (_CV_FP (foo + 1), _CV_FP (foo), 9);
+  _fmemcpy (_CV_FP (bar), _CV_FP (foo), 11);
+  write (1, bar, 11);
+  return 0;
+}]],[[!!hello!!!
+]])
+AT_LIBI86_CHECK_FOR_SMALL_MODEL_OR_ABOVE_NONDPMIABLE(dnl
+[[#include <unistd.h>
+#include <libi86/string.h>
+const char __far foo[] = "!hello!!!\n\n";
+char bar[11];
+int
+main (void)
+{
+  _fmemmove (foo + 1, foo, 9);
+  _fmemcpy (bar, foo, 11);
+  write (1, bar, 11);
+  return 0;
+}]],[[!!hello!!!
+]])
+AT_CLEANUP
+
+AT_SETUP([[_fstrlen]])
+AT_LIBI86_CHECK(dnl
+[[#include <i86.h>
+#include <stdlib.h>
+#include <libi86/string.h>
+const char foo[] = "hello world", bar[] = "", baz[] = "!";
+int
+main (void)
+{
+  if (_fstrlen (_CV_FP (foo)) != 11)
+    abort ();
+  if (_fstrlen (_CV_FP (bar)) != 0)
+    abort ();
+  if (_fstrlen (_CV_FP (baz)) != 1)
+    abort ();
+  return 0;
+}]],[])
+AT_LIBI86_CHECK_FOR_SMALL_MODEL_OR_ABOVE_NONDPMIABLE(dnl
+[[#include <unistd.h>
+#include <libi86/string.h>
+__far const char foo[] = "hello world", bar[] = "", baz[] = "!";
+int
+main (void)
+{
+  if (_fstrlen (foo) != 11)
+    abort ();
+  if (_fstrlen (bar) != 0)
+    abort ();
+  if (_fstrlen (baz) != 1)
+    abort ();
+  return 0;
+}]],[])
+AT_CLEANUP

@@ -1,0 +1,250 @@
+dnl Copyright (c) 2020 TK Chia
+dnl
+dnl Redistribution and use in source and binary forms, with or without
+dnl modification, are permitted provided that the following conditions are
+dnl met:
+dnl
+dnl   * Redistributions of source code must retain the above copyright
+dnl     notice, this list of conditions and the following disclaimer.
+dnl   * Redistributions in binary form must reproduce the above copyright
+dnl     notice, this list of conditions and the following disclaimer in the
+dnl     documentation and/or other materials provided with the distribution.
+dnl   * Neither the name of the developer(s) nor the names of its
+dnl     contributors may be used to endorse or promote products derived from
+dnl     this software without specific prior written permission.
+dnl
+dnl THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS
+dnl IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED
+dnl TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A
+dnl PARTICULAR PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL THE COPYRIGHT
+dnl HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+dnl SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED
+dnl TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
+dnl PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
+dnl LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
+dnl NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+dnl SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+AT_BANNER([[<graph.h> tests]])
+
+AT_SETUP([[_setvideomode, _getvideomode]])
+AT_LIBI86_CHECK(dnl
+[[#include <stdio.h>
+#include <stdlib.h>
+#include <graph.h>
+#ifdef __GNUC__
+__attribute__ ((noinline))
+#endif
+static void
+do_abort (unsigned line, short r)
+{
+  _setvideomode (_DEFAULTMODE);
+  printf ("%u: r == %hd\n", line, r);
+  fflush (stdout);
+  abort ();
+}
+int
+main (void)
+{
+  short m = _getvideomode ();
+  short r = _setvideomode (_TEXTC40);
+  switch (r)
+    {
+    case 25:
+      m = _TEXTC40;
+      /* fall through */
+    case 0:
+      if (_getvideomode () != m)
+	do_abort (__LINE__, r);
+      break;
+    default:
+      do_abort (__LINE__, r);
+    }
+  r = _setvideomode (_TEXTMONO);
+  switch (r)
+    {
+    case 25:
+      m = _TEXTMONO;
+      /* fall through */
+    case 0:
+      if (_getvideomode () != m)
+	do_abort (__LINE__, r);
+      break;
+    default:
+      do_abort (__LINE__, r);
+    }
+  r = _setvideomode (_MRES4COLOR);
+  switch (r)
+    {
+    case 25:
+      m = _MRES4COLOR;
+      /* fall through */
+    case 0:
+      if (_getvideomode () != m)
+	do_abort (__LINE__, r);
+      break;
+    default:
+      do_abort (__LINE__, r);
+    }
+  r = _setvideomode (_VRES16COLOR);
+  switch (r)
+    {
+    case 30:
+      m = _VRES16COLOR;
+      /* fall through */
+    case 0:
+      if (_getvideomode () != m)
+	do_abort (__LINE__, r);
+      break;
+    default:
+      do_abort (__LINE__, r);
+    }
+  r = _setvideomode (_VRES256COLOR);
+  switch (r)
+    {
+    case 30:
+      m = _VRES256COLOR;
+      /* fall through */
+    case 0:
+      if (_getvideomode () != m)
+	do_abort (__LINE__, r);
+      break;
+    default:
+      do_abort (__LINE__, r);
+    }
+  r = _setvideomode (_DEFAULTMODE);
+#if 0  /* FIXME: this part fails under dosemu 1.4.0.8.  */
+  if (! r)
+    abort ();
+#endif
+  return 0;
+}]],[])
+AT_CLEANUP
+
+AT_SETUP([[_outmem, _scrolltextwindow]])
+AT_LIBI86_CHECK_CONSOLE(dnl
+[[#include <graph.h>
+#include <i86.h>
+int
+main (void)
+{
+  _outmem (_CV_FP ("hello\a"), 6);
+  _scrolltextwindow (_GSCROLLDOWN);
+  _outmem (_CV_FP ("world \b!\n"), 9);
+  return 0;
+}]],[[      world ~010!~012
+hello~007
+]])
+AT_CLEANUP
+
+AT_SETUP([[_outtext]])
+AT_LIBI86_CHECK_CONSOLE(dnl
+[[#include <graph.h>
+#include <i86.h>
+int
+main (void)
+{
+  _outtext (_CV_FP ("hello\a\nWorld?\b!\rw"));
+  return 0;
+}]],[[hello~007
+world?~010!
+]])
+AT_CLEANUP
+
+AT_SETUP([[_clearscreen, _gettextposition, _settextwindow]])
+AT_LIBI86_CHECK_CONSOLE(dnl
+[[#include <graph.h>
+#include <i86.h>
+#include <stdlib.h>
+int
+main (void)
+{
+  struct rccoord coord = _gettextposition ();
+  if (coord.row != 1 || coord.col != 1)
+    abort ();
+
+  _outtext (_CV_FP ("hello\n..."));
+  coord = _gettextposition ();
+  if (coord.row != 2 || coord.col != 4)
+    abort ();
+
+  _clearscreen (_GVIEWPORT);
+  /* _GVIEWPORT should not move the cursor */
+  coord = _gettextposition ();
+  if (coord.row != 2 || coord.col != 4)
+    abort ();
+
+  _outtext (_CV_FP ("world!"));
+  coord = _gettextposition ();
+  if (coord.row != 2 || coord.col != 10)
+    abort ();
+
+  _settextwindow (2, 4, 6, 8);
+  coord = _gettextposition ();
+  if (coord.row != 1 || coord.col != 1)
+    abort ();
+
+  _outtext (_CV_FP ("world?"));
+  coord = _gettextposition ();
+  if (coord.row != 2 || coord.col != 2)
+    abort ();
+
+  _clearscreen (_GCLEARSCREEN);
+  /*
+   * _GCLEARSCREEN should clear the whole _screen_, and move the cursor to
+   * the start of the text _window_.
+   */
+  coord = _gettextposition ();
+  if (coord.row != 1 || coord.col != 1)
+    abort ();
+
+  _outtext (_CV_FP ("world-@"));
+  coord = _gettextposition ();
+  if (coord.row != 2 || coord.col != 3)
+    abort ();
+
+  return 0;
+}]],[[
+   world
+   -@
+]])
+AT_CLEANUP
+
+AT_SETUP([[_displaycursor]])
+AT_LIBI86_CHECK_CONSOLE(dnl
+[[#include <graph.h>
+#include <i86.h>
+int
+main (void)
+{
+  _setvideomode (_MRES4COLOR);
+  _displaycursor (_GCURSOROFF);
+  _outtext (_CV_FP ("hola!"));
+  return 0;
+}]],[[hola!
+]])
+AT_LIBI86_CHECK_CONSOLE(dnl
+[[#include <graph.h>
+#include <i86.h>
+int
+main (int argc, char **argv)
+{
+  _setvideomode (_MRES4COLOR);
+  _displaycursor (_GCURSORON);
+  _outtext (_CV_FP ("hola!!"));
+  return 0;
+}]],[[hola!!
+]])
+AT_LIBI86_CHECK_CONSOLE(dnl
+[[#include <graph.h>
+#include <i86.h>
+int
+main (int argc, char **argv)
+{
+  _setvideomode (_MRES4COLOR);
+  _displaycursor (argc > 1 ? _GCURSORON : _GCURSOROFF);
+  _outtext (_CV_FP ("hola!!!"));
+  return 0;
+}]],[[hola!!!
+]])
+AT_CLEANUP
