@@ -1,0 +1,205 @@
+dnl Copyright (c) 2018--2023 TK Chia
+dnl
+dnl Redistribution and use in source and binary forms, with or without
+dnl modification, are permitted provided that the following conditions are
+dnl met:
+dnl
+dnl   * Redistributions of source code must retain the above copyright
+dnl     notice, this list of conditions and the following disclaimer.
+dnl   * Redistributions in binary form must reproduce the above copyright
+dnl     notice, this list of conditions and the following disclaimer in the
+dnl     documentation and/or other materials provided with the distribution.
+dnl   * Neither the name of the developer(s) nor the names of its
+dnl     contributors may be used to endorse or promote products derived from
+dnl     this software without specific prior written permission.
+dnl
+dnl THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS
+dnl IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED
+dnl TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A
+dnl PARTICULAR PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL THE COPYRIGHT
+dnl HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+dnl SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED
+dnl TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
+dnl PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
+dnl LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
+dnl NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+dnl SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+AT_BANNER([[<conio.h> tests]])
+
+AT_SETUP([[cprintf, cputs]])
+AT_LIBI86_CHECK_CONSOLE(dnl
+[[#include <conio.h>
+int
+main (int argc, char **argv)
+{
+  cputs ("hello ");
+  cprintf ("%s%c...\n\n...with argc == %#x", "world", (int) '!', argc);
+  cputs ("\n");
+  return 0;
+}]],[[hello world!...
+
+...with argc == 0x1
+]])
+dnl FIXME: fails on GitLab CI or GitHub CI + ACK.
+if test yes = "$ac_compiler_gnu"; then
+AT_LIBI86_CHECK_CONSOLE(dnl
+[[#include <math.h>
+#include <conio.h>
+int
+main (int argc, char **argv)
+{
+  cprintf ("hello %f\n", argc * acos (-1.));
+  return 0;
+}]],[[hello 3.141593
+]])
+fi
+AT_CLEANUP
+
+AT_SETUP([[getch, getche, kbhit, ungetch]])
+AT_LIBI86_CHECK_CONSOLE(dnl
+[[#include <conio.h>
+int
+main (int argc, char **argv)
+{
+  int c = getch ();
+  cprintf ("getch () = %#x\n", c);
+  c = getch ();
+  cprintf ("getch () = %#x\n", c);
+  c = getche ();
+  cprintf ("getche () = %#x\n", c);
+  ungetch ((int) '@');
+  cprintf ("kbhit () = %s\n", kbhit () ? "true" : "false");
+  c = getche ();
+  cprintf ("getche () = %#x\n", c);
+  cprintf ("kbhit () = %s\n", kbhit () ? "true" : "false");
+  return 0;
+}]],[[getch () = 0
+getch () = 0x3f
+!getche () = 0x21
+kbhit () = true
+@getche () = 0x40
+kbhit () = false
+]],[AT_LIBI86_PRESTROKE([\F5;!])])
+AT_CLEANUP
+
+AT_SETUP([cgets, cscanf])
+AT_LIBI86_CHECK_CONSOLE(dnl
+[[#include <conio.h>
+#include <string.h>
+void abort (void);
+int
+main (int argc, char **argv)
+{
+  char buf[] = { 7, 0xf6, 0xf6, 0xf6, 0xf6, 0xf6, 0xf6, 0xf6, 0xf6 };
+  static const char expect_buf[] = { 7, 5, 'f', 'o', 'b', 'a', 'z', 0 };
+  int a = (int) 0xf6f6;
+  long b = (long) 0xe5e5e5e5;
+  if (cgets (buf) != buf + 2)
+    abort ();
+  if (memcmp (buf, expect_buf, sizeof expect_buf) != 0)
+    abort ();
+  putch ('\n');
+  if (cscanf ("%d/%ld", &a, &b) != 2)
+    abort ();
+  if (a != 12345 || b != -67890L)
+    abort ();
+  return 0;
+}]],[[fobaz
+12345/-67890
+]],[AT_LIBI86_PRESTROKE([\bfoobarr\b\b\b\bbaz\r\b12345/-5\b678901\b\r])])
+AT_CLEANUP
+
+AT_SETUP([[inp, outp]])
+AT_LIBI86_CHECK_DOS_FOR_NONDOSX(dnl
+[[#include <conio.h>
+#include <stdio.h>
+#include <stdlib.h>
+#ifndef __FAR
+# include <bios.h>
+#endif
+
+static unsigned char s_ocw1;
+
+static void do_abort (const char *msg)
+{
+  outp (0x21, s_ocw1);
+  fputs (msg, stderr);
+  fputc ('\n', stderr);
+  abort ();
+}
+
+static unsigned ticks (void)
+{
+#ifdef __FAR
+  return *(unsigned volatile __far *) 0x0040006cul;
+#else
+  long tv;
+  if (_bios_timeofday (_TIME_GETCLOCK, &tv) < 0)
+    do_abort ("cannot get time");
+  return (unsigned) tv;
+#endif
+}
+
+static void hlt (void)
+{
+#ifdef __GNUC__
+  __asm volatile ("hlt");
+#endif
+}
+
+int
+main (void)
+{
+  unsigned from, c1, c2;
+
+  s_ocw1 = inp (0x21);
+
+  /* Check that the PIC 1 interrupt mask given by the output control word 1
+     (OCW1) does not have either IRQ 0 or IRQ 1 disabled.  */
+  if ((s_ocw1 & 0x03) != 0x00)
+    do_abort ("IRQ 0 or IRQ 1 disabled at startup");
+
+  srand (ticks ());
+  c1 = 5000;
+  while (c1-- != 0)
+    {
+      outp (0x21, 0xff);
+      /* Check that the handler for the timer interrupt (IRQ 0) cannot
+	 update the tick count, when IRQs 0--7 are disabled.  */
+      from = ticks ();
+      c2 = rand() / (RAND_MAX / 100) + 1;
+      while (c2-- != 0)
+	{
+	  if (ticks () != from)
+	    do_abort ("bogus timer advance #1");
+        }
+      if (inp (0x21) != 0xff)
+	do_abort ("OCW1 mismatch #1");
+
+      outp (0x21, s_ocw1 | 0x01);
+      /* Check that the IRQ 0 handler cannot update the tick count when IRQ
+	 0 is disabled.  */
+      c2 = rand() / (RAND_MAX / 100) + 1;
+      while (c2-- != 0)
+	{
+	  if (ticks () != from)
+	    do_abort ("bogus timer advance #2");
+        }
+      if (inp (0x21) != (s_ocw1 | 0x01))
+	do_abort ("OCW1 mismatch #2");
+
+      /* Allow IRQs 0--7 for a while.  Every now and then, also wait for the
+	 timer tick count to get updated.  */
+      outp (0x21, s_ocw1);
+      if (c1 % 200 == 0)
+	while (ticks () == from)
+	  hlt ();
+      if (inp (0x21) != s_ocw1)
+	do_abort ("OCW1 mismatch #3");
+    }
+
+  return 0;
+}
+]],[])
+AT_CLEANUP

@@ -1,0 +1,360 @@
+dnl Copyright (c) 2018--2023 TK Chia
+dnl
+dnl Redistribution and use in source and binary forms, with or without
+dnl modification, are permitted provided that the following conditions are
+dnl met:
+dnl
+dnl   * Redistributions of source code must retain the above copyright
+dnl     notice, this list of conditions and the following disclaimer.
+dnl   * Redistributions in binary form must reproduce the above copyright
+dnl     notice, this list of conditions and the following disclaimer in the
+dnl     documentation and/or other materials provided with the distribution.
+dnl   * Neither the name of the developer(s) nor the names of its
+dnl     contributors may be used to endorse or promote products derived from
+dnl     this software without specific prior written permission.
+dnl
+dnl THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS
+dnl IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED
+dnl TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A
+dnl PARTICULAR PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL THE COPYRIGHT
+dnl HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+dnl SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED
+dnl TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
+dnl PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
+dnl LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
+dnl NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+dnl SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+AT_BANNER([[<bios.h> tests]])
+
+AT_SETUP([[_bios_memsize]])
+AT_LIBI86_CHECK_DOS_CXX(dnl
+[[#include <stdlib.h>
+#include <bios.h>
+#ifndef __cplusplus
+# error
+#endif
+int main (void)
+{
+  unsigned short kb = _bios_memsize (), kb2;
+  __asm ("{movw %1:0x13, %0|mov %0, %1:0x13}"
+	 : "=r" (kb2)
+	 : "Q" (__builtin_ia16_selector (0x40)));
+  if (kb != kb2)
+    abort ();
+  return 0;
+}]],[])
+AT_LIBI86_CHECK_DOS_FOR_NONDOSX(dnl
+[[#include <stdlib.h>
+#include <bios.h>
+#ifdef __GNUC__
+static unsigned get_cs (void)
+{
+  unsigned v;
+  __asm volatile ("{movw %%cs, %0|mov %0, cs}" : "=r" (v));
+  return v;
+}
+static unsigned get_ss (void)
+{
+  unsigned v;
+  __asm volatile ("{movw %%ss, %0|mov %0, ss}" : "=r" (v));
+  return v;
+}
+#endif
+int main (void)
+{
+  unsigned short kb = _bios_memsize ();
+  if (kb <= 1 || kb >= 1024)
+    abort ();
+#ifdef __FAR
+  if (kb != * (unsigned short __far *) 0x00400013ul)
+    abort ();
+#endif
+#ifdef __GNUC__
+  if (get_cs () >= 0x40u * kb)
+    abort ();
+  if (get_ss () >= 0x40u * kb)
+    abort ();
+#endif
+  return 0;
+}]],[])
+AT_CLEANUP
+
+AT_SETUP([[_bios_equiplist]])
+AT_LIBI86_CHECK_DOS_FOR_NONDOSX(dnl
+[[#include <stdlib.h>
+#include <bios.h>
+int main (void)
+{
+  unsigned short hw = _bios_equiplist ();
+#ifdef __FAR
+  if (hw != * (unsigned short __far *) 0x00400010ul)
+    abort ();
+#endif
+  return 0;
+}]],[])
+AT_CLEANUP
+
+AT_SETUP([[_bios_keybrd]])
+dnl FIXME: dosemu 1.4.0.8 with `-input ...' and a DPMI program crashes with
+dnl "ERROR: do_call_back() executed within the signal context!", and it
+dnl seems non-trivial to work around this problem.  For now, turn off the
+dnl _bios_keybrd (.) tests that involve DPMI.  -- tkchia 20190519
+AT_LIBI86_CHECK_DOS_CONSOLE_FOR_NONDOSX(dnl
+[[#include <stdlib.h>
+#include <unistd.h>
+#include <bios.h>
+int main (void)
+{
+  if (_bios_keybrd (_KEYBRD_READ) != 0x3f00u)
+    abort ();
+  if (_bios_keybrd (_NKEYBRD_READ) != 0x4100u)
+    abort ();
+  while (! _bios_keybrd (_KEYBRD_READY));
+  if (_bios_keybrd (_KEYBRD_READ) % 0x100u != (unsigned short) 'a')
+    abort ();
+  while (! _bios_keybrd (_NKEYBRD_READY));
+  if (_bios_keybrd (_NKEYBRD_READ) % 0x100u != (unsigned short) 'A')
+    abort ();
+  if (_bios_keybrd (_NKEYBRD_READ) % 0x100u != (unsigned short) '!')
+    abort ();
+  if (_bios_keybrd (_KEYBRD_READ) != 0x2300u)
+    abort ();
+  if (_bios_keybrd (_KEYBRD_READY)
+      || _bios_keybrd (_NKEYBRD_READY))
+    abort ();
+  return 0;
+}]],[],[AT_LIBI86_PRESTROKE([\F5;\F7;\p30;a\p30;A!\Ah])])
+AT_CLEANUP
+
+AT_SETUP([[_bios_disk]])
+AT_LIBI86_CHECK_DOS_FOR_NONDOSX(dnl
+[[#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+#include <bios.h>
+#include <i86.h>
+
+#define MAX_SECT_SHIFT 7
+#define BYTES_PER_SECT(shift) ((size_t) 0x80 << (shift))
+#define MIN_BYTES_PER_SECT BYTES_PER_SECT (0)
+#define MAX_BYTES_PER_SECT BYTES_PER_SECT (MAX_SECT_SHIFT)
+#define EXTRA 0x40
+
+int
+main (void)
+{
+  static const unsigned char drives[] = { 0x00, 0x80, 0x01, 0x81 };
+  static unsigned char buf1[MAX_BYTES_PER_SECT + EXTRA],
+		       buf2[MAX_BYTES_PER_SECT + EXTRA];
+  unsigned i, j, k;
+  unsigned char status;
+  struct diskinfo_t di;
+
+  for (i = 0; i < sizeof drives; ++i)
+    {
+      unsigned char drive = drives[i];
+
+      memset (&di, 0xf6, sizeof di);
+      di.drive = drive;
+      status = _bios_disk (_DISK_RESET, &di) >> 8;
+      if (di.drive != drive)
+	abort ();
+
+#ifdef _LIBI86_INTERNAL_TEST_UNDERLYING
+      /*
+       * Enable this check only if we are trying to stress-test the
+       * underlying DOS implementation or emulation.
+       *
+       * dosbox version 0.74-3 and dosemu 1.x do not implement int $0x13
+       * function $0x01 correctly. :-(  QEMU with SeaBIOS does get it right,
+       * though.  Recent versions of dosemu2 also have this fixed.
+       *	-- tkchia 20201024
+       */
+      if (_bios_disk (_DISK_STATUS, &di) >> 8 != status)
+	abort ();
+#endif
+
+      memset (buf1, 0x41, sizeof buf1);
+      memset (buf2, 0xcc, sizeof buf2);
+      di.head = di.track = 0;
+      di.sector = di.nsectors = 1;
+      di.buffer = _CV_FP (buf1);
+      j = 5;
+      do
+	{
+	  status = _bios_disk (_DISK_READ, &di) >> 8;
+	  if (di.drive != drive || di.head != 0 || di.track != 0
+	      || di.sector != 1 || di.nsectors != 1
+	      || ! _FP_EQ (di.buffer, _CV_FP (buf1)))
+	    abort ();
+
+	  for (k = 0; k < EXTRA; ++k)
+	    if (buf1[MAX_BYTES_PER_SECT + k] != 0x41)
+	      abort ();
+
+	  if (status != 0)
+	    _bios_disk (_DISK_RESET, &di);
+	}
+      while (--j != 0 && status != 0);
+      if (status != 0)
+	continue;
+
+      di.buffer = _CV_FP (buf2);
+      j = 5;
+      do
+	{
+	  status = _bios_disk (_DISK_READ, &di) >> 8;
+	  if (di.drive != drive || di.head != 0 || di.track != 0
+	      || di.sector != 1 || di.nsectors != 1
+	      || ! _FP_EQ (di.buffer, _CV_FP (buf2)))
+	    abort ();
+
+	  for (k = 0; k < EXTRA; ++k)
+	    if (buf2[MAX_BYTES_PER_SECT + k] != 0xcc)
+	      abort ();
+
+	  if (status != 0)
+	    _bios_disk (_DISK_RESET, &di);
+	}
+      while (--j != 0 && status != 0);
+
+      if (status != 0
+	  || memcmp(buf1, buf2, MIN_BYTES_PER_SECT) != 0)
+	abort ();
+
+      memset (&di, 0xf6, sizeof di);
+      di.drive = drive;
+      status = _bios_disk (_DISK_DRIVEPARAMS, &di) >> 8;
+      if (di.drive == 0)
+	abort ();
+
+      /*
+       * If int 0x13, ah = 8 returns a drive parameter table, check it for
+       * sanity: the sector size cannot exceed 16 KiB, & the "end of track"
+       * sector number cannot be 0.
+       */
+      if (! _FP_EQ_NULL (di.buffer))
+	{
+#ifdef __FAR
+	  const unsigned char __far *ddpt = di.buffer;
+	  unsigned char shift = ddpt[3];
+	  if (shift > MAX_SECT_SHIFT || ddpt[4] == 0)
+	    abort ();
+#else
+	  unsigned ddpt_seg = FP_SEG (di.buffer),
+		   ddpt_off = FP_OFF (di.buffer);
+	  unsigned char shift = __libi86_peekb (ddpt_seg, ddpt_off + 3);
+	  if (shift > MAX_SECT_SHIFT
+	      || __libi86_peekb (ddpt_seg, ddpt_off + 4) == 0)
+	    abort ();
+#endif
+	  k = BYTES_PER_SECT (shift);
+	  if (memcmp (buf1, buf2, k) != 0)
+	    abort ();
+	}
+    }
+
+  return 0;
+}]],[])
+AT_CLEANUP
+
+AT_SETUP([[_bios_timeofday]])
+AT_LIBI86_CHECK_DOS(dnl
+[[#include <stdlib.h>
+#include <bios.h>
+int
+main (void)
+{
+  long timeval1 = 0x41414141L, timeval2;
+  unsigned short midnight = _bios_timeofday (_TIME_GETCLOCK, &timeval1);
+  if (midnight > 1 || timeval1 < 0 || timeval1 >= 0x1800b0L)
+    abort ();
+  do
+    {
+      timeval2 = 0x42424242L;
+      midnight = _bios_timeofday (_TIME_GETCLOCK, &timeval2);
+    }
+  while (! midnight && timeval2 == timeval1);
+  if (midnight > 1 || timeval2 < 0 || timeval2 >= 0x1800b0L)
+    abort ();
+  if (! midnight && timeval2 < timeval1)
+    abort ();
+  return 0;
+}]],[])
+AT_CLEANUP
+
+AT_SETUP([[_bios_joystick]])
+AT_LIBI86_CHECK_DOS(dnl
+[[#include <stdlib.h>
+#include <bios.h>
+int
+main (void)
+{
+  unsigned short r1, r2;
+  union _joyinfo_t info1, info2;
+  unsigned i;
+  for (i = 0; i < 0x100; ++i)
+    {
+      r1 = _bios_joystick (0, &info1);
+      r2 = _bios_joystick (1, &info2);
+      if ((r1 == 0) ^ (r2 == 0))
+	abort ();
+      if (r1 == 0 && r2 == 0)
+	if (info2.pos.x_a == 0 && info2.pos.y_a == 0
+	    && info2.pos.x_b == 0 && info2.pos.y_b == 0
+	    && (info1.trig & 0xf0) != 0xf0)
+	  abort ();
+    }
+  return 0;
+}]],[])
+AT_CLEANUP
+
+AT_SETUP([[_bios_printer]])
+AT_LIBI86_SKIP_IF_NO_LPT3
+AT_LIBI86_CHECK_LPT3(dnl
+[[#include <stdlib.h>
+#include <bios.h>
+static void
+check (unsigned status)
+{
+  if ((status & 0x19) != 0x10)  /* want: selected, no I/O error, no timeout */
+    abort ();
+}
+int
+main (void)
+{
+  check (_bios_printer (_PRINTER_INIT, 2, 'x'));
+  check (_bios_printer (_PRINTER_WRITE, 2, '?'));
+  check (_bios_printer (_PRINTER_WRITE, 2, '\r'));
+  check (_bios_printer (_PRINTER_WRITE, 2, '\n'));
+  check (_bios_printer (_PRINTER_STATUS, 2, 'y'));
+  return 0;
+}]],[[?
+]])
+AT_CLEANUP
+
+AT_SETUP([[_bios_serialcom]])
+AT_LIBI86_SKIP_IF_NO_COM4
+AT_LIBI86_CHECK_COM4(dnl
+[[#include <stdlib.h>
+#include <bios.h>
+static void
+check (unsigned status)
+{
+  /* want: no timeout, no framing error, no parity error, no overrun error */
+  if ((status & 0x8e00) != 0)
+    abort ();
+}
+int
+main (void)
+{
+  check (_bios_serialcom (_COM_INIT, 3,
+			  _COM_9600 | _COM_NOPARITY | _COM_STOP1 | _COM_CHR8));
+  check (_bios_serialcom (_COM_SEND, 3, '!'));
+  check (_bios_serialcom (_COM_SEND, 3, '\r'));
+  check (_bios_serialcom (_COM_SEND, 3, '\n'));
+  return 0;
+}]],[[!
+]])
+AT_CLEANUP

@@ -1,0 +1,285 @@
+dnl Copyright (c) 2019--2023 TK Chia
+dnl
+dnl Redistribution and use in source and binary forms, with or without
+dnl modification, are permitted provided that the following conditions are
+dnl met:
+dnl
+dnl   * Redistributions of source code must retain the above copyright
+dnl     notice, this list of conditions and the following disclaimer.
+dnl   * Redistributions in binary form must reproduce the above copyright
+dnl     notice, this list of conditions and the following disclaimer in the
+dnl     documentation and/or other materials provided with the distribution.
+dnl   * Neither the name of the developer(s) nor the names of its
+dnl     contributors may be used to endorse or promote products derived from
+dnl     this software without specific prior written permission.
+dnl
+dnl THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS
+dnl IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED
+dnl TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A
+dnl PARTICULAR PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL THE COPYRIGHT
+dnl HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+dnl SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED
+dnl TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
+dnl PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
+dnl LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
+dnl NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+dnl SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+AT_BANNER([[<libi86/string.h> tests (part 2)]])
+
+AT_SETUP([[_fmemcpy, _fmempcpy]])
+AT_LIBI86_CHECK(dnl
+[[#include <i86.h>
+#include <stdlib.h>
+#include <unistd.h>
+#include <libi86/string.h>
+const char foo[] = "hello!!!", bar[] = "world ";
+char baz[14];
+int
+main (void)
+{
+  __libi86_fpv_t res = _fmemcpy (_CV_FP (baz), _CV_FP (bar), 6);
+  if (! _FP_EQ (res, _CV_FP (baz)))
+    abort ();
+  res = _fmempcpy (_CV_FP (baz + 6), _CV_FP (foo), 8);
+  if (! _FP_EQ (res, _CV_FP (baz + 14)))
+    abort ();
+  /* Beware of corner cases... */
+  res = _fmemcpy (_CV_FP (foo), _CV_FP (bar), 0);
+  if (! _FP_EQ (res, _CV_FP (foo)))
+    abort ();
+  write (1, baz, sizeof (baz));
+  write (1, "\n", 1);
+  return 0;
+}]],[[world hello!!!
+]])
+AT_LIBI86_CHECK_DOS_FOR_SMALL_MODEL_OR_ABOVE_NONDOSX(dnl
+[[#include <dos.h>
+#include <stdlib.h>
+#include <unistd.h>
+#include <libi86/string.h>
+__far const char foo[] = "hello!!!", bar[] = "world ";
+__far char baz[14];
+int
+main (void)
+{
+  union REGS inr, outr;
+  struct SREGS sr;
+  __libi86_fpv_t res = _fmempcpy (baz, bar, 6);
+  _fmemcpy (res, foo, 8);
+#ifdef __MSDOS__
+  memset (&inr, 0xf6, sizeof inr);
+  memset (&sr, 0, sizeof sr);
+  inr.h.ah = 0x40;
+  inr.w.bx = 1;
+  inr.w.cx = sizeof (baz);
+  inr.w.dx = FP_OFF (baz);
+  sr.ds = FP_SEG (baz);
+  if (intdosx (&inr, &outr, &sr) != sizeof (baz)
+      || outr.w.ax != sizeof (baz))
+    abort ();
+  write (1, "\n", 1);
+  return 0;
+#else
+# error
+#endif
+}]],[[world hello!!!
+]])
+AT_LIBI86_CHECK_FOR_SMALL_MODEL_OR_ABOVE_NONDOSX(dnl
+[[#include <stdlib.h>
+#include <unistd.h>
+#include <libi86/string.h>
+__far const char foo[] = "hello!!!", bar[] = "world ";
+char baz[14];
+int
+main (void)
+{
+  _fmemcpy (baz, bar, 6);
+  _fmemcpy (baz + 6, foo, 8);
+  if (_fmempcpy (foo, bar, 0) != foo)
+    abort ();
+  write (1, baz, sizeof (baz));
+  write (1, "\n", 1);
+  return 0;
+}]],[[world hello!!!
+]])
+AT_CLEANUP
+
+AT_SETUP([[_fmemmove]])
+AT_LIBI86_CHECK(dnl
+[[#include <i86.h>
+#include <stdlib.h>
+#include <unistd.h>
+#include <libi86/string.h>
+char foo[] = "!hello!!!\n\n";
+char bar[11];
+int
+main (void)
+{
+  __libi86_fpv_t res = _fmemmove (_CV_FP (foo + 1), _CV_FP (foo), 9);
+  if (! _FP_EQ (res, _CV_FP (foo + 1)))
+    abort ();
+  _fmemcpy (_CV_FP (bar), _CV_FP (foo), 11);
+  write (1, bar, 11);
+  return 0;
+}]],[[!!hello!!!
+]])
+AT_LIBI86_CHECK_FOR_SMALL_MODEL_OR_ABOVE_NONDOSX(dnl
+[[#include <stdlib.h>
+#include <unistd.h>
+#include <libi86/string.h>
+char __far foo[] = "!hello!!!\n\n";
+char bar[11];
+int
+main (void)
+{
+  if (_fmemmove (foo + 1, foo, 9) != foo + 1)
+    abort ();
+  _fmemcpy (bar, foo, 11);
+  write (1, bar, 11);
+  return 0;
+}]],[[!!hello!!!
+]])
+AT_CLEANUP
+
+AT_SETUP([[_fmemchr]])
+AT_LIBI86_CHECK(dnl
+[[#include <i86.h>
+#include <stdlib.h>
+#include <unistd.h>
+#include <libi86/string.h>
+const char foo[11] = "!hello!!!\n\n";
+int
+main (void)
+{
+  __libi86_fpv_t res = _fmemchr (_CV_FP (foo), 'a', 11);
+  if (! _FP_EQ_NULL (res))
+    abort ();
+  res = _fmemchr (_CV_FP (foo + 1), 'o', 5);
+  if (! _FP_EQ (res, _CV_FP (foo + 5)))
+    abort ();
+  res = _fmemchr (_CV_FP (foo), 'l', 3);
+  if (! _FP_EQ_NULL (res))
+    abort ();
+  res = _fmemchr (_CV_FP (foo + 2), '!', 9);
+  if (! _FP_EQ (res, _CV_FP (foo + 6)))
+    abort ();
+  return 0;
+}]],[])
+AT_CLEANUP
+
+AT_SETUP([[_fstrcpy, _fstpcpy]])
+AT_LIBI86_CHECK(dnl
+[[#include <i86.h>
+#include <stdlib.h>
+#include <unistd.h>
+#include <libi86/string.h>
+const char foo[] = "hello!!!", bar[] = "world ";
+char baz[16];
+int
+main (void)
+{
+  __libi86_fpc_t res;
+  size_t i;
+  union
+    {
+      unsigned char uc;
+      char c;
+    } u;
+  memset (baz, 0xf6, sizeof baz);
+  res = _fstrcpy (_CV_FP (baz), _CV_FP (bar));
+  if (! _FP_EQ (res, _CV_FP (baz)))
+    abort ();
+  if (memcmp (baz, bar, 7) != 0)
+    abort ();
+  for (i = 7; i < sizeof baz; ++i)
+    {
+      u.c = baz[i];
+      if (u.uc != 0xf6)
+	abort ();
+    }
+  res = _fstpcpy (_CV_FP (baz + 6), _CV_FP (foo));
+  if (! _FP_EQ (res, _CV_FP (baz + 14)))
+    abort ();
+  u.c = baz[sizeof baz - 1];
+  if (u.uc != 0xf6)
+    abort ();
+  write (1, baz, strlen (baz));
+  write (1, "\n", 1);
+  return 0;
+}]],[[world hello!!!
+]])
+AT_CLEANUP
+
+AT_SETUP([[_fstrlen]])
+AT_LIBI86_CHECK(dnl
+[[#include <i86.h>
+#include <stdlib.h>
+#include <libi86/string.h>
+const char foo[] = "hello world", bar[] = "", baz[] = "!";
+int
+main (void)
+{
+  if (_fstrlen (_CV_FP (foo)) != 11)
+    abort ();
+  if (_fstrlen (_CV_FP (bar)) != 0)
+    abort ();
+  if (_fstrlen (_CV_FP (baz)) != 1)
+    abort ();
+  return 0;
+}]],[])
+AT_LIBI86_CHECK_FOR_SMALL_MODEL_OR_ABOVE_NONDOSX(dnl
+[[#include <stdlib.h>
+#include <unistd.h>
+#include <libi86/string.h>
+__far const char foo[] = "hello world", bar[] = "", baz[] = "!";
+int
+main (void)
+{
+  if (_fstrlen (foo) != 11)
+    abort ();
+  if (_fstrlen (bar) != 0)
+    abort ();
+  if (_fstrlen (baz) != 1)
+    abort ();
+  return 0;
+}]],[])
+AT_CLEANUP
+
+AT_SETUP([[_stricmp, _fstricmp]])
+AT_LIBI86_CHECK(dnl
+[[#include <i86.h>
+#include <stdlib.h>
+#include <libi86/string.h>
+int
+main (void)
+{
+  if (_stricmp ("fOO", "FOo") != 0)
+    abort ();
+  if (_stricmp ("foO", "FoO") != 0)
+    abort ();
+  if (_stricmp ("Foo", "bAR") <= 0)
+    abort ();
+  if (_stricmp ("FOo", "BaR") <= 0)
+    abort ();
+  if (_stricmp ("BAR", "Baz") >= 0)
+    abort ();
+  if (_stricmp ("bAR", "BAZ") >= 0)
+    abort ();
+  if (_stricmp ("QuX", "QUuX") <= 0)
+    abort ();
+  if (_stricmp ("quX", "Quux") <= 0)
+    abort ();
+  if (_stricmp ("QUx", "QuUx") <= 0)
+    abort ();
+  if (_fstricmp (_CV_FP ("fOo"), _CV_FP ("FOo")) != 0)
+    abort ();
+  if (_fstricmp (_CV_FP ("fOo"), _CV_FP ("bAr")) <= 0)
+    abort ();
+  if (_fstricmp (_CV_FP ("Bar"), _CV_FP ("BAZ")) >= 0)
+    abort ();
+  if (_fstricmp (_CV_FP ("Qux"), _CV_FP ("quuX")) <= 0)
+    abort ();
+  return 0;
+}]],[])
+AT_CLEANUP

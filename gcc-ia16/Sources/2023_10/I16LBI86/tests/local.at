@@ -1,0 +1,568 @@
+dnl Copyright (c) 2018--2023 TK Chia
+dnl
+dnl Redistribution and use in source and binary forms, with or without
+dnl modification, are permitted provided that the following conditions are
+dnl met:
+dnl
+dnl   * Redistributions of source code must retain the above copyright
+dnl     notice, this list of conditions and the following disclaimer.
+dnl   * Redistributions in binary form must reproduce the above copyright
+dnl     notice, this list of conditions and the following disclaimer in the
+dnl     documentation and/or other materials provided with the distribution.
+dnl   * Neither the name of the developer(s) nor the names of its
+dnl     contributors may be used to endorse or promote products derived from
+dnl     this software without specific prior written permission.
+dnl
+dnl THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS
+dnl IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED
+dnl TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A
+dnl PARTICULAR PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL THE COPYRIGHT
+dnl HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+dnl SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED
+dnl TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
+dnl PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
+dnl LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
+dnl NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+dnl SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+dnl $1 = file name of program to compile
+dnl $2 = file to write compiled binary to (default a.exe)
+dnl $3 = C compiler options
+m4_define([AT_LIBI86_COMPILE],[dnl
+if test yes = "$ac_compiler_gnu"; then
+at_libi86_multilib="`$CC $CPPFLAGS $3 -print-multi-directory`"
+if "$at_arg_x_installcheck"; then
+AT_CHECK([[$CC -o ]m4_default($2,a.exe)[ $CPPFLAGS ]]dnl
+[[-Wall -Werror=strict-prototypes -Werror=missing-prototypes ]]dnl
+[[-Werror=unused -Werror=deprecated -Werror=uninitialized ]]dnl
+[[-Werror=maybe-uninitialized ]$3] [$1] [[-li86 -Wl,-Map=a.map]],dnl
+,[[ignore]],[[ignore]])
+else
+AT_CHECK([[$CC -o ]m4_default($2,a.exe)[ $CPPFLAGS ]]dnl
+[[-isystem "$abs_top_builddir"/"$libi86_hostdir" ]]dnl
+[[-isystem "$abs_top_srcdir"/"$libi86_hostdir" ]]dnl
+[[-isystem "$abs_top_srcdir"/common ]]dnl
+[[-Wall -Werror=strict-prototypes -Werror=missing-prototypes ]]dnl
+[[-Werror=unused -Werror=deprecated -Werror=uninitialized ]]dnl
+[[-Werror=maybe-uninitialized ]$3] [$1] dnl
+[["$abs_top_builddir"/"$at_libi86_multilib"/"$libi86_hostdir"/libi86.a]] dnl
+[[-Wl,-Map=a.map]],,[[ignore]],[[ignore]])
+fi
+elif "$at_arg_x_installcheck"; then
+AT_CHECK([[$CC -c -o a.o $CPPFLAGS ]][$3] [$1],,[[ignore]],[[ignore]])
+AT_CHECK([[$CC -.c -o ]m4_default($2,a.exe) $3[ a.o -li86.a]],dnl
+,[[ignore]],[[ignore]])
+else
+AT_CHECK([[$CC -c -o a.o $CPPFLAGS ]]dnl
+[[-I"$abs_top_builddir"/"$libi86_hostdir" ]]dnl
+[[-I"$abs_top_srcdir"/"$libi86_hostdir" ]]dnl
+[[-I"$abs_top_srcdir"/common ]][$3] [$1],dnl
+,[[ignore]],[[ignore]])
+AT_CHECK([[$CC -.c -o ]m4_default($2,a.exe) $3[ a.o ]]dnl
+[["$abs_top_builddir"/"$libi86_hostdir"/libi86.a]],dnl
+,[[ignore]],[[ignore]])
+fi])
+
+dnl $1 = file name of program to compile
+dnl $2 = file to write compiled binary to (default a.exe)
+dnl $3 = C++ compiler options
+m4_define([AT_LIBI86_COMPILE_CXX],[dnl
+at_libi86_multilib="`$CXX $CPPFLAGS $3 -print-multi-directory`"
+if "$at_arg_x_installcheck"; then
+AT_CHECK([[$CXX -o ]m4_default($2,a.exe)[ $CPPFLAGS ]]dnl
+[[-Wall ]][$3] [$1] [[-li86]],,[[ignore]],[[ignore]])
+else
+AT_CHECK([[$CXX -o ]m4_default($2,a.exe)[ $CPPFLAGS ]]dnl
+[[-isystem "$abs_top_builddir"/"$libi86_hostdir" ]]dnl
+[[-isystem "$abs_top_srcdir"/"$libi86_hostdir" ]]dnl
+[[-isystem "$abs_top_srcdir"/common ]]dnl
+[[-Wall ]][$3] [$1] dnl
+[["$abs_top_builddir"/"$at_libi86_multilib"/"$libi86_hostdir"/libi86.a]],dnl
+,[[ignore]],[[ignore]])
+fi])
+
+dnl option to pass to dosemu to simulate key strokes given by $1 etc.
+dnl FIXME: by right `-input ...' should work, but dosemu2 circa April 2023
+dnl	   occasionally weirds out with `-input ...'
+m4_define([AT_LIBI86_PRESTROKE],[[-I 'keystroke "\p200;]$@["']])
+
+dnl $1 = program to run on dosemu (default a.exe)
+dnl $2 = Unix path which $1 resides in (defaults to current directory)
+dnl $3 = options to pass to dosemu (default -dumb [-tde] >a.log)
+dnl $4 = Unix program to run to postprocess dosemu output (default
+dnl	 postproc-stdout.sh in this file's source directory)
+dnl $5 = command to prepare a.log before running dosemu (default rm -f)
+dnl NOTE: GitLab sets $TERM to `dumb'.  This causes video memory (0xb800:0)
+dnl	  reads within dosemu to return all zeroes, which is not good for
+dnl	  tests that need to capture "screen contents".  Set $TERM to
+dnl	  something more reasonable in this case.
+m4_define([AT_LIBI86_RUN_DOS],[[( \
+  set +e; \
+  if test x = x"$TERM" -o xdumb = x"$TERM"; then \
+    TERM=vt220 && LINES=25 && COLUMNS=80 && export TERM LINES COLUMNS; \
+  fi && \
+  ]m4_default($5,rm -f)[ a.log && \
+  ulimit -t 60 && \
+  if test yes = "$DOSEMU_IS_1"; then \
+    "$DOSEMU" $DOSEMU_OPTS ]m4_default($3,$DOSEMUDUMB >a.log)[ \
+      ]m4_default($2,.)/m4_default($1,a.exe)[; \
+  else \
+    "$DOSEMU" $DOSEMU_OPTS ]m4_default($3,$DOSEMUDUMB >a.log)[ \
+      -K ]m4_default($2,.)[ -E ]m4_default($1,a.exe)[; \
+  fi </dev/null; \
+  res=$?; \
+  test -f a.log && \
+    ]m4_default($4,"$abs_srcdir"/postproc-stdout.sh)[ <a.log && \
+    rm a.log; \
+  test 0 -ne $res && \
+    DOSEMULOG="$HOME"/.dosemu/boot.log && \
+    test -f "$DOSEMULOG" && \
+    echo === "$DOSEMULOG" === >&2 && \
+    cat "$DOSEMULOG" >&2; \
+  exit $res \
+)]])
+
+dnl $1 = program to run on elksemu (default a.out)
+dnl $2 = Unix path which $1 resides in (defaults to current directory)
+dnl $3 = command to prepare a.log before running elksemu (default rm -f)
+m4_define([AT_LIBI86_RUN_ELKS],[[( \
+  ]m4_default($5,rm -f)[ a.log && \
+  ulimit -t 60 && \
+  "$ELKSEMU" $ELKSEMU_OPTS ]m4_default($1,a.out)[ >a.log </dev/null; \
+  res=$?; \
+  test -f a.log && cat a.log && rm a.log; \
+  exit $res \
+)]])
+
+m4_define([_AT_LIBI86_DO_CHECK_DOS_EXPOUT_A],[dnl
+AT_LIBI86_COMPILE($2,$3,$1)
+AT_CHECK([AT_LIBI86_RUN_DOS($4,,$5,$6,$7)],,[[expout]],[[ignore]])])
+
+m4_define([_AT_LIBI86_DO_CHECK_ELKS_EXPOUT_A],[dnl
+AT_LIBI86_COMPILE($2,m4_default($3,a.out),[[-melks ]]$1)
+AT_CHECK([AT_LIBI86_RUN_ELKS($4,,$5)],,[[expout]],[[ignore]])])
+
+m4_define([_AT_LIBI86_DO_CHECK_DOS_CXX_EXPOUT_A],[dnl
+AT_LIBI86_COMPILE_CXX($2,$3,$1)
+AT_CHECK([AT_LIBI86_RUN_DOS($4,,$5,$6,$7)],,[[expout]],[[ignore]])])
+
+m4_define([_AT_LIBI86_DO_CHECK_DOS_EXPOUT_B],[dnl
+if test yes = "$ac_compiler_gnu"; then
+_AT_LIBI86_DO_CHECK_DOS_EXPOUT_A([[-Os ]]$@)
+if "$at_arg_x_test_underlying"; then :; else
+if "$at_arg_x_test_common"; then :; else
+_AT_LIBI86_DO_CHECK_DOS_EXPOUT_A([[-Os -std=gnu89 ]]$@)
+_AT_LIBI86_DO_CHECK_DOS_EXPOUT_A([[-O0 ]]$@)
+_AT_LIBI86_DO_CHECK_DOS_EXPOUT_A([[-Os -masm=intel ]]$@)
+fi
+fi
+else
+_AT_LIBI86_DO_CHECK_DOS_EXPOUT_A([[-O6 -S ]]$@)
+if "$at_arg_x_test_underlying"; then :; else
+if "$at_arg_x_test_common"; then :; else
+_AT_LIBI86_DO_CHECK_DOS_EXPOUT_A([[-O0 ]]$@)
+fi
+fi
+fi])
+
+m4_define([_AT_LIBI86_DO_CHECK_ELKS_EXPOUT_B],[dnl
+if test yes = "$ac_compiler_gnu"; then
+_AT_LIBI86_DO_CHECK_ELKS_EXPOUT_A([[-Os ]]$@)
+else
+_AT_LIBI86_DO_CHECK_ELKS_EXPOUT_A([[-O6 -S ]]$@)
+fi
+_AT_LIBI86_DO_CHECK_ELKS_EXPOUT_A([[-O0 ]]$@)])
+
+m4_define([_AT_LIBI86_DO_CHECK_DOS_CXX_EXPOUT_B],[dnl
+_AT_LIBI86_DO_CHECK_DOS_CXX_EXPOUT_A([[-Os ]]$@)
+if "$at_arg_x_test_underlying"; then :; else
+if "$at_arg_x_test_common"; then :; else
+_AT_LIBI86_DO_CHECK_DOS_CXX_EXPOUT_A([[-O0 ]]$@)
+_AT_LIBI86_DO_CHECK_DOS_CXX_EXPOUT_A([[-Os -masm=intel ]]$@)
+fi
+fi])
+
+m4_define([_AT_LIBI86_DO_CHECK_DOS_EXPOUT_C],[dnl
+_AT_LIBI86_DO_CHECK_DOS_EXPOUT_B($@)
+if "$at_arg_x_test_underlying"; then :; else
+_AT_LIBI86_DO_CHECK_DOS_EXPOUT_B([[-march=any_186 ]]$@)
+fi])
+
+m4_define([_AT_LIBI86_DO_CHECK_ELKS_EXPOUT_C],[dnl
+_AT_LIBI86_DO_CHECK_ELKS_EXPOUT_B($@)
+if "$at_arg_x_test_underlying"; then :; else
+if "$at_arg_x_test_common"; then :; else
+_AT_LIBI86_DO_CHECK_ELKS_EXPOUT_B([[-march=any_186 ]]$@)
+fi
+fi])
+
+m4_define([_AT_LIBI86_DO_CHECK_DOS_EXPOUT_D],[dnl
+if test yes = "$ac_compiler_gnu"; then
+if "$at_arg_x_test_underlying"; then :; else
+_AT_LIBI86_DO_CHECK_DOS_EXPOUT_B($@)
+_AT_LIBI86_DO_CHECK_DOS_EXPOUT_B([[-mrtd ]]$@)
+fi
+_AT_LIBI86_DO_CHECK_DOS_EXPOUT_C([[-mregparmcall ]]$@)
+else
+_AT_LIBI86_DO_CHECK_DOS_EXPOUT_B($@)
+fi])
+
+m4_define([_AT_LIBI86_DO_CHECK_ELKS_EXPOUT_D],[dnl
+if test yes = "$ac_compiler_gnu"; then
+if "$at_arg_x_test_underlying"; then :; else
+_AT_LIBI86_DO_CHECK_ELKS_EXPOUT_B($@)
+if "$at_arg_x_test_common"; then :; else
+_AT_LIBI86_DO_CHECK_ELKS_EXPOUT_B([[-mrtd ]]$@)
+fi
+fi
+_AT_LIBI86_DO_CHECK_ELKS_EXPOUT_C([[-mregparmcall ]]$@)
+else
+_AT_LIBI86_DO_CHECK_ELKS_EXPOUT_B($@)
+fi])
+
+m4_define([_AT_LIBI86_DO_CHECK_DOS_EXPOUT_E],[dnl
+[case x"$at_libi86_cc_have_medium_model",']$1[' in
+xno,*-mcmodel=medium*)
+;;
+*)
+]_AT_LIBI86_DO_CHECK_DOS_EXPOUT_D($@)[
+;;
+esac]])
+
+dnl $1 = C compiler options
+dnl $2 = file name of program to compile
+dnl $3 = file to write compiled binary to (default a.exe)
+dnl $4 = program to run on dosemu (default a.exe)
+dnl $5 = options to pass to dosemu (default -dumb [-tde] >a.log)
+dnl $6 = Unix program to run to postprocess dosemu output (default
+dnl	 postproc-stdout.sh in this file's source directory)
+dnl $7 = command to prepare a.log before running dosemu (default rm -f)
+m4_define([_AT_LIBI86_DO_CHECK_DOS_EXPOUT_F],[dnl
+_AT_LIBI86_DO_CHECK_DOS_EXPOUT_E($@)
+if test yes = "$ac_compiler_gnu"; then
+if test yes = "$at_libi86_cc_have_dosx"; then
+_AT_LIBI86_DO_CHECK_DOS_EXPOUT_E([[-mdosx ]]$@)
+fi
+if test yes = "$at_libi86_cc_have_dosx32"; then
+_AT_LIBI86_DO_CHECK_DOS_EXPOUT_E([[-mdosx32 ]]$@)
+fi
+if "$at_arg_x_test_underlying"; then :; else
+if test yes = "$at_libi86_cc_have_newlib_nano_stdio"; then
+_AT_LIBI86_DO_CHECK_DOS_EXPOUT_E([[-mnewlib-nano-stdio ]]$@)
+fi
+if "$at_arg_x_test_common"; then :; else
+_AT_LIBI86_DO_CHECK_DOS_EXPOUT_C([[-mprotected-mode ]]$@)
+fi
+fi
+fi])
+
+m4_define([AT_LIBI86_CHECK_DOS_FOR_NEAR_DATA_MODEL_NONDOSX],[dnl
+AT_DATA([[a.c]],[$1
+])
+AT_DATA([[expout]],[$2])
+_AT_LIBI86_DO_CHECK_DOS_EXPOUT_E(,a.c,,m4_shift(m4_shift($@)))
+if test yes = "$ac_compiler_gnu"; then
+_AT_LIBI86_DO_CHECK_DOS_EXPOUT_E([[-mcmodel=small]],a.c,,dnl
+m4_shift(m4_shift($@)))
+_AT_LIBI86_DO_CHECK_DOS_EXPOUT_E([[-mcmodel=medium]],a.c,,dnl
+m4_shift(m4_shift($@)))
+fi])
+
+m4_define([AT_LIBI86_CHECK_DOS_FOR_NEAR_DATA_MODEL],[dnl
+AT_DATA([[a.c]],[$1
+])
+AT_DATA([[expout]],[$2])
+if test yes = "$ac_compiler_gnu"; then
+if "$at_arg_x_test_underlying"; then :; else
+if "$at_arg_x_test_common"; then :; else
+_AT_LIBI86_DO_CHECK_DOS_EXPOUT_E(,a.c,,m4_shift(m4_shift($@)))
+fi
+fi
+_AT_LIBI86_DO_CHECK_DOS_EXPOUT_F([[-mcmodel=small]],a.c,,dnl
+m4_shift(m4_shift($@)))
+_AT_LIBI86_DO_CHECK_DOS_EXPOUT_E([[-mcmodel=medium]],a.c,,dnl
+m4_shift(m4_shift($@)))
+else
+_AT_LIBI86_DO_CHECK_DOS_EXPOUT_F(,a.c,,m4_shift(m4_shift($@)))
+fi])
+
+m4_define([AT_LIBI86_CHECK_ELKS_FOR_NEAR_DATA_MODEL],[dnl
+if test yes = "$ac_compiler_gnu"; then
+AT_DATA([[a.c]],[$1
+])
+AT_DATA([[expout]],[$2])
+_AT_LIBI86_DO_CHECK_ELKS_EXPOUT_D([[-mcmodel=small]],a.c,,dnl
+m4_shift(m4_shift($@)))
+_AT_LIBI86_DO_CHECK_ELKS_EXPOUT_D([[-mcmodel=medium]],a.c,,dnl
+m4_shift(m4_shift($@)))
+fi])
+
+m4_define([AT_LIBI86_CHECK_DOS_CXX_FOR_NEAR_DATA_MODEL],[dnl
+dnl (1) if ia16-elf-g++ does not exist or does not work, just skip test(s)
+dnl (2) ia16-elf-g++ simply does not support medium model yet
+if test /bin/false != "$CXX"; then
+AT_DATA([[a.cc]],[$1
+])
+AT_DATA([[expout]],[$2])
+if "$at_arg_x_test_underlying"; then :; else
+if "$at_arg_x_test_common"; then :; else
+_AT_LIBI86_DO_CHECK_DOS_CXX_EXPOUT_B(,a.cc,,m4_shift(m4_shift($@)))
+fi
+fi
+_AT_LIBI86_DO_CHECK_DOS_CXX_EXPOUT_B([[-mcmodel=small]],a.cc,,dnl
+m4_shift(m4_shift($@)))
+fi])
+
+dnl $1 = text of program to test
+dnl $2 = expected program output
+dnl $3 = program to run on dosemu (default a.exe)
+dnl $4 = options to pass to dosemu (default -dumb [-tde] >a.log)
+dnl $5 = Unix program to run to postprocess dosemu output (default
+dnl	 postproc-stdout.sh in this file's source directory)
+dnl $6 = command to prepare a.log before running dosemu (default rm -f)
+m4_define([AT_LIBI86_CHECK_DOS],[dnl
+AT_LIBI86_CHECK_DOS_FOR_NEAR_DATA_MODEL($@)])
+
+dnl $1 = text of program to test
+dnl $2 = expected program output
+dnl $3 = program to run on elksemu (default a.out)
+dnl $4 = command to prepare a.log before running dosemu (default rm -f)
+m4_define([AT_LIBI86_CHECK_ELKS],[dnl
+AT_LIBI86_CHECK_ELKS_FOR_NEAR_DATA_MODEL($@)])
+
+dnl $1 = text of program to test
+dnl $2 = expected program output
+dnl $3 = program to run on dosemu (default a.exe)
+dnl $4 = options to pass to dosemu (default -dumb [-tde] >a.log)
+dnl $5 = Unix program to run to postprocess dosemu output (default
+dnl	 postproc-stdout.sh in this file's source directory)
+dnl $6 = command to prepare a.log before running dosemu (default rm -f)
+m4_define([AT_LIBI86_CHECK_DOS_CXX],[dnl
+AT_LIBI86_CHECK_DOS_CXX_FOR_NEAR_DATA_MODEL($@)])
+
+m4_define([AT_LIBI86_CHECK_DOS_FOR_SMALL_MODEL_OR_ABOVE_NONDOSX],[dnl
+if test yes = "$ac_compiler_gnu"; then
+AT_DATA([[a.c]],[$1
+])
+AT_DATA([[expout]],[$2])
+_AT_LIBI86_DO_CHECK_DOS_EXPOUT_E([[-mcmodel=small]],a.c,,dnl
+m4_shift(m4_shift($@)))
+_AT_LIBI86_DO_CHECK_DOS_EXPOUT_E([[-mcmodel=medium]],a.c,,dnl
+m4_shift(m4_shift($@)))
+fi])
+
+m4_define([AT_LIBI86_CHECK_ELKS_FOR_SMALL_MODEL_OR_ABOVE],[dnl
+if test yes = "$ac_compiler_gnu"; then
+AT_DATA([[a.c]],[$1
+])
+AT_DATA([[expout]],[$2])
+_AT_LIBI86_DO_CHECK_DOS_EXPOUT_D([[-mcmodel=small]],a.c,,dnl
+m4_shift(m4_shift($@)))
+_AT_LIBI86_DO_CHECK_DOS_EXPOUT_D([[-mcmodel=medium]],a.c,,dnl
+m4_shift(m4_shift($@)))
+fi])
+
+m4_define([AT_LIBI86_CHECK_DOS_FOR_SMALL_MODEL_OR_ABOVE],[dnl
+if test yes = "$ac_compiler_gnu"; then
+AT_DATA([[a.c]],[$1
+])
+AT_DATA([[expout]],[$2])
+_AT_LIBI86_DO_CHECK_DOS_EXPOUT_F([[-mcmodel=small]],a.c,,dnl
+m4_shift(m4_shift($@)))
+_AT_LIBI86_DO_CHECK_DOS_EXPOUT_E([[-mcmodel=medium]],a.c,,nl
+m4_shift(m4_shift($@)))
+fi])
+
+m4_define([AT_LIBI86_CHECK_DOS_FOR_NONDOSX],[dnl
+AT_DATA([[a.c]],[$1
+])
+AT_DATA([[expout]],[$2])
+_AT_LIBI86_DO_CHECK_DOS_EXPOUT_E(,a.c,,m4_shift(m4_shift($@)))
+if test yes = "$ac_compiler_gnu"; then
+_AT_LIBI86_DO_CHECK_DOS_EXPOUT_E([[-mcmodel=small]],a.c,,dnl
+m4_shift(m4_shift($@)))
+_AT_LIBI86_DO_CHECK_DOS_EXPOUT_E([[-mcmodel=medium]],a.c,,dnl
+m4_shift(m4_shift($@)))
+fi])
+
+dnl NOTE: this may be invoked from multiple parallel jobs
+m4_define([AT_LIBI86_COMPILE_DOS_CONSOLE_CAPTURE_PROG],[dnl
+at_libi86_prog="$at_libi86_cachedir"/capture.exe
+if test -f "$at_libi86_prog"; then
+:
+elif test yes = "$ac_compiler_gnu"; then
+AT_LIBI86_COMPILE(["$abs_srcdir"/capture-gcc.S],$1,[-nostdlib])
+mv $1 "$at_libi86_prog" \
+ || rm -f $1
+else
+AT_CHECK([[$CC -o ]$1[ "$abs_srcdir"/capture-ack.s]])
+mv $1 "$at_libi86_prog" \
+ || rm -f $1
+fi
+cp "$at_libi86_prog" $1])
+
+dnl $1 = text of program to test
+dnl $2 = expected program output on console
+dnl $3 = additional options to pass to dosemu (especially
+dnl	 AT_LIBI86_PRESTROKE(...))
+m4_define([AT_LIBI86_CHECK_DOS_CONSOLE],[dnl
+AT_LIBI86_COMPILE_DOS_CONSOLE_CAPTURE_PROG([capture.exe])
+AT_DATA([[x.bat]],dnl
+[[@echo off
+cls
+a.exe
+if not errorlevel 1 goto ok
+goto done
+:ok
+capture.exe >a.log
+if errorlevel 1 del a.log
+:done
+]])
+unix2dos x.bat
+AT_LIBI86_CHECK_DOS([$1],[$2],[[x.bat]],[$3 [-t >/dev/null]],dnl
+[["$abs_srcdir"/postproc-console.sh]])])
+
+m4_define([AT_LIBI86_CHECK_DOS_CONSOLE_FOR_SMALL_MODEL_OR_ABOVE],[dnl
+AT_LIBI86_COMPILE_DOS_CONSOLE_CAPTURE_PROG([capture.exe])
+AT_DATA([[x.bat]],dnl
+[[@echo off
+cls
+a.exe
+if not errorlevel 1 goto ok
+goto done
+:ok
+capture.exe >a.log
+if errorlevel 1 del a.log
+:done
+]])
+unix2dos x.bat
+AT_LIBI86_CHECK_DOS_FOR_SMALL_MODEL_OR_ABOVE([$1],[$2],[[x.bat]],dnl
+[$3 [-t >/dev/null]],[["$abs_srcdir"/postproc-console.sh]])])
+
+m4_define([AT_LIBI86_CHECK_DOS_CONSOLE_FOR_NONDOSX],[dnl
+AT_LIBI86_COMPILE_DOS_CONSOLE_CAPTURE_PROG([capture.exe])
+AT_DATA([[x.bat]],dnl
+[[@echo off
+cls
+a.exe
+if not errorlevel 1 goto ok
+goto done
+:ok
+capture.exe >a.log
+if errorlevel 1 del a.log
+:done
+]])
+unix2dos x.bat
+AT_LIBI86_CHECK_DOS_FOR_NONDOSX([$1],[$2],[[x.bat]],[$3 [-t >/dev/null]],dnl
+[["$abs_srcdir"/postproc-console.sh]])])
+
+dnl run a program with an additional batch file as input
+dnl $1 = text of program to test
+dnl $2 = text of batch file
+dnl $3 = expected program output
+dnl $4 = additional options to pass to dosemu
+m4_define([AT_LIBI86_CHECK_DOS_WITH_BAT_FILE],[dnl
+AT_DATA([[w00t.bat]],[$2])
+AT_DATA([[w00t]],[[nope nope nope
+]])
+AT_LIBI86_CHECK_DOS(dnl
+[[#define BAT_FILE "w00t.bat"
+#define BAT_FILE_MINUS_EXT "w00t"
+#line 1
+]$1],[$3],,[$4])])
+
+dnl $1 = text of program to test
+dnl $2 = expected program output
+m4_define([AT_LIBI86_CHECK_FOR_NEAR_DATA_MODEL],[dnl
+AT_LIBI86_CHECK_DOS_FOR_NEAR_DATA_MODEL($@)
+if "$at_arg_x_without_elksemu"; then :; else
+AT_LIBI86_CHECK_ELKS_FOR_NEAR_DATA_MODEL($@)
+fi])
+
+dnl $1 = text of program to test
+dnl $2 = expected program output
+m4_define([AT_LIBI86_CHECK],[dnl
+AT_LIBI86_CHECK_DOS($@)
+if "$at_arg_x_without_elksemu"; then :; else
+AT_LIBI86_CHECK_ELKS($@)
+fi])
+
+dnl $1 = text of program to test
+dnl $2 = expected program output
+m4_define([AT_LIBI86_CHECK_CXX],[dnl
+AT_LIBI86_CHECK_DOS_CXX($@)])
+
+dnl $1 = text of program to test
+dnl $2 = expected program output
+m4_define([AT_LIBI86_CHECK_CONSOLE],[dnl
+AT_LIBI86_CHECK_DOS_CONSOLE($@)])
+
+dnl $1 = text of program to test
+dnl $2 = expected program output
+m4_define([AT_LIBI86_CHECK_FOR_SMALL_MODEL_OR_ABOVE_NONDOSX],[dnl
+AT_LIBI86_CHECK_DOS_FOR_SMALL_MODEL_OR_ABOVE_NONDOSX($@)
+if "$at_arg_x_without_elksemu"; then :; else
+AT_LIBI86_CHECK_ELKS_FOR_SMALL_MODEL_OR_ABOVE($@)
+fi])
+
+dnl $1 = text of program to test
+dnl $2 = expected program output on serial port com4
+dnl $3 = additional options to pass to dosemu
+m4_define([AT_LIBI86_CHECK_COM4],[dnl
+AT_LIBI86_CHECK_DOS([$1],[$2],,dnl
+[$3 [$DOSEMUDUMB -I 'serial { com 4 device "a.log" }' >/dev/null]],,touch)])
+
+dnl $1 = text of program to test
+dnl $2 = expected program output on parallel port lpt3
+dnl $3 = additional options to pass to dosemu
+dnl NOTE: `{ lpt 3 file "a.log" }' does not really work here, as int 0x17 will
+dnl seek back to the beginning of a.log with each byte written
+m4_define([AT_LIBI86_CHECK_LPT3],[dnl
+AT_LIBI86_CHECK_DOS([$1],[$2],,dnl
+[$3 [$DOSEMUDUMB -I 'printer { lpt 3 command "cat >>a.log" }' >/dev/null]])])
+
+dnl run a program with an additional temporary file as input
+dnl $1 = text of program to test
+dnl $2 = expected program output
+dnl $3 = additional options to pass to dosemu
+m4_define([AT_LIBI86_CHECK_WITH_TMP_FILE],[dnl
+AT_DATA([[temp.tmp]],[])
+AT_LIBI86_CHECK_DOS(dnl
+[[#define TMP_FILE "temp.tmp"
+#line 1
+]$1],[$2],,[$3])])
+
+dnl run a program with an additional temporary directory
+dnl $1 = text of program to test
+dnl $2 = expected program output
+m4_define([AT_LIBI86_CHECK_WITH_TMP_DIR],[dnl
+mkdir temp.dir
+AT_LIBI86_CHECK_DOS(dnl
+[[#define TMP_DIR "temp.dir"
+#line 1
+]$1],[$2])
+rm -rf temp.dir])
+
+dnl run a C++ program with an additional temporary directory
+dnl $1 = text of program to test
+dnl $2 = expected program output
+m4_define([AT_LIBI86_CHECK_CXX_WITH_TMP_DIR],[dnl
+mkdir temp.dir
+AT_LIBI86_CHECK_DOS_CXX(dnl
+[[#define TMP_DIR "temp.dir"
+#line 1
+]$1],[$2])
+rm -rf temp.dir])
+
+dnl completely skip a test if C compiler does not support programs that use
+dnl a DOS extender
+m4_define([AT_LIBI86_SKIP_IF_NO_DOSX],[dnl
+AT_SKIP_IF([test no = "$at_libi86_cc_have_dosx"])])
+
+dnl completely skip a test if the dosemu setup does not allow capturing com4
+m4_define([AT_LIBI86_SKIP_IF_NO_COM4],[dnl
+AT_SKIP_IF([test no = "$at_libi86_dosemu_com4_avail"])])
+
+dnl completely skip a test if the dosemu setup does not allow capturing lpt3
+m4_define([AT_LIBI86_SKIP_IF_NO_LPT3],[dnl
+AT_SKIP_IF([test no = "$at_libi86_dosemu_lpt3_avail"])])

@@ -1,0 +1,154 @@
+dnl Copyright (c) 2018--2023 TK Chia
+dnl
+dnl Redistribution and use in source and binary forms, with or without
+dnl modification, are permitted provided that the following conditions are
+dnl met:
+dnl
+dnl   * Redistributions of source code must retain the above copyright
+dnl     notice, this list of conditions and the following disclaimer.
+dnl   * Redistributions in binary form must reproduce the above copyright
+dnl     notice, this list of conditions and the following disclaimer in the
+dnl     documentation and/or other materials provided with the distribution.
+dnl   * Neither the name of the developer(s) nor the names of its
+dnl     contributors may be used to endorse or promote products derived from
+dnl     this software without specific prior written permission.
+dnl
+dnl THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS
+dnl IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED
+dnl TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A
+dnl PARTICULAR PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL THE COPYRIGHT
+dnl HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+dnl SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED
+dnl TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
+dnl PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
+dnl LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
+dnl NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+dnl SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+AT_BANNER([[Basic sanity (meta-)checks on the test setup]])
+
+AT_SETUP([[dos2unix]])
+AT_CHECK([[dos2unix --version]],,[[ignore]],[[ignore]])
+AT_CLEANUP
+
+AT_SETUP([[unix2dos]])
+AT_CHECK([[unix2dos --version]],,[[ignore]],[[ignore]])
+AT_CLEANUP
+
+AT_SETUP([[dosemu]])
+
+AT_CHECK([["$DOSEMU" $DOSEMU_OPTS --version]],,[[ignore]],[[ignore]])
+AT_CHECK([AT_LIBI86_RUN_DOS(hello.com,"$abs_srcdir")]dnl
+,,[[Hello world!
+]],[[ignore]])
+
+AT_CLEANUP
+
+AT_SETUP([[elksemu]])
+
+AT_SKIP_IF([test yes != "$ac_compiler_gnu"])
+AT_SKIP_IF(["$at_arg_x_without_elksemu"])
+AT_CHECK([["$ELKSEMU" $ELKSEMU_OPTS -t]],,[[ignore]],[[ignore]])
+
+AT_CLEANUP
+
+AT_SETUP([[C compiler toolchain]])
+
+AT_CHECK([[$CC --version -v]],,[[ignore]],[[ignore]])
+AT_LIBI86_CHECK(dnl
+[[#if ! defined __ia16__ && ! defined __i86
+# error
+#endif
+#include <stdio.h>
+char dawg[] = "dawg";
+int
+main (void)
+{
+  printf ("yo %s\n", dawg);
+  return 0;
+}]],[[yo dawg
+]])
+
+AT_CLEANUP
+
+AT_SETUP([[C++ compiler toolchain]])
+
+AT_SKIP_IF([test /bin/false = "$CXX"])
+AT_LIBI86_CHECK_CXX(dnl
+[[#if (! defined __ia16__ && ! defined __i86) || ! defined __cplusplus
+# error
+#endif
+/* We may build libi86 right after building the stage 1 GCC --- without
+   building libstdc++ --- so do not assume that the Standard C Library's
+   <cstdio> will be present at this point in time.  Just use the good old
+   <stdio.h> instead.  */
+#include <stdio.h>
+char yo[] = "yo";
+int
+main (void)
+{
+  printf ("%s dawg\n", yo);
+  return 0;
+}]],[[yo dawg
+]])
+
+AT_CLEANUP
+
+AT_SETUP([[Console output testing]])
+
+AT_LIBI86_CHECK_CONSOLE(dnl
+[[#include <stdio.h>
+int main (void)
+{
+  printf("w00t\n\nw0000t\n");
+  return 0;
+}]],[[w00t
+
+w0000t
+]])
+
+AT_CLEANUP
+
+AT_SETUP([[Serial port output testing]])
+
+AT_LIBI86_SKIP_IF_NO_COM4
+AT_LIBI86_CHECK_COM4(dnl
+[[#include <stdio.h>
+int main (void)
+{
+  FILE *fp = fopen ("com4", "w");
+  if (! fp)
+    return 1;
+  if (fputs ("lol\nwut\n", fp) < 0)
+    return 1;
+  if (fclose (fp) != 0)
+    return 1;
+  return 0;
+}]],[[lol
+wut
+]])
+
+AT_CLEANUP
+
+AT_SETUP([[Parallel port output testing]])
+
+AT_LIBI86_SKIP_IF_NO_LPT3
+AT_LIBI86_CHECK_LPT3(dnl
+[[#include <stdio.h>
+int main (void)
+{
+  FILE *fp = fopen ("lpt3", "w");
+  if (! fp)
+    return 1;
+  if (fputs ("hello\nthere\n!\n", fp) < 0)
+    return 1;
+  if (fclose (fp) != 0)
+    return 1;
+  return 0;
+}]],[[hello
+there
+!
+]])
+
+AT_CLEANUP
+

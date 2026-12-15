@@ -1,0 +1,559 @@
+# Copyright (c) 2018--2023 TK Chia
+#
+# Redistribution and use in source and binary forms, with or without
+# modification, are permitted provided that the following conditions are
+# met:
+#
+#   * Redistributions of source code must retain the above copyright notice,
+#     this list of conditions and the following disclaimer.
+#   * Redistributions in binary form must reproduce the above copyright
+#     notice, this list of conditions and the following disclaimer in the
+#     documentation and/or other materials provided with the distribution.
+#   * Neither the name of the developer(s) nor the names of its contributors
+#     may be used to endorse or promote products derived from this software
+#     without specific prior written permission.
+#
+# THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS
+# IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO,
+# THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
+# PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL THE COPYRIGHT HOLDER OR
+# CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+# EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+# PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
+# PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
+# LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
+# NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+# SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+# Derived from libgloss/cr16/Makefile.in in Newlib.
+
+DESTDIR =
+srcdir = @srcdir@
+objdir = .
+srcroot = $(srcdir)/..
+objroot = $(objdir)/..
+VPATH = $(srcdir):$(srcroot)/common
+mkinstalldirs = $(SHELL) $(srcroot)/mkinstalldirs
+
+prefix = @prefix@
+exec_prefix = @exec_prefix@
+
+host_alias = @host_alias@
+
+bindir = @bindir@
+includedir = @includedir@
+libdir = @libdir@
+
+INSTALL = @INSTALL@
+INSTALL_PROGRAM = @INSTALL_PROGRAM@
+INSTALL_DATA = @INSTALL_DATA@
+
+# Multilib support variables.
+# TOP is used instead of MULTI{BUILD,SRC}TOP.
+MULTIDIRS =
+MULTISUBDIR =
+MULTIDO = true
+MULTICLEAN = true
+
+SHELL =	/bin/sh
+
+CC = @CC@
+
+AS = @AS@
+AR = @AR@
+LD = @LD@
+NM = @NM@
+AWK = @AWK@
+RANLIB = @RANLIB@
+PACKAGE_VERSION = @PACKAGE_VERSION@
+
+ELKS_P		= $(filter -melks% -mr=elks%,$(CC) $(CFLAGS) $(MULTILIB))
+
+INSTALL_LIBS	= libi86.a
+INSTALL_SPECS	= $(CLEAN_SPECS)
+INSTALL_HEADERS	= dos.h \
+		  err.h \
+		  i86.h \
+		  libi86/io.h \
+		  libi86/malloc.h \
+		  libi86/stdlib.h \
+		  libi86/string.h \
+		  libi86/internal/bc-portio.h \
+		  libi86/internal/cdefs.h \
+		  libi86/internal/farptr.h \
+		  libi86/internal/inp-portio.h \
+		  libi86/internal/libc-defer.h \
+		  libi86/internal/portio.h \
+		  nexgen/kompress.h \
+		  nexgen/mzendian.h \
+		  $(CLEAN_HEADERS) \
+		  $(DISTCLEAN_HEADERS)
+CLEAN_HEADERS	= libi86/config.h
+CLEAN_SPECS	=
+DISTCLEAN_HEADERS \
+		= direct.h \
+		  process.h \
+		  libi86/version.h \
+		  libi86/internal/acconfig.h \
+		  libi86/internal/types.h
+ifeq "" "$(ELKS_P)"
+  INSTALL_HEADERS \
+		+= bios.h \
+		   conio.h \
+		   dir.h \
+		   dpmi.h \
+		   graph.h \
+		   share.h \
+		   libi86/stdio.h \
+		   libi86/internal/bda.h \
+		   libi86/internal/far-cxx.h \
+		   libi86/internal/features.h \
+		   libi86/internal/process.h
+  CLEAN_HEADERS	+= libi86/internal/wrap/io.h \
+		   libi86/internal/wrap/malloc.h \
+		   libi86/internal/wrap/stdio.h \
+		   libi86/internal/wrap/stdlib.h \
+		   libi86/internal/wrap/string.h
+  CLEAN_SPECS	+= r-msdos.d/libi86.spec
+endif
+
+OBJS		=  conio/libi86-con-name.o \
+		   conio/libi86-con-in-fd.o \
+		   conio/libi86-con-out-fd.o \
+		   conio/ungetch.o \
+		   dos/peek.o \
+		   dos/peekb.o \
+		   dos/poke.o \
+		   dos/pokeb.o \
+		   err/err.o \
+		   err/errx.o \
+		   err/libi86-progname.o \
+		   err/verr.o \
+		   err/verrx.o \
+		   err/vwarn.o \
+		   err/vwarnx.o \
+		   err/warn.o \
+		   err/warnx.o \
+		   i86/delay.o \
+		   i86/disable.o \
+		   i86/enable.o \
+		   i86/int86.o \
+		   i86/int86x.o \
+		   i86/intr.o \
+		   i86/intrf.o \
+		   i86/libi86-bc-int86.o \
+		   i86/libi86-bc-int86-do.o \
+		   i86/libi86-bc-int86x.o \
+		   i86/libi86-bc-int86x-do.o \
+		   i86/libi86-int86-do.o \
+		   i86/libi86-int86x-do.o \
+		   $(foreach da,0 1 2 3, \
+		     $(foreach db,0 1 2 3 4 5 6 7, \
+		       $(foreach dc,0 1 2 3 4 5 6 7, \
+			 i86/libi86-intr-call-0$(da)$(db)$(dc).o))) \
+		   i86/libi86-intrf-do.o \
+		   i86/libi86-intr-dispatch.o \
+		   i86/segread.o \
+		   i86/libi86-sound-by-divisor.o \
+		   i86/nosound.o \
+		   i86/sound.o \
+		   io/binmode.o \
+		   kompress/lz4cpy.o \
+		   kompress/lz4len.o \
+		   process/getpid.o \
+		   stdlib/lltoa.o \
+		   stdlib/ltoa.o \
+		   stdlib/ulltoa.o \
+		   stdlib/ultoa.o \
+		   string/fmemchr.o \
+		   string/fmemcmp.o \
+		   string/fmemcpy.o \
+		   string/fmemmove.o \
+		   string/fmempcpy.o \
+		   string/fmemset.o \
+		   string/fstpcpy.o \
+		   string/fstrcat.o \
+		   string/fstrcpy.o \
+		   string/fstricmp.o \
+		   string/fstrlen.o \
+		   string/libi86-fmemmove-backward.o \
+		   string/stricmp.o
+ifneq "" "$(ELKS_P)"
+  OBJS		+= conio/libi86-vid-is-console.o
+else
+  OBJS		+= bios/bios-disk.o \
+		   bios/bios-equiplist.o \
+		   bios/bios-joystick.o \
+		   bios/bios-keybrd.o \
+		   bios/bios-memsize.o \
+		   bios/bios-printer.o \
+		   bios/bios-serialcom.o \
+		   bios/bios-timeofday.o \
+		   conio/cgets.o \
+		   conio/clreol.o \
+		   conio/clrscr.o \
+		   conio/cprintf.o \
+		   conio/cputs.o \
+		   conio/cscanf.o \
+		   conio/delline.o \
+		   conio/getch.o \
+		   conio/getche.o \
+		   conio/getpass.o \
+		   conio/gettextinfo.o \
+		   conio/gotoxy.o \
+		   conio/highvideo.o \
+		   conio/inp.o \
+		   conio/inpw.o \
+		   conio/insline.o \
+		   conio/kbhit.o \
+		   conio/lowvideo.o \
+		   conio/normvideo.o \
+		   conio/outp.o \
+		   conio/outpw.o \
+		   conio/putch.o \
+		   conio/textattr.o \
+		   conio/textbackground.o \
+		   conio/textcolor.o \
+		   conio/textmode.o \
+		   conio/vcprintf.o \
+		   conio/vcprintf-autofloat.o \
+		   conio/vcscanf.o \
+		   conio/vcscanf-autofloat.o \
+		   conio/wherex.o \
+		   conio/wherey.o \
+		   conio/window.o \
+		   conio/libi86-bc-cgets.o \
+		   conio/libi86-bc-cprintf.o \
+		   conio/libi86-bc-cputs.o \
+		   conio/libi86-bc-cscanf.o \
+		   conio/libi86-bc-getche.o \
+		   conio/libi86-bc-putch.o \
+		   conio/libi86-bc-vcprintf.o \
+		   conio/libi86-bc-vcprintf-autofloat.o \
+		   conio/libi86-bc-vcscanf.o \
+		   conio/libi86-ungetch-buf.o \
+		   conio/libi86-vid-bc-insdelline.o \
+		   conio/libi86-vid-bc-outmem-do.o \
+		   dir/searchpath.o \
+		   direct/chdir.o \
+		   direct/getcwd.o \
+		   direct/getdcwd.o \
+		   direct/getdrive.o \
+		   direct/mkdir1.o \
+		   direct/mkdir2.o \
+		   direct/rmdir.o \
+		   dos/bdos.o \
+		   dos/dos-allocmem.o \
+		   dos/dos-close.o \
+		   dos/dos-commit.o \
+		   dos/dos-creat.o \
+		   dos/dos-creatnew.o \
+		   dos/dos-findclose.o \
+		   dos/dos-findfirst.o \
+		   dos/dos-findnext.o \
+		   dos/dos-freemem.o \
+		   dos/dos-getdate.o \
+		   dos/dos-getdiskfree.o \
+		   dos/dos-getdrive.o \
+		   dos/dos-getfileattr.o \
+		   dos/dos-getftime.o \
+		   dos/dos-gettime.o \
+		   dos/dos-getvect.o \
+		   dos/dos-keep.o \
+		   dos/dos-open.o \
+		   dos/dos-read.o \
+		   dos/dos-setblock.o \
+		   dos/dos-setdate.o \
+		   dos/dos-setdrive.o \
+		   dos/dos-setfileattr.o \
+		   dos/dos-setftime.o \
+		   dos/dos-settime.o \
+		   dos/dos-setvect.o \
+		   dos/dos-spawn.o \
+		   dos/dos-wait.o \
+		   dos/dos-write.o \
+		   dos/dosexterr.o \
+		   dos/getswitchar.o \
+		   dos/getsysvars.o \
+		   dos/intdos.o \
+		   dos/intdosx.o \
+		   dos/libi86-bc-intdos.o \
+		   dos/libi86-bc-intdosx.o \
+		   dos/libi86-call5.o \
+		   dos/libi86-msdos-pathed-first.o \
+		   dos/libi86-msdos-pathed-next.o \
+		   dos/libi86-msdos-searchenv-first.o \
+		   dos/libi86-ret-einval.o \
+		   dos/libi86-ret-really-set-errno.o \
+		   dos/libi86-ret-set-errno.o \
+		   dos/makefcb.o \
+		   dos/parsfnm.o \
+		   dos/setswitchar.o \
+		   dos-dbcs/dos-get-dbcs-lead-table.o \
+		   dos-dbcs/libi86-msdos-dbcs-lead-p.o \
+		   dpmi/dpmi-hosted.o \
+		   dpmi/dpmiallocatedosmemoryblock.o \
+		   dpmi/dpmiallocateldtdescriptors.o \
+		   dpmi/dpmiallocatememoryblock.o \
+		   dpmi/dpmicreatecsaliasdesc.o \
+		   dpmi/dpmifreedosmemoryblock.o \
+		   dpmi/dpmifreeldtdescriptor.o \
+		   dpmi/dpmifreememoryblock.o \
+		   dpmi/dpmigetcapabilities.o \
+		   dpmi/dpmigetdescriptor.o \
+		   dpmi/dpmigetnextselectorincrval.o \
+		   dpmi/dpmigetsegmentbaseaddress.o \
+		   dpmi/dpmigetvendorspecificapi.o \
+		   dpmi/dpmigetvirtualintstate.o \
+		   dpmi/dpmiidle.o \
+		   dpmi/dpmimodedetect.o \
+		   dpmi/dpmisegmenttodescriptor.o \
+		   dpmi/dpmisetdescaccrights.o \
+		   dpmi/dpmisetdescriptor.o \
+		   dpmi/dpmisetsegmentbaseaddress.o \
+		   dpmi/dpmisetsegmentlimit.o \
+		   dpmi/dpmisimulaterealmodeint.o \
+		   dpmi/libi86-dpmi16-shim.o \
+		   graph/clearscreen.o \
+		   graph/displaycursor.o \
+		   graph/gettextposition.o \
+		   graph/getvideomode.o \
+		   graph/libi86-bda-seg.o \
+		   graph/libi86-graph-state.o \
+		   graph/libi86-displaycursor-off.o \
+		   graph/libi86-displaycursor-on.o \
+		   graph/libi86-setbkcolor-indexed.o \
+		   graph/libi86-setbkcolor-rgb.o \
+		   graph/libi86-vid-get-and-adjust-rccoord.o \
+		   graph/libi86-vid-state.o \
+		   graph/outmem.o \
+		   graph/outtext.o \
+		   graph/scrolltextwindow.o \
+		   graph/setbkcolor.o \
+		   graph/setcolor.o \
+		   graph/settextcolor.o \
+		   graph/settextposition.o \
+		   graph/settextwindow.o \
+		   graph/setvideomode.o \
+		   malloc/ffree.o \
+		   malloc/fmalloc.o \
+		   process/libi86-comspec.o \
+		   process/spawnl.o \
+		   process/spawnle.o \
+		   process/spawnlp.o \
+		   process/spawnlpe.o \
+		   process/spawnv.o \
+		   process/spawnve.o \
+		   process/spawnvp.o \
+		   process/spawnvpe.o \
+		   process/system.o \
+		   stdlib/fullpath.o \
+		   stdlib/makepath.o \
+		   stdlib/osmajor-osminor.o \
+		   stdlib/psp.o \
+		   stdlib/searchenv.o \
+		   stdlib/splitpath.o
+  ifeq "" "$(filter-out -mcmodel=tiny -mcmodel=small, \
+			$(filter -mcmodel=%,$(CC) $(CFLAGS) $(MULTILIB)))"
+    OBJS	+= dos/libi86-call5-tiny.o
+  endif  # tiny/small
+  ifneq "" "$(filter -mdpmi% -mprotected-mode% -mdosx%, \
+		     $(CC) $(CFLAGS) $(MULTILIB))"
+    OBJS	+= process/libi86-init-causeway.o
+  endif  # DPMI
+endif  # not ELKS
+OBJ_SUBDIRS	= $(sort $(dir $(OBJS)))
+CFLAGS		= @CFLAGS@ \
+		  -mseparate-code-segment \
+		  -Wall \
+		  -Werror=strict-prototypes \
+		  -Werror=missing-prototypes \
+		  -Werror=unused \
+		  -Werror=deprecated \
+		  -Werror=uninitialized \
+		  -Werror=maybe-uninitialized
+ifeq "" "$(filter -O%,$(CC) $(CFLAGS) $(MULTILIB))"
+  CFLAGS	+= -Os
+endif
+ASFLAGS		=
+# Headers we depend on when creating .o files; these do not include
+# libi86/config.h which is only generated after creating the library.
+HEADERS		= $(filter-out libi86/config.h,$(INSTALL_HEADERS)) \
+		  libi86/internal/arch.h \
+		  libi86/internal/call-cvt.h \
+		  libi86/internal/conio.h \
+		  libi86/internal/dos.h \
+		  libi86/internal/graph.h \
+		  libi86/internal/struc.h
+BSP		= $(INSTALL_LIBS)
+
+# Host specific makefile fragment comes in here.
+@host_makefile_frag@
+
+CPPFLAGS += $(INCLUDES) -I. -I$(srcdir) -I$(srcroot)/common
+
+.PHONY: default
+default: all
+
+.PHONY: all
+all: $(INSTALL_LIBS) $(INSTALL_SPECS) $(INSTALL_HEADERS)
+	+@$(MULTIDO) $(FLAGS_TO_PASS) multi-do DO=$@
+
+.PHONY: install
+install: $(INSTALL_LIBS) $(INSTALL_SPECS) $(INSTALL_HEADERS)
+	$(mkinstalldirs) $(DESTDIR)$(libdir)$(MULTISUBDIR) \
+			 $(DESTDIR)$(libdir)/rt-specs/r-msdos.d \
+			 $(DESTDIR)$(includedir)
+	set -e; \
+	d=$(DESTDIR)$(libdir)$(MULTISUBDIR); \
+	for f in $(INSTALL_LIBS); do \
+	  if [ -f "$$f" ]; then \
+	    $(INSTALL_DATA) "$$f" "$$d/$$f"; \
+	  else \
+	    $(INSTALL_DATA) $(srcdir)/"$$f" "$$d/$$f"; \
+	  fi; \
+	done
+	if [ -z "$(MULTISUBDIR)" ]; then \
+	  set -e; \
+	  d=$(DESTDIR)$(libdir)/rt-specs; \
+	  for f in $(INSTALL_SPECS); do \
+	    if [ -f "$$f" ]; then \
+	      $(INSTALL_DATA) "$$f" "$$d/$$f"; \
+	    else \
+	      $(INSTALL_DATA) $(srcdir)/"$$f" "$$d/$$f"; \
+	    fi; \
+	  done; \
+	fi
+	case "$(MULTISUBDIR)" in \
+	  ?*/*) \
+	    ;; \
+	  '' | *elks*) \
+	    set -e; \
+	    if [ -z "$(MULTISUBDIR)" ]; then \
+	      d=$(DESTDIR)$(includedir); \
+	      $(mkinstalldirs) "$$d" "$$d"/libi86 "$$d"/libi86/internal \
+			       "$$d"/libi86/internal/wrap "$$d"/nexgen; \
+	    else \
+	      d=$(DESTDIR)$(libdir)$(MULTISUBDIR)/include; \
+	      $(mkinstalldirs) "$$d" "$$d"/libi86 "$$d"/libi86/internal \
+			       "$$d"/nexgen; \
+	    fi; \
+	    for f in $(INSTALL_HEADERS); do \
+	      if [ -f "$$f" ]; then \
+		$(INSTALL_DATA) "$$f" "$$d/$$f"; \
+	      elif [ -f $(srcdir)/"$$f" ]; then \
+		$(INSTALL_DATA) $(srcdir)/"$$f" "$$d/$$f"; \
+	      else \
+		$(INSTALL_DATA) $(srcroot)/common/"$$f" "$$d/$$f"; \
+	      fi; \
+	    done \
+	    ;; \
+	esac
+	+@$(MULTIDO) $(FLAGS_TO_PASS) multi-do DO=$@
+
+.PHONY: test doc info install-info clean-info
+test doc info install-info clean-info:
+	+@$(MULTIDO) $(FLAGS_TO_PASS) multi-do DO=$@
+
+.PHONY: clean mostlyclean
+clean mostlyclean: clean-here
+	+@$(MULTICLEAN) $(FLAGS_TO_PASS) multi-clean DO=$@
+
+.PHONY: clean-here
+clean-here:
+	$(RM) $(BSP) $(CLEAN_HEADERS) $(CLEAN_SPECS)
+	for d in . $(OBJ_SUBDIRS); do \
+		$(RM) "$$d"/a.out "$$d"/core "$$d"/*.[iox] "$$d"/*-test \
+		      "$$d"/*.srec "$$d"/*.dis "$$d"/*.hex; \
+	done
+	-rmdir libi86/internal libi86 $(OBJ_SUBDIRS)
+
+.PHONY: distclean maintainer-clean realclean
+distclean maintainer-clean realclean: clean
+	+@$(MULTICLEAN) $(FLAGS_TO_PASS) multi-clean DO=$@
+	rm -f $(DISTCLEAN_HEADERS) Makefile \
+	      config.cache config.log config.status *~
+
+$(BSP): $(OBJS)
+	$(RM) $@
+	$(AR) rcs $@ $+
+
+%.o: %.c $(HEADERS)
+	mkdir -p $(@D)
+	$(CC) $(CPPFLAGS) -U_BORLANDC_SOURCE $(CFLAGS) $(MULTILIB) -c -o $@ $<
+
+# We need this rule to override the next rule in case we do have a separate
+# conio/libi86-bc-*.c source file.
+conio/libi86-bc-%.o: conio/libi86-bc-%.c $(HEADERS)
+	mkdir -p $(@D)
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(MULTILIB) -c -o $@ $<
+
+conio/libi86-bc-%.o: conio/%.c $(HEADERS)
+	mkdir -p $(@D)
+	$(CC) $(CPPFLAGS) -D_BORLANDC_SOURCE $(CFLAGS) $(MULTILIB) -c -o $@ $<
+
+conio/libi86-bc-%.o: conio/%.S $(HEADERS)
+	mkdir -p $(@D)
+	$(CC) $(CPPFLAGS) -D_BORLANDC_SOURCE $(CFLAGS) $(MULTILIB) -c -o $@ $<
+
+dos/libi86-bc-%.o: dos/%.S $(HEADERS)
+	mkdir -p $(@D)
+	$(CC) $(CPPFLAGS) -D_BORLANDC_SOURCE $(CFLAGS) $(MULTILIB) -c -o $@ $<
+
+i86/libi86-bc-%.o: i86/libi86-%.S $(HEADERS)
+	mkdir -p $(@D)
+	$(CC) $(CPPFLAGS) -D_BORLANDC_SOURCE $(CFLAGS) $(MULTILIB) -c -o $@ $<
+
+i86/libi86-bc-%.o: i86/%.S $(HEADERS)
+	mkdir -p $(@D)
+	$(CC) $(CPPFLAGS) -D_BORLANDC_SOURCE $(CFLAGS) $(MULTILIB) -c -o $@ $<
+
+process/spawnl.o \
+process/spawnle.o \
+process/spawnlp.o \
+process/spawnlpe.o: process/spawnlx.S $(HEADERS)
+	mkdir -p $(@D)
+	$(CC) $(CPPFLAGS) -DL_$(@F:.o=) $(CFLAGS) $(ASFLAGS) $(MULTILIB) -c \
+	  -o $@ $<
+
+%.o: %.S $(HEADERS)
+	mkdir -p $(@D)
+	$(CC) $(CPPFLAGS) -U_BORLANDC_SOURCE $(CFLAGS) $(ASFLAGS) $(MULTILIB) \
+	  -c -o $@ $<
+
+i86/libi86-intr-call-%.o: i86/libi86-intr-call.S $(HEADERS)
+	mkdir -p $(@D)
+	$(CC) $(CPPFLAGS) -Dintr_no=$* $(CFLAGS) $(ASFLAGS) $(MULTILIB) -c \
+	  -o $@ $<
+
+libi86/config.h: make-config.sh $(BSP)
+	mkdir -p $(@D)
+	NM='$(NM)' AWK='$(AWK)' PACKAGE_VERSION='$(PACKAGE_VERSION)' \
+	  $(SHELL) $< $(BSP) >$@.tmp
+	mv $@.tmp $@
+
+libi86/internal/wrap/io.h: make-wrap-h.sh
+	mkdir -p $(@D)
+	$(SHELL) $< $(@F:.h=) '@ac_cv_header_io_h@' >$@.tmp
+	mv $@.tmp $@
+
+libi86/internal/wrap/malloc.h: make-wrap-h.sh
+	mkdir -p $(@D)
+	$(SHELL) $< $(@F:.h=) '@ac_cv_header_malloc_h@' >$@.tmp
+	mv $@.tmp $@
+
+libi86/internal/wrap/%.h: make-wrap-h.sh
+	mkdir -p $(@D)
+	$(SHELL) $< $* >$@.tmp
+	mv $@.tmp $@
+
+r-%.d/libi86.spec: r-%.d/libi86.spec.in
+	mkdir -p $(@D)
+	$(SHELL) $< >$@.tmp
+	mv $@.tmp $@
+
+Makefile: Makefile.in config.status @host_makefile_frag_path@
+	$(SHELL) config.status
+
+config.status: configure
+	$(SHELL) config.status --recheck

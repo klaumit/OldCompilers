@@ -1,0 +1,306 @@
+dnl Copyright (c) 2018--2020 TK Chia
+dnl
+dnl Redistribution and use in source and binary forms, with or without
+dnl modification, are permitted provided that the following conditions are
+dnl met:
+dnl
+dnl   * Redistributions of source code must retain the above copyright
+dnl     notice, this list of conditions and the following disclaimer.
+dnl   * Redistributions in binary form must reproduce the above copyright
+dnl     notice, this list of conditions and the following disclaimer in the
+dnl     documentation and/or other materials provided with the distribution.
+dnl   * Neither the name of the developer(s) nor the names of its
+dnl     contributors may be used to endorse or promote products derived from
+dnl     this software without specific prior written permission.
+dnl
+dnl THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS
+dnl IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED
+dnl TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A
+dnl PARTICULAR PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL THE COPYRIGHT
+dnl HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+dnl SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED
+dnl TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
+dnl PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
+dnl LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
+dnl NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+dnl SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+AT_BANNER([[<conio.h> tests (Borland compatibility)]])
+
+AT_SETUP([[cprintf, cputs (Borland)]])
+AT_LIBI86_CHECK_CONSOLE(dnl
+[[#define _BORLANDC_SOURCE
+#include <conio.h>
+int
+main (int argc, char **argv)
+{
+  cputs ("hello ");
+  cprintf ("%s%c...\n\n...with argc == %#x", "world", (int) '!', argc);
+  cputs ("\n");
+  return 0;
+}]],[[hello world!...
+
+...with argc == 0x1
+]])
+dnl FIXME: fails on GitLab CI or GitHub CI + ACK.
+if test yes = "$ac_compiler_gnu"; then
+AT_LIBI86_CHECK_CONSOLE(dnl
+[[#define _BORLANDC_SOURCE
+#include <math.h>
+#include <conio.h>
+int
+main (int argc, char **argv)
+{
+  cprintf ("hello %f again\n", argc * acos (-1.));
+  return 0;
+}]],[[hello 3.141593 again
+]])
+fi
+AT_CLEANUP
+
+AT_SETUP([cgets, cscanf (Borland)])
+AT_LIBI86_CHECK_CONSOLE(dnl
+[[#define _BORLANDC_SOURCE
+#include <conio.h>
+#include <string.h>
+void abort (void);
+int
+main (int argc, char **argv)
+{
+  char buf[] = { 7, 0xf6, 0xf6, 0xf6, 0xf6, 0xf6, 0xf6, 0xf6, 0xf6 };
+  static const char expect_buf[] = { 7, 5, 'f', 'o', 'b', 'a', 'z', 0 };
+  int a = (int) 0xf6f6;
+  long b = (long) 0xf6f6f6f6;
+  if (cgets (buf) != buf + 2)
+    abort ();
+  if (memcmp (buf, expect_buf, sizeof expect_buf) != 0)
+    abort ();
+  putch ('\n');
+  if (cscanf ("%d/%ld", &a, &b) != 2)
+    abort ();
+  if (a != 12345 || b != -67890L)
+    abort ();
+  return 0;
+}]],[[fobaz
+12345/-67890
+]],[AT_LIBI86_PRESTROKE([\bfoobarr\b\b\b\bbaz\r\b12345/-5\b678901\b\r])])
+AT_CLEANUP
+
+AT_SETUP([[textmode]])
+dnl FIXME...
+AT_SKIP_IF([test yes = "$DOSEMU_IS_1"])
+AT_LIBI86_CHECK_CONSOLE(dnl
+[[#define _BORLANDC_SOURCE
+#include <conio.h>
+int
+main (void)
+{
+  textmode (MONO);
+  cputs ("yo ");
+  textmode (MONO);
+  cputs ("dawg\n");
+  return 0;
+}]],[[yo dawg
+]])
+AT_CLEANUP
+
+AT_SETUP([[gotoxy, putch, window, wherex, wherey (Borland)]])
+AT_LIBI86_CHECK_CONSOLE(dnl
+[[#define _BORLANDC_SOURCE
+#include <conio.h>
+#include <stdlib.h>
+int
+main (int argc, char **argv)
+{
+  window (2, 4, 6, 8);
+  window (11, 10, 10, 11);  /* this should do nothing */
+  cprintf ("hello %s%c\a...argc == %#x\t", "world", (int) '!', argc);
+  if (wherex () != 3 || wherey () != 5)
+    abort ();
+  gotoxy (3, 2);
+  putch ('*');
+  if (wherex () != 4 || wherey () != 2)
+    abort ();
+  return 0;
+}]],[[
+
+
+  worl
+ d!*..
+ argc
+ == 0x
+ 1~011
+]])
+AT_CLEANUP
+
+AT_SETUP([[clreol]])
+AT_LIBI86_CHECK_CONSOLE(dnl
+[[#define _BORLANDC_SOURCE
+#include <conio.h>
+#include <stdlib.h>
+int
+main (void)
+{
+  int i;
+  for (i = 1; i <= 10; ++i)
+    {
+      gotoxy (i, i);
+      cputs ("hello world!");
+    }
+  window (10, 5, 15, 10);
+  gotoxy (4, 2);
+  clreol ();
+  return 0;
+}]],[[hello world!
+ hello world!
+  hello world!
+   hello world!
+    hello world!
+     hello w   d!
+      hello world!
+       hello world!
+        hello world!
+         hello world!
+]])
+AT_CLEANUP
+
+AT_SETUP([[clrscr]])
+AT_LIBI86_CHECK_CONSOLE(dnl
+[[#define _BORLANDC_SOURCE
+#include <conio.h>
+#include <stdlib.h>
+int
+main (void)
+{
+  int i;
+  cputs ("hello!\n");
+  if (wherex () != 1 || wherey () != 2)
+    abort ();
+  clrscr ();
+  if (wherex () != 1 || wherey () != 1)
+    abort ();
+  for (i = 1; i <= 5; ++i)
+    {
+      gotoxy (i, i);
+      cputs ("world");
+    }
+  window (4, 2, 5, 4);
+  clrscr ();
+  putch ('*');
+  if (wherex () != 2 || wherey () != 1)
+    abort ();
+  return 0;
+}]],[[world
+ wo* d
+  w  ld
+     rld
+    world
+]])
+AT_CLEANUP
+
+AT_SETUP([[delline]])
+AT_LIBI86_CHECK_CONSOLE(dnl
+[[#define _BORLANDC_SOURCE
+#include <conio.h>
+#include <stdlib.h>
+int
+main (void)
+{
+  int i;
+  for (i = 1; i <= 10; ++i)
+    {
+      gotoxy (i, i);
+      cprintf ("%d hello world!", i);
+    }
+  gotoxy (3, 5);
+  delline ();
+  if (wherex () != 3 || wherey () != 5)
+    abort ();
+  return 0;
+}]],[[1 hello world!
+ 2 hello world!
+  3 hello world!
+   4 hello world!
+     6 hello world!
+      7 hello world!
+       8 hello world!
+        9 hello world!
+         10 hello world!
+]])
+AT_CLEANUP
+
+AT_SETUP([[insline]])
+AT_LIBI86_CHECK_CONSOLE(dnl
+[[#define _BORLANDC_SOURCE
+#include <conio.h>
+#include <stdlib.h>
+int
+main (void)
+{
+  cputs ("hello ");
+  insline ();
+  if (wherex () != 7 || wherey () != 1)
+    abort ();
+  cputs ("world!");
+  if (wherex () != 13 || wherey () != 1)
+    abort ();
+  return 0;
+}]],[[      world!
+hello
+]])
+AT_CLEANUP
+
+AT_SETUP([[getpass]])
+AT_LIBI86_CHECK_CONSOLE(dnl
+[[#define _BORLANDC_SOURCE
+#include <conio.h>
+#include <stdlib.h>
+#include <string.h>
+int
+main (void)
+{
+  char *pass = getpass ("hello:");
+  cprintf ("world %u\n", (unsigned) strlen (pass));
+  pass = getpass ("hello:");
+  cprintf ("world %u\n", (unsigned) strlen (pass));
+  pass = getpass ("hello:");
+  cprintf ("world %u\n", (unsigned) strlen (pass));
+  return 0;
+}]],[[hello:
+world 3
+hello:
+world 6
+hello:
+world 4
+]],[AT_LIBI86_PRESTROKE([foo\r\p50;blurfl\r\p50;quux\r])])
+AT_CLEANUP
+
+AT_SETUP([[gettextinfo, textattr]])
+AT_LIBI86_CHECK_CONSOLE(dnl
+[[#define _BORLANDC_SOURCE
+#include <conio.h>
+#include <string.h>
+int
+main (void)
+{
+  struct text_info ti1, ti2;
+  window (3, 5, 17, 19);
+  gotoxy (2, 4);
+  memset (&ti1, 0xf6, sizeof (ti1));
+  gettextinfo (&ti1);
+  if (ti1.winleft != 3 || ti1.wintop != 5
+      || ti1.winright != 17 || ti1.winbottom != 19)
+    abort ();
+  if (ti1.curx != 2 || ti1.cury != 4)
+    abort ();
+  textattr (0);
+  memset (&ti2, 0xf6, sizeof (ti2));
+  gettextinfo (&ti2);
+  if (ti2.attribute != 0)
+    abort ();
+  ti2.attribute = ti1.attribute;
+  if (memcmp (&ti1, &ti2, sizeof (ti1)) != 0)
+    abort ();
+  return 0;
+}]],[])
+AT_CLEANUP
