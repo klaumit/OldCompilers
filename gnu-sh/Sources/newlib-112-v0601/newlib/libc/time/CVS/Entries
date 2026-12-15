@@ -1,0 +1,23 @@
+/Makefile.am/1.4/Wed Apr 17 21:23:31 2002/-ko/
+/Makefile.in/1.10/Tue Jan 27 23:26:26 2004/-ko/
+/asctime.c/1.2/Sun Feb  3 09:24:16 2002/-ko/
+/asctime_r.c/1.2/Wed May 10 17:58:29 2000/-ko/
+/clock.c/1.2/Tue Oct 14 17:41:30 2003/-ko/
+/ctime.c/1.2/Tue Sep 24 21:26:45 2002/-ko/
+/ctime_r.c/1.1.1.1/Thu Feb 17 19:39:51 2000/-ko/
+/difftime.c/1.2/Tue Jan 21 19:37:04 2003/-ko/
+/gmtime.c/1.2/Wed Apr 17 21:23:31 2002/-ko/
+/gmtime_r.c/1.2/Wed Apr 17 21:23:31 2002/-ko/
+/lcltime.c/1.3/Sun Feb  3 09:24:16 2002/-ko/
+/lcltime_r.c/1.2/Wed Apr 17 21:23:31 2002/-ko/
+/local.h/1.1/Wed Apr 17 21:23:31 2002//
+/mktime.c/1.3/Wed Apr 17 21:23:31 2002/-ko/
+/mktm_r.c/1.1/Wed Apr 17 21:23:31 2002//
+/strftime.c/1.5/Wed Jan 15 18:52:02 2003/-ko/
+/strptime.c/1.2/Fri Apr  2 01:05:43 2004//
+/time.c/1.1.1.1/Thu Feb 17 19:39:51 2000/-ko/
+/time.tex/1.2/Wed Apr 17 21:37:07 2002/-ko/
+/tzlock.c/1.1/Wed Apr 17 21:23:31 2002//
+/tzset.c/1.1/Wed Apr 17 21:23:31 2002//
+/tzset_r.c/1.3/Tue Jun  3 18:42:09 2003//
+D

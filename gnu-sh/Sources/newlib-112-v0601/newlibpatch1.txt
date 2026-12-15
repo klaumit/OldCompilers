@@ -1,0 +1,21 @@
+*** newlib/libc/stdio/ftell.c	23 Apr 2004 20:01:55 -0000	1.7
+--- newlib/libc/stdio/ftell.c	5 Jan 2005 13:59:54 -0000
+*************** _DEFUN(_ftell_r, (ptr, fp),
+*** 143,149 ****
+        if (HASUB (fp))
+  	pos -= fp->_ur;
+      }
+!   else if (fp->_flags & __SWR && fp->_p != NULL)
+      {
+        /*
+         * Writing.  Any buffered characters cause the
+--- 143,149 ----
+        if (HASUB (fp))
+  	pos -= fp->_ur;
+      }
+!   else if ((fp->_flags & __SWR) && fp->_p != NULL)
+      {
+        /*
+         * Writing.  Any buffered characters cause the
+
+brgds, H-P

@@ -1,0 +1,21 @@
+/Makefile.am/1.3/Mon Aug 26 18:56:08 2002/-ko/
+/Makefile.in/1.9/Tue Jan 27 23:26:25 2004/-ko/
+/sysclose.c/1.2/Tue Jun  3 19:48:08 2003/-ko/
+/sysexecve.c/1.2/Tue Jun  3 19:48:08 2003/-ko/
+/sysfcntl.c/1.4/Tue Jun  3 19:48:08 2003/-ko/
+/sysfork.c/1.2/Tue Jun  3 19:48:08 2003/-ko/
+/sysfstat.c/1.2/Tue Jun  3 19:48:08 2003/-ko/
+/sysgetpid.c/1.2/Tue Jun  3 19:48:08 2003/-ko/
+/sysgettod.c/1.2/Tue Jun  3 19:48:08 2003/-ko/
+/syskill.c/1.2/Tue Jun  3 19:48:08 2003/-ko/
+/syslink.c/1.2/Tue Jun  3 19:48:08 2003/-ko/
+/syslseek.c/1.2/Tue Jun  3 19:48:08 2003/-ko/
+/sysopen.c/1.2/Tue Jun  3 19:48:08 2003/-ko/
+/sysread.c/1.3/Tue Jun  3 19:48:08 2003/-ko/
+/syssbrk.c/1.3/Tue Jun  3 19:48:08 2003/-ko/
+/sysstat.c/1.2/Tue Jun  3 19:48:08 2003/-ko/
+/systimes.c/1.2/Tue Jun  3 19:48:08 2003/-ko/
+/sysunlink.c/1.2/Tue Jun  3 19:48:08 2003/-ko/
+/syswait.c/1.2/Tue Jun  3 19:48:08 2003/-ko/
+/syswrite.c/1.3/Tue Jun  3 19:48:08 2003/-ko/
+D

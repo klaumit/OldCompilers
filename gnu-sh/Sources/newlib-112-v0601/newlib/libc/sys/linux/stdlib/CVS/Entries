@@ -1,0 +1,24 @@
+/COPYRIGHT/1.1/Wed May 28 22:04:40 2003//
+/Makefile.am/1.1/Wed May 28 22:04:40 2003//
+/Makefile.in/1.2/Fri Jan 23 21:37:41 2004//
+/cclass.h/1.1/Wed May 28 22:04:40 2003//
+/cname.h/1.1/Wed May 28 22:04:40 2003//
+/collate.c/1.1/Wed May 28 22:04:40 2003//
+/collate.h/1.1/Wed May 28 22:04:40 2003//
+/collcmp.c/1.1/Wed May 28 22:04:40 2003//
+/engine.c/1.1/Wed May 28 22:04:40 2003//
+/fnmatch.3/1.1/Wed May 28 22:04:40 2003//
+/fnmatch.c/1.1/Wed May 28 22:04:40 2003//
+/glob.3/1.1/Wed May 28 22:04:40 2003//
+/glob.c/1.1/Wed May 28 22:04:40 2003//
+/reallocf.c/1.1/Wed May 28 22:04:40 2003//
+/regcomp.c/1.1/Wed May 28 22:04:40 2003//
+/regerror.c/1.1/Wed May 28 22:04:40 2003//
+/regex.3/1.1/Wed May 28 22:04:40 2003//
+/regex2.h/1.1/Wed May 28 22:04:40 2003//
+/regexec.c/1.1/Wed May 28 22:04:40 2003//
+/regfree.c/1.1/Wed May 28 22:04:40 2003//
+/utils.h/1.1/Wed May 28 22:04:40 2003//
+/wordexp.c/1.1/Wed May 28 22:04:40 2003//
+/wordfree.c/1.1/Wed May 28 22:04:40 2003//
+D

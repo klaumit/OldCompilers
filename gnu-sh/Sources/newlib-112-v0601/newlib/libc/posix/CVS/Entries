@@ -1,0 +1,20 @@
+/Makefile.am/1.4/Mon Aug 26 18:56:06 2002/-ko/
+/Makefile.in/1.10/Tue Jan 27 23:26:23 2004/-ko/
+/closedir.c/1.3/Fri Jun  6 19:57:51 2003/-ko/
+/creat.c/1.2/Fri Jun  6 19:57:51 2003/-ko/
+/execl.c/1.3/Fri Jun  6 19:57:51 2003/-ko/
+/execle.c/1.2/Fri Jun  6 19:57:51 2003/-ko/
+/execlp.c/1.2/Fri Jun  6 19:57:51 2003/-ko/
+/execv.c/1.2/Wed Nov 22 18:26:10 2000/-ko/
+/execve.c/1.3/Fri Jun  6 19:57:51 2003/-ko/
+/execvp.c/1.5/Mon Oct 22 16:40:26 2001/-ko/
+/isatty.c/1.2/Fri Jun  6 19:57:51 2003/-ko/
+/opendir.c/1.4/Fri Jun  6 19:57:51 2003/-ko/
+/popen.c/1.5/Fri Jun  6 19:57:51 2003/-ko/
+/readdir.c/1.3/Fri Jun  6 19:57:51 2003/-ko/
+/readdir_r.c/1.2/Fri Jun  6 19:57:51 2003//
+/rewinddir.c/1.3/Fri Jun  6 19:57:51 2003/-ko/
+/scandir.c/1.4/Fri Jun  6 19:57:51 2003/-ko/
+/seekdir.c/1.3/Fri Jun  6 19:57:51 2003/-ko/
+/telldir.c/1.5/Fri Jun  6 19:57:51 2003/-ko/
+D

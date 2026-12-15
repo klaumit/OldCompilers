@@ -1,0 +1,12 @@
+/Makefile.am/1.2/Thu Jul 10 15:31:30 2003/-ko/
+/Makefile.in/1.7/Fri Jan 23 21:37:42 2004/-ko/
+/aclocal.m4/1.17/Tue Jun 29 21:53:33 2004/-ko/
+/configure/1.17/Tue Jun 29 21:53:34 2004/-ko/
+/configure.in/1.1.1.1/Thu Feb 17 19:39:50 2000/-ko/
+/creat.c/1.1.1.1/Thu Feb 17 19:39:50 2000/-ko/
+/crt0.S/1.4/Wed Jun 26 15:42:34 2002/-ko/
+/ftruncate.c/1.1/Thu Jul 10 15:31:30 2003//
+/syscalls.c/1.5/Thu Feb  1 21:25:56 2001/-ko/
+/trap.S/1.2/Fri Feb  8 07:11:13 2002/-ko/
+/truncate.c/1.1/Thu Jul 10 15:31:30 2003//
+D

@@ -1,0 +1,11 @@
+--- ./libgloss/m32c/crt0.S.orig	2007-12-09 14:30:35.000000000 +0530
++++ ./libgloss/m32c/crt0.S	2007-12-08 18:51:08.000000000 +0530
+@@ -51,8 +51,6 @@ _start:
+ 	ldc	#__stack,sp
+ 
+ #ifdef A16
+-	mov.b	#%hi8(__romdatastart),r1h
+-	mov.w	#%lo16(__romdatastart),a0
+ 	mov.w	#__datastart,a1
+ #else
+ 	mov.l	#__romdatastart,a0

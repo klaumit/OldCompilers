@@ -1,0 +1,26 @@
+/_types.h/1.9/Fri Jun 11 20:37:09 2004/-ko/
+/cdefs.h/1.1/Thu Jun 20 19:51:24 2002//
+/config.h/1.40/Tue Jun 22 21:54:51 2004/-ko/
+/dirent.h/1.1.1.1/Thu Feb 17 19:39:46 2000/-ko/
+/errno.h/1.11/Tue Sep 24 14:10:12 2002/-ko/
+/fcntl.h/1.5/Mon Dec  1 17:27:01 2003/-ko/
+/features.h/1.6/Mon Feb  9 02:22:01 2004//
+/file.h/1.1.1.1/Thu Feb 17 19:39:46 2000/-ko/
+/lock.h/1.2/Tue Sep  3 19:40:35 2002//
+/param.h/1.5/Fri May  7 20:29:24 2004/-ko/
+/queue.h/1.1/Thu Jun 20 19:51:24 2002//
+/reent.h/1.29/Fri Jun 18 00:33:53 2004/-ko/
+/resource.h/1.1.1.1/Thu Feb 17 19:39:46 2000/-ko/
+/sched.h/1.2/Thu Jun 20 19:51:24 2002//
+/signal.h/1.15/Thu Jan  8 19:25:21 2004/-ko/
+/stat.h/1.16/Fri Dec  5 21:09:13 2003/-ko/
+/stdio.h/1.2/Fri Jun 11 20:37:09 2004//
+/syslimits.h/1.1/Fri Aug 23 01:56:03 2002//
+/time.h/1.4/Sat Apr 21 03:22:47 2001/-ko/
+/timeb.h/1.1.1.1/Thu Feb 17 19:39:46 2000/-ko/
+/times.h/1.2/Mon Dec  4 18:47:07 2000/-ko/
+/types.h/1.19/Wed Jul  2 20:32:07 2003/-ko/
+/unistd.h/1.52/Tue Apr 20 11:14:02 2004/-ko/
+/utime.h/1.1.1.1/Thu Feb 17 19:39:46 2000/-ko/
+/wait.h/1.1.1.1/Thu Feb 17 19:39:46 2000/-ko/
+D

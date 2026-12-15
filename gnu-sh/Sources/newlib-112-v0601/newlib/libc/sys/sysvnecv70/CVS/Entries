@@ -1,0 +1,22 @@
+/Makefile.am/1.1.1.1/Thu Feb 17 19:39:51 2000/-ko/
+/Makefile.in/1.6/Fri Jan 23 21:37:44 2004/-ko/
+/aclocal.m4/1.17/Tue Jun 29 21:53:34 2004/-ko/
+/cerror.s/1.1.1.1/Thu Feb 17 19:39:51 2000/-ko/
+/close.s/1.1.1.1/Thu Feb 17 19:39:51 2000/-ko/
+/configure/1.17/Tue Jun 29 21:53:34 2004/-ko/
+/configure.in/1.1.1.1/Thu Feb 17 19:39:51 2000/-ko/
+/crt0.s/1.1.1.1/Thu Feb 17 19:39:51 2000/-ko/
+/exit.s/1.1.1.1/Thu Feb 17 19:39:51 2000/-ko/
+/fps.s/1.1.1.1/Thu Feb 17 19:39:51 2000/-ko/
+/fpx.c/1.1.1.1/Thu Feb 17 19:39:51 2000/-ko/
+/fstat.s/1.1.1.1/Thu Feb 17 19:39:51 2000/-ko/
+/ioctl.s/1.1.1.1/Thu Feb 17 19:39:51 2000/-ko/
+/isatty.s/1.1.1.1/Thu Feb 17 19:39:51 2000/-ko/
+/lseek.s/1.1.1.1/Thu Feb 17 19:39:51 2000/-ko/
+/open.s/1.1.1.1/Thu Feb 17 19:39:51 2000/-ko/
+/read.s/1.1.1.1/Thu Feb 17 19:39:51 2000/-ko/
+/sbrk.s/1.1.1.1/Thu Feb 17 19:39:51 2000/-ko/
+/sysv60.s/1.1.1.1/Thu Feb 17 19:39:51 2000/-ko/
+/sysvnecv70.tex/1.1.1.1/Thu Feb 17 19:39:51 2000/-ko/
+/write.s/1.1.1.1/Thu Feb 17 19:39:51 2000/-ko/
+D

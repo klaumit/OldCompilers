@@ -1,0 +1,474 @@
+--- newlib-1.12.0/libgloss/arm/elf-redboot.ld	5 Feb 2002 18:12:23 -0000	1.2
++++ newlib-1.12.0/libgloss/arm/elf-redboot.ld	19 May 2005 12:00:24 -0000
+@@ -209,6 +209,7 @@ SECTIONS
+   .debug_str      0 : { *(.debug_str) }
+   .debug_loc      0 : { *(.debug_loc) }
+   .debug_macinfo  0 : { *(.debug_macinfo) }
++  .debug_ranges   0 : { *(.debug_ranges) }
+   /* SGI/MIPS DWARF 2 extensions */
+   .debug_weaknames 0 : { *(.debug_weaknames) }
+   .debug_funcnames 0 : { *(.debug_funcnames) }
+Index: iq2000/sim.ld
+
+--- newlib-1.12.0/libgloss/iq2000/sim.ld	6 Jun 2003 16:07:57 -0000	1.1
++++ newlib-1.12.0/libgloss/iq2000/sim.ld	19 May 2005 12:00:24 -0000
+@@ -268,6 +268,7 @@ SECTIONS
+   .debug_str      0 : { *(.debug_str) }
+   .debug_loc      0 : { *(.debug_loc) }
+   .debug_macinfo  0 : { *(.debug_macinfo) }
++  .debug_ranges   0 : { *(.debug_ranges) }
+   /* SGI/MIPS DWARF 2 extensions */
+   .debug_weaknames 0 : { *(.debug_weaknames) }
+   .debug_funcnames 0 : { *(.debug_funcnames) }
+Index: m68hc11/sim-valid-m68hc11.ld
+
+--- newlib-1.12.0/libgloss/m68hc11/sim-valid-m68hc11.ld	4 Mar 2004 00:35:03 -0000	1.2
++++ newlib-1.12.0/libgloss/m68hc11/sim-valid-m68hc11.ld	19 May 2005 12:00:24 -0000
+@@ -306,4 +306,5 @@ SECTIONS
+   .debug_str      0 : { *(.debug_str) }
+   .debug_loc      0 : { *(.debug_loc) }
+   .debug_macinfo  0 : { *(.debug_macinfo) }
++  .debug_ranges   0 : { *(.debug_ranges) }
+ }
+Index: m68hc11/sim-valid-m68hc12.ld
+
+--- newlib-1.12.0/libgloss/m68hc11/sim-valid-m68hc12.ld	4 Mar 2004 00:35:03 -0000	1.2
++++ newlib-1.12.0/libgloss/m68hc11/sim-valid-m68hc12.ld	19 May 2005 12:00:24 -0000
+@@ -306,4 +306,5 @@ SECTIONS
+   .debug_str      0 : { *(.debug_str) }
+   .debug_loc      0 : { *(.debug_loc) }
+   .debug_macinfo  0 : { *(.debug_macinfo) }
++  .debug_ranges   0 : { *(.debug_ranges) }
+ }
+Index: mcore/elf-cmb.ld
+
+--- newlib-1.12.0/libgloss/mcore/elf-cmb.ld	17 Mar 2000 22:48:51 -0000	1.1
++++ newlib-1.12.0/libgloss/mcore/elf-cmb.ld	19 May 2005 12:00:24 -0000
+@@ -180,6 +180,7 @@ SECTIONS
+   .debug_str      0 : { *(.debug_str) }
+   .debug_loc      0 : { *(.debug_loc) }
+   .debug_macinfo  0 : { *(.debug_macinfo) }
++  .debug_ranges   0 : { *(.debug_ranges) }
+   /* SGI/MIPS DWARF 2 extensions */
+   .debug_weaknames 0 : { *(.debug_weaknames) }
+   .debug_funcnames 0 : { *(.debug_funcnames) }
+Index: mips/cfe.ld
+
+--- newlib-1.12.0/libgloss/mips/cfe.ld	12 Apr 2005 08:06:40 -0000	1.5
++++ newlib-1.12.0/libgloss/mips/cfe.ld	19 May 2005 12:00:25 -0000
+@@ -159,6 +159,7 @@ SECTIONS
+   .debug_str      0 : { *(.debug_str) }
+   .debug_loc      0 : { *(.debug_loc) }
+   .debug_macinfo  0 : { *(.debug_macinfo) }
++  .debug_ranges   0 : { *(.debug_ranges) }
+ 
+   /* SGI/MIPS DWARF 2 extensions */
+   .debug_weaknames 0 : { *(.debug_weaknames) }
+Index: mips/ddb-kseg0.ld
+
+--- newlib-1.12.0/libgloss/mips/ddb-kseg0.ld	5 May 2004 12:16:31 -0000	1.5
++++ newlib-1.12.0/libgloss/mips/ddb-kseg0.ld	19 May 2005 12:00:25 -0000
+@@ -152,6 +152,7 @@ SECTIONS
+   .debug_str      0 : { *(.debug_str) }
+   .debug_loc      0 : { *(.debug_loc) }
+   .debug_macinfo  0 : { *(.debug_macinfo) }
++  .debug_ranges   0 : { *(.debug_ranges) }
+ 
+   /* SGI/MIPS DWARF 2 extensions */
+   .debug_weaknames 0 : { *(.debug_weaknames) }
+Index: mips/ddb.ld
+
+--- newlib-1.12.0/libgloss/mips/ddb.ld	5 May 2004 12:16:31 -0000	1.5
++++ newlib-1.12.0/libgloss/mips/ddb.ld	19 May 2005 12:00:25 -0000
+@@ -152,6 +152,7 @@ SECTIONS
+   .debug_str      0 : { *(.debug_str) }
+   .debug_loc      0 : { *(.debug_loc) }
+   .debug_macinfo  0 : { *(.debug_macinfo) }
++  .debug_ranges   0 : { *(.debug_ranges) }
+ 
+   /* SGI/MIPS DWARF 2 extensions */
+   .debug_weaknames 0 : { *(.debug_weaknames) }
+Index: mips/dve.ld
+
+--- newlib-1.12.0/libgloss/mips/dve.ld	12 Apr 2005 08:06:40 -0000	1.5
++++ newlib-1.12.0/libgloss/mips/dve.ld	19 May 2005 12:00:25 -0000
+@@ -153,6 +153,7 @@ SECTIONS
+   .debug_str      0 : { *(.debug_str) }
+   .debug_loc      0 : { *(.debug_loc) }
+   .debug_macinfo  0 : { *(.debug_macinfo) }
++  .debug_ranges   0 : { *(.debug_ranges) }
+ 
+   /* SGI/MIPS DWARF 2 extensions */
+   .debug_weaknames 0 : { *(.debug_weaknames) }
+Index: mips/idt.ld
+
+--- newlib-1.12.0/libgloss/mips/idt.ld	12 Apr 2005 08:06:40 -0000	1.6
++++ newlib-1.12.0/libgloss/mips/idt.ld	19 May 2005 12:00:25 -0000
+@@ -159,6 +159,7 @@ SECTIONS
+   .debug_str      0 : { *(.debug_str) }
+   .debug_loc      0 : { *(.debug_loc) }
+   .debug_macinfo  0 : { *(.debug_macinfo) }
++  .debug_ranges   0 : { *(.debug_ranges) }
+ 
+   /* SGI/MIPS DWARF 2 extensions */
+   .debug_weaknames 0 : { *(.debug_weaknames) }
+Index: mips/idt32.ld
+
+--- newlib-1.12.0/libgloss/mips/idt32.ld	12 Apr 2005 08:06:40 -0000	1.4
++++ newlib-1.12.0/libgloss/mips/idt32.ld	19 May 2005 12:00:25 -0000
+@@ -161,6 +161,7 @@ SECTIONS
+   .debug_str      0 : { *(.debug_str) }
+   .debug_loc      0 : { *(.debug_loc) }
+   .debug_macinfo  0 : { *(.debug_macinfo) }
++  .debug_ranges   0 : { *(.debug_ranges) }
+ 
+   /* SGI/MIPS DWARF 2 extensions */
+   .debug_weaknames 0 : { *(.debug_weaknames) }
+Index: mips/idt64.ld
+
+--- newlib-1.12.0/libgloss/mips/idt64.ld	12 Apr 2005 08:06:40 -0000	1.4
++++ newlib-1.12.0/libgloss/mips/idt64.ld	19 May 2005 12:00:25 -0000
+@@ -160,6 +160,7 @@ SECTIONS
+   .debug_str      0 : { *(.debug_str) }
+   .debug_loc      0 : { *(.debug_loc) }
+   .debug_macinfo  0 : { *(.debug_macinfo) }
++  .debug_ranges   0 : { *(.debug_ranges) }
+ 
+   /* SGI/MIPS DWARF 2 extensions */
+   .debug_weaknames 0 : { *(.debug_weaknames) }
+Index: mips/jmr3904app-java.ld
+
+--- newlib-1.12.0/libgloss/mips/jmr3904app-java.ld	12 Apr 2005 08:06:40 -0000	1.4
++++ newlib-1.12.0/libgloss/mips/jmr3904app-java.ld	19 May 2005 12:00:25 -0000
+@@ -121,6 +121,7 @@ SECTIONS
+   .debug_str      0 : { *(.debug_str) }
+   .debug_loc      0 : { *(.debug_loc) }
+   .debug_macinfo  0 : { *(.debug_macinfo) }
++  .debug_ranges   0 : { *(.debug_ranges) }
+ 
+   /* SGI/MIPS DWARF 2 extensions */
+   .debug_weaknames 0 : { *(.debug_weaknames) }
+Index: mips/jmr3904app.ld
+
+--- newlib-1.12.0/libgloss/mips/jmr3904app.ld	12 Apr 2005 08:06:40 -0000	1.5
++++ newlib-1.12.0/libgloss/mips/jmr3904app.ld	19 May 2005 12:00:25 -0000
+@@ -154,6 +154,7 @@ SECTIONS
+   .debug_str      0 : { *(.debug_str) }
+   .debug_loc      0 : { *(.debug_loc) }
+   .debug_macinfo  0 : { *(.debug_macinfo) }
++  .debug_ranges   0 : { *(.debug_ranges) }
+ 
+   /* SGI/MIPS DWARF 2 extensions */
+   .debug_weaknames 0 : { *(.debug_weaknames) }
+Index: mips/jmr3904dram-java.ld
+
+--- newlib-1.12.0/libgloss/mips/jmr3904dram-java.ld	12 Apr 2005 08:06:40 -0000	1.4
++++ newlib-1.12.0/libgloss/mips/jmr3904dram-java.ld	19 May 2005 12:00:25 -0000
+@@ -124,6 +124,7 @@ SECTIONS
+   .debug_str      0 : { *(.debug_str) }
+   .debug_loc      0 : { *(.debug_loc) }
+   .debug_macinfo  0 : { *(.debug_macinfo) }
++  .debug_ranges   0 : { *(.debug_ranges) }
+ 
+   /* SGI/MIPS DWARF 2 extensions */
+   .debug_weaknames 0 : { *(.debug_weaknames) }
+Index: mips/jmr3904dram.ld
+
+--- newlib-1.12.0/libgloss/mips/jmr3904dram.ld	12 Apr 2005 08:06:40 -0000	1.4
++++ newlib-1.12.0/libgloss/mips/jmr3904dram.ld	19 May 2005 12:00:25 -0000
+@@ -121,6 +121,7 @@ SECTIONS
+   .debug_str      0 : { *(.debug_str) }
+   .debug_loc      0 : { *(.debug_loc) }
+   .debug_macinfo  0 : { *(.debug_macinfo) }
++  .debug_ranges   0 : { *(.debug_ranges) }
+ 
+   /* SGI/MIPS DWARF 2 extensions */
+   .debug_weaknames 0 : { *(.debug_weaknames) }
+Index: mips/nullmon.ld
+
+--- newlib-1.12.0/libgloss/mips/nullmon.ld	12 Apr 2005 08:06:40 -0000	1.5
++++ newlib-1.12.0/libgloss/mips/nullmon.ld	19 May 2005 12:00:25 -0000
+@@ -154,6 +154,7 @@ SECTIONS
+   .debug_str      0 : { *(.debug_str) }
+   .debug_loc      0 : { *(.debug_loc) }
+   .debug_macinfo  0 : { *(.debug_macinfo) }
++  .debug_ranges   0 : { *(.debug_ranges) }
+ 
+   /* SGI/MIPS DWARF 2 extensions */
+   .debug_weaknames 0 : { *(.debug_weaknames) }
+Index: mips/pmon.ld
+
+--- newlib-1.12.0/libgloss/mips/pmon.ld	12 Apr 2005 08:06:40 -0000	1.5
++++ newlib-1.12.0/libgloss/mips/pmon.ld	19 May 2005 12:00:25 -0000
+@@ -153,6 +153,7 @@ SECTIONS
+   .debug_str      0 : { *(.debug_str) }
+   .debug_loc      0 : { *(.debug_loc) }
+   .debug_macinfo  0 : { *(.debug_macinfo) }
++  .debug_ranges   0 : { *(.debug_ranges) }
+ 
+   /* SGI/MIPS DWARF 2 extensions */
+   .debug_weaknames 0 : { *(.debug_weaknames) }
+Index: mn10200/eval.ld
+
+--- newlib-1.12.0/libgloss/mn10200/eval.ld	17 Mar 2000 22:48:51 -0000	1.1
++++ newlib-1.12.0/libgloss/mn10200/eval.ld	19 May 2005 12:00:25 -0000
+@@ -144,6 +144,7 @@ SECTIONS
+   .debug_str      0 : { *(.debug_str) }
+   .debug_loc      0 : { *(.debug_loc) }
+   .debug_macinfo  0 : { *(.debug_macinfo) }
++  .debug_ranges   0 : { *(.debug_ranges) }
+   /* SGI/MIPS DWARF 2 extensions */
+   .debug_weaknames 0 : { *(.debug_weaknames) }
+   .debug_funcnames 0 : { *(.debug_funcnames) }
+Index: mn10200/sim.ld
+
+--- newlib-1.12.0/libgloss/mn10200/sim.ld	17 Mar 2000 22:48:51 -0000	1.1
++++ newlib-1.12.0/libgloss/mn10200/sim.ld	19 May 2005 12:00:25 -0000
+@@ -140,6 +140,7 @@ SECTIONS
+   .debug_str      0 : { *(.debug_str) }
+   .debug_loc      0 : { *(.debug_loc) }
+   .debug_macinfo  0 : { *(.debug_macinfo) }
++  .debug_ranges   0 : { *(.debug_ranges) }
+   /* SGI/MIPS DWARF 2 extensions */
+   .debug_weaknames 0 : { *(.debug_weaknames) }
+   .debug_funcnames 0 : { *(.debug_funcnames) }
+Index: mn10300/asb2303.ld
+
+--- newlib-1.12.0/libgloss/mn10300/asb2303.ld	10 Jul 2003 19:04:33 -0000	1.1
++++ newlib-1.12.0/libgloss/mn10300/asb2303.ld	19 May 2005 12:00:25 -0000
+@@ -137,6 +137,7 @@ SECTIONS
+   .debug_str      0 : { *(.debug_str) }
+   .debug_loc      0 : { *(.debug_loc) }
+   .debug_macinfo  0 : { *(.debug_macinfo) }
++  .debug_ranges   0 : { *(.debug_ranges) }
+   /* SGI/MIPS DWARF 2 extensions */
+   .debug_weaknames 0 : { *(.debug_weaknames) }
+   .debug_funcnames 0 : { *(.debug_funcnames) }
+Index: mn10300/asb2305.ld
+
+--- newlib-1.12.0/libgloss/mn10300/asb2305.ld	10 Jul 2003 19:04:33 -0000	1.1
++++ newlib-1.12.0/libgloss/mn10300/asb2305.ld	19 May 2005 12:00:25 -0000
+@@ -137,6 +137,7 @@ SECTIONS
+   .debug_str      0 : { *(.debug_str) }
+   .debug_loc      0 : { *(.debug_loc) }
+   .debug_macinfo  0 : { *(.debug_macinfo) }
++  .debug_ranges   0 : { *(.debug_ranges) }
+   /* SGI/MIPS DWARF 2 extensions */
+   .debug_weaknames 0 : { *(.debug_weaknames) }
+   .debug_funcnames 0 : { *(.debug_funcnames) }
+Index: mn10300/eval.ld
+
+--- newlib-1.12.0/libgloss/mn10300/eval.ld	17 Mar 2000 22:48:51 -0000	1.1
++++ newlib-1.12.0/libgloss/mn10300/eval.ld	19 May 2005 12:00:25 -0000
+@@ -137,6 +137,7 @@ SECTIONS
+   .debug_str      0 : { *(.debug_str) }
+   .debug_loc      0 : { *(.debug_loc) }
+   .debug_macinfo  0 : { *(.debug_macinfo) }
++  .debug_ranges   0 : { *(.debug_ranges) }
+   /* SGI/MIPS DWARF 2 extensions */
+   .debug_weaknames 0 : { *(.debug_weaknames) }
+   .debug_funcnames 0 : { *(.debug_funcnames) }
+Index: mn10300/sim.ld
+
+--- newlib-1.12.0/libgloss/mn10300/sim.ld	3 Jun 2004 22:23:10 -0000	1.2
++++ newlib-1.12.0/libgloss/mn10300/sim.ld	19 May 2005 12:00:25 -0000
+@@ -135,6 +135,7 @@ SECTIONS
+   .debug_str      0 : { *(.debug_str) }
+   .debug_loc      0 : { *(.debug_loc) }
+   .debug_macinfo  0 : { *(.debug_macinfo) }
++  .debug_ranges   0 : { *(.debug_ranges) }
+   /* SGI/MIPS DWARF 2 extensions */
+   .debug_weaknames 0 : { *(.debug_weaknames) }
+   .debug_funcnames 0 : { *(.debug_funcnames) }
+Index: rs6000/ads.ld
+
+--- newlib-1.12.0/libgloss/rs6000/ads.ld	17 Mar 2000 22:48:52 -0000	1.1
++++ newlib-1.12.0/libgloss/rs6000/ads.ld	19 May 2005 12:00:25 -0000
+@@ -145,6 +145,7 @@ SECTIONS
+   .debug_str      0 : { *(.debug_str) }
+   .debug_loc      0 : { *(.debug_loc) }
+   .debug_macinfo  0 : { *(.debug_macinfo) }
++  .debug_ranges   0 : { *(.debug_ranges) }
+   /* SGI/MIPS DWARF 2 extensions */
+   .debug_weaknames 0 : { *(.debug_weaknames) }
+   .debug_funcnames 0 : { *(.debug_funcnames) }
+Index: rs6000/mbx.ld
+
+--- newlib-1.12.0/libgloss/rs6000/mbx.ld	17 Mar 2000 22:48:52 -0000	1.1
++++ newlib-1.12.0/libgloss/rs6000/mbx.ld	19 May 2005 12:00:25 -0000
+@@ -125,6 +125,7 @@ SECTIONS
+   .debug_str      0 : { *(.debug_str) }
+   .debug_loc      0 : { *(.debug_loc) }
+   .debug_macinfo  0 : { *(.debug_macinfo) }
++  .debug_ranges   0 : { *(.debug_ranges) }
+   /* SGI/MIPS DWARF 2 extensions */
+   .debug_weaknames 0 : { *(.debug_weaknames) }
+   .debug_funcnames 0 : { *(.debug_funcnames) }
+Index: rs6000/yellowknife.ld
+
+--- newlib-1.12.0/libgloss/rs6000/yellowknife.ld	17 Mar 2000 22:48:52 -0000	1.1
++++ newlib-1.12.0/libgloss/rs6000/yellowknife.ld	19 May 2005 12:00:25 -0000
+@@ -137,6 +137,7 @@ SECTIONS
+   .debug_str      0 : { *(.debug_str) }
+   .debug_loc      0 : { *(.debug_loc) }
+   .debug_macinfo  0 : { *(.debug_macinfo) }
++  .debug_ranges   0 : { *(.debug_ranges) }
+   /* SGI/MIPS DWARF 2 extensions */
+   .debug_weaknames 0 : { *(.debug_weaknames) }
+   .debug_funcnames 0 : { *(.debug_funcnames) }
+Index: sh/sh1lcevb.ld
+
+--- newlib-1.12.0/libgloss/sh/sh1lcevb.ld	17 Mar 2000 22:48:52 -0000	1.1
++++ newlib-1.12.0/libgloss/sh/sh1lcevb.ld	19 May 2005 12:00:25 -0000
+@@ -105,6 +105,7 @@ SECTIONS
+   .debug_str      0 : { *(.debug_str) }
+   .debug_loc      0 : { *(.debug_loc) }
+   .debug_macinfo  0 : { *(.debug_macinfo) }
++  .debug_ranges   0 : { *(.debug_ranges) }
+   /* SGI/MIPS DWARF 2 extensions */
+   .debug_weaknames 0 : { *(.debug_weaknames) }
+   .debug_funcnames 0 : { *(.debug_funcnames) }
+Index: sh/sh2lcevb.ld
+
+--- newlib-1.12.0/libgloss/sh/sh2lcevb.ld	17 Mar 2000 22:48:52 -0000	1.1
++++ newlib-1.12.0/libgloss/sh/sh2lcevb.ld	19 May 2005 12:00:25 -0000
+@@ -101,6 +101,7 @@ SECTIONS
+   .debug_str      0 : { *(.debug_str) }
+   .debug_loc      0 : { *(.debug_loc) }
+   .debug_macinfo  0 : { *(.debug_macinfo) }
++  .debug_ranges   0 : { *(.debug_ranges) }
+   /* SGI/MIPS DWARF 2 extensions */
+   .debug_weaknames 0 : { *(.debug_weaknames) }
+   .debug_funcnames 0 : { *(.debug_funcnames) }
+Index: sh/sh3bb.ld
+
+--- newlib-1.12.0/libgloss/sh/sh3bb.ld	17 Mar 2000 22:48:52 -0000	1.1
++++ newlib-1.12.0/libgloss/sh/sh3bb.ld	19 May 2005 12:00:25 -0000
+@@ -103,6 +103,7 @@ SECTIONS
+   .debug_str      0 : { *(.debug_str) }
+   .debug_loc      0 : { *(.debug_loc) }
+   .debug_macinfo  0 : { *(.debug_macinfo) }
++  .debug_ranges   0 : { *(.debug_ranges) }
+   /* SGI/MIPS DWARF 2 extensions */
+   .debug_weaknames 0 : { *(.debug_weaknames) }
+   .debug_funcnames 0 : { *(.debug_funcnames) }
+Index: sh/sh3lcevb.ld
+
+--- newlib-1.12.0/libgloss/sh/sh3lcevb.ld	17 Mar 2000 22:48:52 -0000	1.1
++++ newlib-1.12.0/libgloss/sh/sh3lcevb.ld	19 May 2005 12:00:25 -0000
+@@ -101,6 +101,7 @@ SECTIONS
+   .debug_str      0 : { *(.debug_str) }
+   .debug_loc      0 : { *(.debug_loc) }
+   .debug_macinfo  0 : { *(.debug_macinfo) }
++  .debug_ranges   0 : { *(.debug_ranges) }
+   /* SGI/MIPS DWARF 2 extensions */
+   .debug_weaknames 0 : { *(.debug_weaknames) }
+   .debug_funcnames 0 : { *(.debug_funcnames) }
+Index: sparc/elfsim.ld
+
+--- newlib-1.12.0/libgloss/sparc/elfsim.ld	26 Aug 2003 05:21:56 -0000	1.2
++++ newlib-1.12.0/libgloss/sparc/elfsim.ld	19 May 2005 12:00:25 -0000
+@@ -193,6 +193,7 @@ SECTIONS
+   .debug_str      0 : { *(.debug_str) }
+   .debug_loc      0 : { *(.debug_loc) }
+   .debug_macinfo  0 : { *(.debug_macinfo) }
++  .debug_ranges   0 : { *(.debug_ranges) }
+   /* SGI/MIPS DWARF 2 extensions */
+   .debug_weaknames 0 : { *(.debug_weaknames) }
+   .debug_funcnames 0 : { *(.debug_funcnames) }
+Index: sparc/ex930.ld
+
+--- newlib-1.12.0/libgloss/sparc/ex930.ld	17 Mar 2000 22:48:52 -0000	1.1
++++ newlib-1.12.0/libgloss/sparc/ex930.ld	19 May 2005 12:00:25 -0000
+@@ -151,6 +151,7 @@ SECTIONS
+   .debug_str      0 : { *(.debug_str) }
+   .debug_loc      0 : { *(.debug_loc) }
+   .debug_macinfo  0 : { *(.debug_macinfo) }
++  .debug_ranges   0 : { *(.debug_ranges) }
+   /* SGI/MIPS DWARF 2 extensions */
+   .debug_weaknames 0 : { *(.debug_weaknames) }
+   .debug_funcnames 0 : { *(.debug_funcnames) }
+Index: sparc/ex931.ld
+
+--- newlib-1.12.0/libgloss/sparc/ex931.ld	17 Mar 2000 22:48:52 -0000	1.1
++++ newlib-1.12.0/libgloss/sparc/ex931.ld	19 May 2005 12:00:25 -0000
+@@ -151,6 +151,7 @@ SECTIONS
+   .debug_str      0 : { *(.debug_str) }
+   .debug_loc      0 : { *(.debug_loc) }
+   .debug_macinfo  0 : { *(.debug_macinfo) }
++  .debug_ranges   0 : { *(.debug_ranges) }
+   /* SGI/MIPS DWARF 2 extensions */
+   .debug_weaknames 0 : { *(.debug_weaknames) }
+   .debug_funcnames 0 : { *(.debug_funcnames) }
+Index: sparc/ex934.ld
+
+--- newlib-1.12.0/libgloss/sparc/ex934.ld	17 Mar 2000 22:48:52 -0000	1.1
++++ newlib-1.12.0/libgloss/sparc/ex934.ld	19 May 2005 12:00:25 -0000
+@@ -151,6 +151,7 @@ SECTIONS
+   .debug_str      0 : { *(.debug_str) }
+   .debug_loc      0 : { *(.debug_loc) }
+   .debug_macinfo  0 : { *(.debug_macinfo) }
++  .debug_ranges   0 : { *(.debug_ranges) }
+   /* SGI/MIPS DWARF 2 extensions */
+   .debug_weaknames 0 : { *(.debug_weaknames) }
+   .debug_funcnames 0 : { *(.debug_funcnames) }
+Index: sparc/sparc86x.ld
+
+--- newlib-1.12.0/libgloss/sparc/sparc86x.ld	26 Aug 2003 05:21:56 -0000	1.2
++++ newlib-1.12.0/libgloss/sparc/sparc86x.ld	19 May 2005 12:00:25 -0000
+@@ -168,6 +168,7 @@ SECTIONS
+   .debug_str      0 : { *(.debug_str) }
+   .debug_loc      0 : { *(.debug_loc) }
+   .debug_macinfo  0 : { *(.debug_macinfo) }
++  .debug_ranges   0 : { *(.debug_ranges) }
+   /* SGI/MIPS DWARF 2 extensions */
+   .debug_weaknames 0 : { *(.debug_weaknames) }
+   .debug_funcnames 0 : { *(.debug_funcnames) }
+Index: xstormy16/eva_app.ld
+
+--- newlib-1.12.0/libgloss/xstormy16/eva_app.ld	23 Apr 2003 17:54:00 -0000	1.4
++++ newlib-1.12.0/libgloss/xstormy16/eva_app.ld	19 May 2005 12:00:25 -0000
+@@ -123,6 +123,7 @@ SECTIONS
+   .debug_str      0 : { *(.debug_str) }
+   .debug_loc      0 : { *(.debug_loc) }
+   .debug_macinfo  0 : { *(.debug_macinfo) }
++  .debug_ranges   0 : { *(.debug_ranges) }
+   /* SGI/MIPS DWARF 2 extensions */
+   .debug_weaknames 0 : { *(.debug_weaknames) }
+   .debug_funcnames 0 : { *(.debug_funcnames) }
+Index: xstormy16/eva_stub.ld
+
+--- newlib-1.12.0/libgloss/xstormy16/eva_stub.ld	23 Apr 2003 17:54:00 -0000	1.4
++++ newlib-1.12.0/libgloss/xstormy16/eva_stub.ld	19 May 2005 12:00:25 -0000
+@@ -132,6 +132,7 @@ SECTIONS
+   .debug_str      0 : { *(.debug_str) }
+   .debug_loc      0 : { *(.debug_loc) }
+   .debug_macinfo  0 : { *(.debug_macinfo) }
++  .debug_ranges   0 : { *(.debug_ranges) }
+   /* SGI/MIPS DWARF 2 extensions */
+   .debug_weaknames 0 : { *(.debug_weaknames) }
+   .debug_funcnames 0 : { *(.debug_funcnames) }
+Index: xstormy16/sim_high.ld
+
+--- newlib-1.12.0/libgloss/xstormy16/sim_high.ld	23 Apr 2003 17:54:00 -0000	1.4
++++ newlib-1.12.0/libgloss/xstormy16/sim_high.ld	19 May 2005 12:00:25 -0000
+@@ -125,6 +125,7 @@ SECTIONS
+   .debug_str      0 : { *(.debug_str) }
+   .debug_loc      0 : { *(.debug_loc) }
+   .debug_macinfo  0 : { *(.debug_macinfo) }
++  .debug_ranges   0 : { *(.debug_ranges) }
+   /* SGI/MIPS DWARF 2 extensions */
+   .debug_weaknames 0 : { *(.debug_weaknames) }
+   .debug_funcnames 0 : { *(.debug_funcnames) }
+Index: xstormy16/sim_rom.ld
+
+--- newlib-1.12.0/libgloss/xstormy16/sim_rom.ld	23 Apr 2003 17:54:00 -0000	1.1
++++ newlib-1.12.0/libgloss/xstormy16/sim_rom.ld	19 May 2005 12:00:25 -0000
+@@ -129,6 +129,7 @@ SECTIONS
+   .debug_str      0 : { *(.debug_str) }
+   .debug_loc      0 : { *(.debug_loc) }
+   .debug_macinfo  0 : { *(.debug_macinfo) }
++  .debug_ranges   0 : { *(.debug_ranges) }
+   /* SGI/MIPS DWARF 2 extensions */
+   .debug_weaknames 0 : { *(.debug_weaknames) }
+   .debug_funcnames 0 : { *(.debug_funcnames) }

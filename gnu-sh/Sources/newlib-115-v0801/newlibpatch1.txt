@@ -1,0 +1,47 @@
+--- ./libgloss/m32c/Makefile.in.orig	2007-12-09 14:35:08.000000000 +0530
++++ ./libgloss/m32c/Makefile.in	2007-12-08 18:51:08.000000000 +0530
+@@ -56,7 +56,9 @@ OBJCOPY = `if [ -f ${objroot}/../binutil
+ 	then echo ${objroot}/../binutils/objcopy ; \
+ 	else t='$(program_transform_name)'; echo objcopy | sed -e $$t ; fi`
+ 
+-SCRIPTS = r8c.ld m16c.ld m32cm.ld m32c.ld m16cmon.ld m32cmon.ld sim8.ld sim16.ld sim24.ld
++#SCRIPTS = r8c.ld m16c.ld m32cm.ld m32c.ld m16cmon.ld m32cmon.ld sim8.ld sim16.ld sim24.ld
++SCRIPTS = m32cm.ld m32c.ld m16cmon.ld m32cmon.ld sim8.ld sim16.ld sim24.ld
++NEW_SCRIPTS = r8c.ld m16c.ld
+ CRT = crt0.o crtn.o
+ SIM_BSP = libsim.a
+ LIBNOSYS = ../libnosys/libnosys.a
+@@ -111,11 +113,11 @@ GS = $(SHELL) $(srcdir)/genscript $(srcd
+ #   R8C/M16C:	0x400-0x4ff	0x0ff600-0x0ffcff
+ #   M32C:	0x400-0x4ff	0xfff600-0xfffcff
+ 
+-r8c.ld : $(GDEP)
+-	$(GS) r8c   0x500  0x300   0xc000   0x3f24   0xff
++#r8c.ld : $(GDEP)
++#	$(GS) r8c   0x500  0x300   0xc000   0x3f24   0xff
+ 
+-m16c.ld : $(GDEP)
+-	$(GS) m16c  0x500 0x4f00  0xc0000  0x3f600  0xfff
++#m16c.ld : $(GDEP)
++#	$(GS) m16c  0x500 0x4f00  0xc0000  0x3f600  0xfff
+ 
+ m32cm.ld : $(GDEP)
+ 	$(GS) m32cm 0x500 0x2700 0xfe0000 0x01f600 0xffff
+@@ -167,13 +169,16 @@ unlink.o : $(SDEPS)
+ utime.o : $(SDEPS)
+ write.o : $(SDEPS)
+ 
+-install: $(CRT) $(SIM_BSP) $(SCRIPTS)
++install: $(CRT) $(SIM_BSP) $(SCRIPTS) $(NEW_SCRIPTS)
+ 	for c in $(CRT) $(SIM_BSP); do \
+ 	  $(INSTALL_DATA) $$c $(tooldir)/lib${MULTISUBDIR}/$$c ;\
+ 	done
+ 	for c in $(SCRIPTS); do \
+ 	  $(INSTALL_DATA) $$c $(tooldir)/lib${MULTISUBDIR}/$$c ;\
+ 	done
++	for c in $(NEW_SCRIPTS); do \
++	$(INSTALL_DATA) $(srcdir)/$$c $(tooldir)/lib${MULTISUBDIR}/$$c ;\
++	done
+ 
+ clean mostlyclean:
+ 	rm -f *.o *.a
